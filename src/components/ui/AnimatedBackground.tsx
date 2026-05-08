@@ -12,9 +12,9 @@ import Animated, {
 const { width: W, height: H } = Dimensions.get("window");
 
 const BLOBS = [
-  { color: "#D97758", size: 320, x: W * 0.05, y: H * 0.08, duration: 7000 },
-  { color: "#7AAF8A", size: 280, x: W * 0.55, y: H * 0.45, duration: 9000 },
-  { color: "#E8B86D", size: 240, x: W * 0.2,  y: H * 0.65, duration: 11000 },
+  { color: "#7B2CFF", size: 320, x: W * 0.05, y: H * 0.08, duration: 7000 },
+  { color: "#1EA8FF", size: 280, x: W * 0.55, y: H * 0.45, duration: 9000 },
+  { color: "#22D69A", size: 240, x: W * 0.2,  y: H * 0.65, duration: 11000 },
 ];
 
 function Blob({
