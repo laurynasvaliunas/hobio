@@ -39,6 +39,7 @@ import { useTranslation } from "react-i18next";
 export default function ScheduleScreen() {
   const router = useRouter();
   const { t } = useTranslation();
+  const { colors } = useTheme();
   const profile = useAuthStore((s) => s.profile);
   const { groups, fetchMyGroups, fetchMyOrganizations } = useGroupStore();
   const { unreadCount } = useNotificationStore();
