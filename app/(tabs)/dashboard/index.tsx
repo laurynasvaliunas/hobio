@@ -100,7 +100,7 @@ export default function StudioDashboard() {
 
   const groupIds = groups.map((g) => g.id);
   const { sessions, fetchSessions } = useSessions({ groupIds: groupIds.length > 0 ? groupIds : undefined });
-  const { totalRevenue, memberCount, overdueCount, refresh: refreshRevenue } = useRevenueSummary(groups);
+  const { totalRevenue, memberCount, overdueCount, error: revenueError, refresh: refreshRevenue } = useRevenueSummary(groups);
 
   const [refreshing, setRefreshing] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
