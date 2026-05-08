@@ -264,7 +264,7 @@ export default function HomeScreen() {
                   activeOpacity={0.9}
                   onPress={() => router.push(`/(tabs)/groups/${session.group_id}` as never)}
                 >
-                  <Card style={[styles.sessionCard, { overflow: "hidden" }]} noPadding>
+                  <Card style={{ overflow: "hidden" } as any} noPadding>
                     <View style={{ flexDirection: "row" }}>
                       {/* Time rail */}
                       <View style={[styles.timeRail, { backgroundColor: from + "10", borderRightColor: from + "40" }]}>
