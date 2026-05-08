@@ -2,7 +2,6 @@ import React, { useState, useCallback, useRef, useEffect } from "react";
 import {
   View,
   Text,
-  Image,
   TouchableOpacity,
   Alert,
   KeyboardAvoidingView,
@@ -14,8 +13,9 @@ import {
 import * as AppleAuthentication from "expo-apple-authentication";
 import { useRouter } from "expo-router";
 import { Mail, Lock, ArrowLeft } from "lucide-react-native";
+import { LinearGradient } from "expo-linear-gradient";
 import { ScreenWrapper, Button, Input } from "../../src/components/ui";
-import { Colors } from "../../src/constants/colors";
+import { Colors, BRAND_GRADIENT, BRAND_GRADIENT_COORDS } from "../../src/constants/colors";
 import { useAuthStore } from "../../src/stores/authStore";
 import { getSignInSchema } from "../../src/lib/validations";
 import { useTranslation } from "react-i18next";
