@@ -9,9 +9,9 @@ module.exports = ({ config }) => ({
   newArchEnabled: true,
   scheme: "hobio",
   splash: {
-    image: "./assets/hobio-intro-logo.png",
+    image: "./assets/splash-icon.png",
     resizeMode: "contain",
-    backgroundColor: "#000000",
+    backgroundColor: "#0E1020",
   },
   ios: {
     supportsTablet: false,
