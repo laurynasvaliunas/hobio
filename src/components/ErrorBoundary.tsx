@@ -94,7 +94,7 @@ function DefaultFallback({ error, reset }: { error: Error; reset: () => void }) 
         accessibilityLabel="Try again"
         onPress={reset}
         style={{
-          backgroundColor: "#D97758",
+          backgroundColor: "#7B2CFF",
           paddingHorizontal: 24,
           paddingVertical: 14,
           borderRadius: 12,
