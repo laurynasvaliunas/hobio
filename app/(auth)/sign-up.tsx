@@ -228,15 +228,20 @@ export default function SignUpScreen() {
 
           {/* Header — slides up */}
           <Animated.View style={{ marginBottom: 32, opacity: headerAnim, transform: [{ translateY: headerY }] }}>
-            <Image
-              source={require("../../assets/hobio-brand-logo.png")}
-              style={{ width: 160, height: 64, marginBottom: 20 }}
-              resizeMode="contain"
-            />
-            <Text style={{ fontSize: 30, fontWeight: "800", color: Colors.text.primary, marginBottom: 8, letterSpacing: -0.5 }}>
+            <LinearGradient
+              colors={[...BRAND_GRADIENT]}
+              start={BRAND_GRADIENT_COORDS.start}
+              end={BRAND_GRADIENT_COORDS.end}
+              style={{ alignSelf: "flex-start", borderRadius: 6, marginBottom: 20 }}
+            >
+              <Text style={{ fontSize: 42, fontFamily: Fonts.extraBold, letterSpacing: -2, color: "white", paddingHorizontal: 2 }}>
+                hobio
+              </Text>
+            </LinearGradient>
+            <Text style={{ fontSize: 28, fontFamily: Fonts.extraBold, color: Colors.text.primary, marginBottom: 8, letterSpacing: -0.6 }}>
               {t("auth.signUpTitle")}
             </Text>
-            <Text style={{ fontSize: 16, color: Colors.text.secondary, lineHeight: 24 }}>
+            <Text style={{ fontSize: 15, fontFamily: Fonts.regular, color: Colors.text.secondary, lineHeight: 22 }}>
               {t("auth.signUpSubtitle")}
             </Text>
           </Animated.View>
