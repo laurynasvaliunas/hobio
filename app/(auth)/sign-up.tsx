@@ -15,6 +15,7 @@ import { useRouter } from "expo-router";
 import { Mail, Lock, UserIcon, ArrowLeft, ShieldCheck, CheckCircle, Check } from "lucide-react-native";
 import { ScreenWrapper, Button, Input } from "../../src/components/ui";
 import { Colors, Shadows, BRAND_GRADIENT, BRAND_GRADIENT_COORDS } from "../../src/constants/colors";
+import { Fonts } from "../../src/constants/fonts";
 import { useAuthStore } from "../../src/stores/authStore";
 import { getSignUpSchema } from "../../src/lib/validations";
 import { useTranslation } from "react-i18next";
