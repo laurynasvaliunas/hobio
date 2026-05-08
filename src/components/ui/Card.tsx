@@ -8,28 +8,29 @@ interface Props {
   noPadding?: boolean;
   /** Override the default 16px internal padding with a custom number. */
   padding?: number;
-  /** Elevated card uses a stronger shadow (e.g. for banners, featured content) */
+  /** Elevated card uses a stronger pop shadow (e.g. banners, featured content) */
   elevated?: boolean;
   /** If provided, card is tappable with a spring bounce */
   onPress?: () => void;
 }
 
 /**
- * Pill-shaped card (24px border radius) with a springy bounce on tap.
- * Theme-aware — adapts to light/dark mode automatically.
+ * Design-system card: 22px radius, white surface, very soft ink shadow.
+ * Adapts to light/dark mode automatically.
  */
 export function Card({ children, style, noPadding = false, padding, elevated = false, onPress }: Props) {
   const { colors, shadows } = useTheme();
   const scaleAnim = useRef(new Animated.Value(1)).current;
 
   const handlePressIn = useCallback(() => {
+    if (!onPress) return;
     Animated.spring(scaleAnim, {
       toValue: 0.97,
       tension: 300,
       friction: 10,
       useNativeDriver: true,
     }).start();
-  }, [scaleAnim]);
+  }, [scaleAnim, onPress]);
 
   const handlePressOut = useCallback(() => {
     Animated.spring(scaleAnim, {
@@ -40,19 +41,31 @@ export function Card({ children, style, noPadding = false, padding, elevated = f
     }).start();
   }, [scaleAnim]);
 
+  const shadowStyle = elevated
+    ? {
+        shadowColor: shadows.pop.shadowColor,
+        shadowOffset: shadows.pop.shadowOffset,
+        shadowOpacity: shadows.pop.shadowOpacity,
+        shadowRadius: shadows.pop.shadowRadius,
+        elevation: shadows.pop.elevation,
+      }
+    : {
+        shadowColor: shadows.card.shadowColor,
+        shadowOffset: shadows.card.shadowOffset,
+        shadowOpacity: shadows.card.shadowOpacity,
+        shadowRadius: shadows.card.shadowRadius,
+        elevation: shadows.card.elevation,
+      };
+
   const cardContent = (
     <Animated.View
       style={[
         {
           backgroundColor: colors.surface,
-          borderRadius: 24,
-          ...(elevated ? {
-            shadowColor: shadows.card.shadowColor,
-            shadowOffset: { width: 0, height: 8 },
-            shadowOpacity: (shadows.card.shadowOpacity ?? 0.08) * 1.5,
-            shadowRadius: 24,
-            elevation: (shadows.card.elevation ?? 4) + 4,
-          } : shadows.card),
+          borderRadius: 22,
+          borderWidth: 0.5,
+          borderColor: colors.borderSubtle,
+          ...shadowStyle,
           transform: [{ scale: scaleAnim }],
         },
         !noPadding && { padding: padding ?? 16 },
