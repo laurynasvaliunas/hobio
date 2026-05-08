@@ -104,14 +104,16 @@ export function SessionCard({ groupName, time, location, attendees, color, onPre
 
 const styles = StyleSheet.create({
   card: {
-    borderRadius: 24,
+    borderRadius: 22,
     flexDirection: "row",
     overflow: "hidden",
+    borderWidth: 0.5,
+    borderColor: "rgba(14,16,32,0.04)",
   },
   accentBar: {
     width: 4,
-    borderTopLeftRadius: 24,
-    borderBottomLeftRadius: 24,
+    borderTopLeftRadius: 22,
+    borderBottomLeftRadius: 22,
     transformOrigin: "top",
   },
   body: {
