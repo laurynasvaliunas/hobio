@@ -149,51 +149,64 @@ export default function ProfileScreen() {
           {t("common.profile")}
         </Text>
 
-        {/* Profile card */}
+        {/* Profile hero card — gradient header */}
         <TouchableOpacity
           onPress={() => router.push("/(tabs)/profile/account" as never)}
-          activeOpacity={0.7}
+          activeOpacity={0.85}
         >
-          <Card style={{ marginBottom: 20, alignItems: "center", paddingVertical: 28 }}>
-            {/* Tap-on-avatar opens the picker directly so users don't have to
-                drill into the Account screen to change their photo. In RN's
-                responder system, the inner touchable claims the touch so the
-                parent card's onPress won't fire for presses on the avatar. */}
-            <TouchableOpacity
-              onPress={pickAndUpload}
-              disabled={uploadingAvatar}
-              activeOpacity={0.7}
-              style={{ position: "relative" }}
+          <Card style={{ marginBottom: 20, overflow: "hidden" }} noPadding>
+            {/* Gradient band */}
+            <LinearGradient
+              colors={["#7B2CFF", "#1EA8FF"]}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 0 }}
+              style={{ height: 110, position: "relative" }}
             >
-              <Avatar
-                name={profile?.full_name ?? "User"}
-                imageUrl={profile?.avatar_url}
-                size={80}
-              />
-              <View
-                style={{
-                  position: "absolute",
-                  bottom: 0,
-                  right: 0,
-                  width: 28,
-                  height: 28,
-                  borderRadius: 14,
-                  backgroundColor: colors.primary.DEFAULT,
-                  alignItems: "center",
-                  justifyContent: "center",
-                  borderWidth: 2,
-                  borderColor: colors.surface,
-                }}
+              {/* Decorative orb */}
+              <View style={{ position: "absolute", right: -30, top: -30, width: 140, height: 140, borderRadius: 70, backgroundColor: "rgba(255,255,255,0.22)" }} />
+            </LinearGradient>
+
+            <View style={{ padding: 20, paddingTop: 0, marginTop: -44 }}>
+              {/* Avatar + camera button */}
+              <TouchableOpacity
+                onPress={pickAndUpload}
+                disabled={uploadingAvatar}
+                activeOpacity={0.7}
+                style={{ alignSelf: "flex-start", position: "relative" }}
               >
-                <Camera size={14} color="#FFF" />
-              </View>
-            </TouchableOpacity>
+                <Avatar
+                  name={profile?.full_name ?? "User"}
+                  imageUrl={profile?.avatar_url}
+                  size={88}
+                  gradientFrom="#7B2CFF"
+                  gradientTo="#1EA8FF"
+                  ring={!profile?.avatar_url}
+                />
+                <View
+                  style={{
+                    position: "absolute",
+                    bottom: 2,
+                    right: 2,
+                    width: 28,
+                    height: 28,
+                    borderRadius: 14,
+                    backgroundColor: colors.primary.DEFAULT,
+                    alignItems: "center",
+                    justifyContent: "center",
+                    borderWidth: 2,
+                    borderColor: colors.surface,
+                  }}
+                >
+                  <Camera size={14} color="#FFF" />
+                </View>
+              </TouchableOpacity>
+
             <Text
               style={{
                 fontSize: 22,
                 fontFamily: Fonts.bold,
                 color: colors.text.primary,
-                marginTop: 14,
+                marginTop: 12,
               }}
             >
               {profile?.full_name}
