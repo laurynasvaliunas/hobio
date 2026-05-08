@@ -237,6 +237,7 @@ export default function ProfileScreen() {
             >
               {t("common.tapEditProfile")}
             </Text>
+            </View>
           </Card>
         </TouchableOpacity>
 
