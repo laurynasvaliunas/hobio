@@ -1,22 +1,36 @@
 /**
- * Hobio Brand Colors — Full light + dark theme support.
+ * Hobio Brand Colors — New Design System
  *
- * Primary: #D97758 (Terracotta / warm coral — the Hobio brand colour)
- * Light:   Warm cream backgrounds, sage accents, amber highlights
- * Dark:    Deep espresso base with softened terracotta and sage tones
+ * Signature gradient: violet (#7B2CFF) → indigo (#4F4DFF) → blue (#1EA8FF) → mint (#22D69A)
+ * Surfaces stay calm; gradient is the accent.
+ *
+ * Light:  Warm paper canvas (#F6F5F2), white surfaces, deep ink (#0E1020)
+ * Dark:   Deep midnight canvas, softened gradient tones
  */
 
 export interface ThemeColors {
+  // Brand gradient stops (for per-group color coding)
+  brand: {
+    violet: string;
+    indigo: string;
+    blue: string;
+    cyan: string;
+    mint: string;
+    amber: string;
+    rose: string;
+  };
   primary: { DEFAULT: string; light: string; dark: string };
   secondary: { DEFAULT: string; light: string; dark: string };
   accent: { DEFAULT: string; light: string; dark: string };
   warning: { DEFAULT: string; dark: string };
   danger: { DEFAULT: string; dark: string };
+  ok: string;
   background: string;
   surface: string;
   surfaceElevated: string;
-  text: { primary: string; secondary: string; inverse: string };
+  text: { primary: string; secondary: string; tertiary: string; inverse: string };
   border: string;
+  borderSubtle: string;
 }
 
 export interface ThemeShadows {
@@ -41,127 +55,175 @@ export interface ThemeShadows {
     shadowRadius: number;
     elevation: number;
   };
+  pop: {
+    shadowColor: string;
+    shadowOffset: { width: number; height: number };
+    shadowOpacity: number;
+    shadowRadius: number;
+    elevation: number;
+  };
 }
+
+// ── Shared brand stops (same in light + dark) ──
+const brand = {
+  violet: "#7B2CFF",
+  indigo: "#4F4DFF",
+  blue:   "#1EA8FF",
+  cyan:   "#1EBEFF",
+  mint:   "#22D69A",
+  amber:  "#FFB547",
+  rose:   "#FF6B8A",
+};
 
 // ── Light Theme ──
 export const LightColors: ThemeColors = {
+  brand,
   primary: {
-    DEFAULT: "#D97758",   // Hobio Terracotta
-    light: "#EDA085",     // Soft coral
-    dark: "#B85A3A",      // Deep terracotta
+    DEFAULT: "#7B2CFF",   // Hobio Violet
+    light: "#A06AFF",
+    dark: "#5B18DD",
   },
   secondary: {
-    DEFAULT: "#7AAF8A",   // Sage green (earthy complement)
-    light: "#9ECBAD",
-    dark: "#5A8A6A",
+    DEFAULT: "#22D69A",   // Mint green
+    light: "#5FE8BB",
+    dark: "#0FAF77",
   },
   accent: {
-    DEFAULT: "#E8B86D",   // Warm amber / sand
-    light: "#F2CF99",
-    dark: "#C9941F",
+    DEFAULT: "#1EA8FF",   // Sky blue
+    light: "#5EC4FF",
+    dark: "#0887D4",
   },
   warning: {
-    DEFAULT: "#F0BE4A",
-    dark: "#D4A020",
+    DEFAULT: "#E0A030",
+    dark: "#B87F1A",
   },
   danger: {
-    DEFAULT: "#D45B5B",
-    dark: "#B03030",
+    DEFAULT: "#E25656",
+    dark: "#C03030",
   },
-  background: "#FBF6F3",        // Warm cream — very subtle terracotta tint
+  ok: "#1FAF6A",
+  background: "#F6F5F2",        // Warm paper canvas
   surface: "#FFFFFF",
   surfaceElevated: "#FFFFFF",
   text: {
-    primary: "#2D1E17",         // Very dark warm brown — excellent contrast
-    secondary: "#7A6158",       // Warm medium brown
+    primary: "#0E1020",         // Deep ink
+    secondary: "#6B6E84",       // Muted
+    tertiary: "#9498AD",        // More muted
     inverse: "#FFFFFF",
   },
-  border: "#EBE0D9",            // Warm light border
+  border: "rgba(14,16,32,0.08)",
+  borderSubtle: "rgba(14,16,32,0.04)",
 };
 
 // ── Dark Theme ("Night Camp") ──
 export const DarkColors: ThemeColors = {
+  brand,
   primary: {
-    DEFAULT: "#E8907A",   // Lighter terracotta for dark backgrounds
-    light: "#F0AE9C",
-    dark: "#C97060",
+    DEFAULT: "#9B5EFF",   // Lighter violet for dark backgrounds
+    light: "#B88AFF",
+    dark: "#7B2CFF",
   },
   secondary: {
-    DEFAULT: "#9ECBAD",   // Lighter sage
-    light: "#B8DEC6",
-    dark: "#7AAF8A",
+    DEFAULT: "#3DE8AA",   // Brighter mint
+    light: "#70F0C0",
+    dark: "#22D69A",
   },
   accent: {
-    DEFAULT: "#F2CF99",   // Lighter amber
-    light: "#F5DEBA",
-    dark: "#E8B86D",
+    DEFAULT: "#40BBFF",   // Lighter blue
+    light: "#70CFFF",
+    dark: "#1EA8FF",
   },
   warning: {
-    DEFAULT: "#F5D485",
-    dark: "#E8C050",
+    DEFAULT: "#F5C842",
+    dark: "#E0A030",
   },
   danger: {
-    DEFAULT: "#E89090",   // Softer red
-    dark: "#D45B5B",
+    DEFAULT: "#F07070",
+    dark: "#E25656",
   },
-  background: "#1A110D",        // Deep espresso — warm dark
-  surface: "#261610",           // Elevated surface
-  surfaceElevated: "#32201A",   // Cards on dark
+  ok: "#3ED88A",
+  background: "#0E1020",        // Deep ink canvas (matches design welcome dark)
+  surface: "#161928",           // Elevated surface
+  surfaceElevated: "#1E2235",   // Cards on dark
   text: {
-    primary: "#F0E8E3",
-    secondary: "#A08880",
-    inverse: "#1A110D",
+    primary: "#F0F1F8",
+    secondary: "#8A8EA8",
+    tertiary: "#5A5D78",
+    inverse: "#0E1020",
   },
-  border: "#3D2820",
+  border: "rgba(240,241,248,0.08)",
+  borderSubtle: "rgba(240,241,248,0.04)",
 };
 
 export const LightShadows: ThemeShadows = {
   card: {
-    shadowColor: "#D97758",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.08,
-    shadowRadius: 12,
+    shadowColor: "#0E1020",
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.07,
+    shadowRadius: 18,
     elevation: 4,
   },
   button: {
-    shadowColor: "#D97758",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.20,
-    shadowRadius: 8,
-    elevation: 3,
+    shadowColor: "#7B2CFF",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.28,
+    shadowRadius: 12,
+    elevation: 6,
   },
   tabBar: {
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: -4 },
-    shadowOpacity: 0.06,
-    shadowRadius: 16,
-    elevation: 8,
+    shadowColor: "#0E1020",
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.14,
+    shadowRadius: 24,
+    elevation: 10,
+  },
+  pop: {
+    shadowColor: "#7B2CFF",
+    shadowOffset: { width: 0, height: 16 },
+    shadowOpacity: 0.40,
+    shadowRadius: 36,
+    elevation: 14,
   },
 };
 
 export const DarkShadows: ThemeShadows = {
   card: {
     shadowColor: "#000",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.35,
-    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.40,
+    shadowRadius: 18,
     elevation: 6,
   },
   button: {
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
+    shadowColor: "#7B2CFF",
+    shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.45,
-    shadowRadius: 8,
-    elevation: 4,
+    shadowRadius: 12,
+    elevation: 8,
   },
   tabBar: {
     shadowColor: "#000",
-    shadowOffset: { width: 0, height: -4 },
-    shadowOpacity: 0.30,
-    shadowRadius: 16,
-    elevation: 10,
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.50,
+    shadowRadius: 24,
+    elevation: 12,
+  },
+  pop: {
+    shadowColor: "#7B2CFF",
+    shadowOffset: { width: 0, height: 16 },
+    shadowOpacity: 0.55,
+    shadowRadius: 36,
+    elevation: 16,
   },
 };
+
+/** The full brand gradient — use with LinearGradient colors prop */
+export const BRAND_GRADIENT = ["#7B2CFF", "#4F4DFF", "#1EA8FF", "#22D69A"] as const;
+/** Brand gradient angle: 135deg → use start/end on LinearGradient */
+export const BRAND_GRADIENT_COORDS = {
+  start: { x: 0, y: 0 },
+  end:   { x: 1, y: 1 },
+} as const;
 
 /**
  * Default exports for backward-compatibility.
