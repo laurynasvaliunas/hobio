@@ -65,7 +65,7 @@ function DefaultFallback({ error, reset }: { error: Error; reset: () => void }) 
         alignItems: "center",
         justifyContent: "center",
         padding: 24,
-        backgroundColor: "#FBF6F3",
+        backgroundColor: "#F6F5F2",
       }}
     >
       <Text
