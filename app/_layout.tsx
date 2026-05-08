@@ -110,7 +110,7 @@ function RootLayout() {
   if (fontsPending || !i18nReady) {
     return (
       <View style={{ flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: "#000000" }}>
-        <ActivityIndicator size="large" color="#D97758" />
+        <ActivityIndicator size="large" color="#7B2CFF" />
       </View>
     );
   }
