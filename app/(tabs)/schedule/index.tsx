@@ -11,8 +11,10 @@ import {
   Bell,
 } from "lucide-react-native";
 import { ScreenWrapper, Card, EmptyState, Badge } from "../../../src/components/ui";
-import { Colors } from "../../../src/constants/colors";
+import { LinearGradient } from "expo-linear-gradient";
+import { Colors, BRAND_GRADIENT } from "../../../src/constants/colors";
 import { Fonts } from "../../../src/constants/fonts";
+import { useTheme } from "../../../src/hooks/useTheme";
 import { useGroupStore } from "../../../src/stores/groupStore";
 import { useAuthStore } from "../../../src/stores/authStore";
 import { useNotificationStore } from "../../../src/stores/notificationStore";
