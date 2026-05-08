@@ -53,7 +53,7 @@ module.exports = ({ config }) => ({
   android: {
     adaptiveIcon: {
       foregroundImage: "./assets/adaptive-icon.png",
-      backgroundColor: "#D97758",
+      backgroundColor: "#0E1020",
     },
     package: "com.hobio.app",
     versionCode: 1,
