@@ -14,6 +14,7 @@ import {
   Lock,
   Camera,
 } from "lucide-react-native";
+import { LinearGradient } from "expo-linear-gradient";
 import { ScreenWrapper, Card, Avatar, Badge } from "../../../src/components/ui";
 import { useTheme } from "../../../src/hooks/useTheme";
 import { Fonts } from "../../../src/constants/fonts";
