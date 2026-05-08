@@ -99,43 +99,38 @@ export default function ScheduleScreen() {
           />
         }
       >
-        {/* Header with bell */}
-        <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 24 }}>
-          <Text
-            style={{
-              fontSize: 26,
-              fontFamily: Fonts.extraBold,
-              color: Colors.text.primary,
-            }}
-          >
-            Schedule
-          </Text>
-          <TouchableOpacity
-            onPress={() => router.push("/(tabs)/notifications")}
-            style={{ position: "relative", padding: 4 }}
-          >
-            <Bell size={24} color={Colors.text.primary} strokeWidth={2} />
-            {unreadCount > 0 && (
-              <View
-                style={{
-                  position: "absolute",
-                  top: 0,
-                  right: 0,
-                  minWidth: 16,
-                  height: 16,
-                  borderRadius: 8,
-                  backgroundColor: Colors.danger.DEFAULT,
-                  alignItems: "center",
-                  justifyContent: "center",
-                  paddingHorizontal: 3,
-                }}
-              >
-                <Text style={{ fontSize: 10, fontFamily: Fonts.extraBold, color: "#FFFFFF" }}>
-                  {unreadCount > 9 ? "9+" : unreadCount}
-                </Text>
-              </View>
-            )}
-          </TouchableOpacity>
+        {/* Header */}
+        <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "flex-end", marginBottom: 22 }}>
+          <View>
+            <Text style={{ fontSize: 11, fontFamily: Fonts.semiBold, color: colors.text.secondary, letterSpacing: 0.8, textTransform: "uppercase", marginBottom: 4 }}>
+              {format(new Date(), "'Week' w · MMMM")}
+            </Text>
+            <Text style={{ fontSize: 30, fontFamily: Fonts.extraBold, color: colors.text.primary, letterSpacing: -0.8 }}>
+              {t("tabs.schedule")}
+            </Text>
+          </View>
+          <View style={{ flexDirection: "row", gap: 8 }}>
+            <TouchableOpacity
+              onPress={() => router.push("/(tabs)/notifications")}
+              style={{
+                width: 40, height: 40, borderRadius: 12,
+                backgroundColor: colors.surface,
+                borderWidth: 0.5, borderColor: colors.border,
+                alignItems: "center", justifyContent: "center",
+                position: "relative",
+              }}
+            >
+              <Bell size={20} color={colors.text.primary} strokeWidth={1.7} />
+              {unreadCount > 0 && (
+                <View style={{
+                  position: "absolute", top: -2, right: -2,
+                  width: 8, height: 8, borderRadius: 4,
+                  backgroundColor: colors.danger.DEFAULT,
+                  borderWidth: 2, borderColor: colors.background,
+                }} />
+              )}
+            </TouchableOpacity>
+          </View>
         </View>
 
         {/* Calendar */}
