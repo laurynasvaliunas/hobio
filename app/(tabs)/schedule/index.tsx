@@ -186,46 +186,39 @@ export default function ScheduleScreen() {
                     justifyContent: "center",
                   }}
                 >
-                  <View
-                    style={{
-                      width: 36,
-                      height: 36,
-                      borderRadius: 18,
-                      alignItems: "center",
-                      justifyContent: "center",
-                      backgroundColor: isSelected
-                        ? Colors.primary.DEFAULT
-                        : isCurrentDay
-                        ? Colors.primary.light + "20"
-                        : "transparent",
-                    }}
-                  >
-                    <Text
-                      style={{
-                        fontSize: 15,
-                        fontWeight: isSelected || isCurrentDay ? "700" : "400",
-                        color: isSelected
-                          ? "#FFFFFF"
-                          : isCurrentDay
-                          ? Colors.primary.DEFAULT
-                          : Colors.text.primary,
-                      }}
+                  {isSelected ? (
+                    <LinearGradient
+                      colors={["#7B2CFF", "#4F4DFF", "#1EA8FF", "#22D69A"]}
+                      start={{ x: 0, y: 0 }}
+                      end={{ x: 1, y: 1 }}
+                      style={{ width: 36, height: 36, borderRadius: 18, alignItems: "center", justifyContent: "center" }}
                     >
-                      {format(day, "d")}
-                    </Text>
-                    {hasSession && !isSelected && (
-                      <View
-                        style={{
-                          position: "absolute",
-                          bottom: 2,
-                          width: 5,
-                          height: 5,
-                          borderRadius: 3,
-                          backgroundColor: Colors.primary.DEFAULT,
-                        }}
-                      />
-                    )}
-                  </View>
+                      <Text style={{ fontSize: 15, fontFamily: Fonts.bold, color: "#FFF" }}>
+                        {format(day, "d")}
+                      </Text>
+                    </LinearGradient>
+                  ) : (
+                    <View style={{
+                      width: 36, height: 36, borderRadius: 18,
+                      alignItems: "center", justifyContent: "center",
+                      backgroundColor: isCurrentDay ? colors.primary.DEFAULT + "15" : "transparent",
+                    }}>
+                      <Text style={{
+                        fontSize: 15,
+                        fontFamily: isCurrentDay ? Fonts.bold : Fonts.regular,
+                        color: isCurrentDay ? colors.primary.DEFAULT : colors.text.primary,
+                      }}>
+                        {format(day, "d")}
+                      </Text>
+                      {hasSession && (
+                        <View style={{
+                          position: "absolute", bottom: 2,
+                          width: 5, height: 5, borderRadius: 3,
+                          backgroundColor: colors.primary.DEFAULT,
+                        }} />
+                      )}
+                    </View>
+                  )}
                 </TouchableOpacity>
               );
             })}
