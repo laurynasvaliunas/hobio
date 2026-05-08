@@ -257,47 +257,43 @@ export default function ScheduleScreen() {
               return (
                 <TouchableOpacity
                   key={session.id}
-                  activeOpacity={0.7}
-                  onPress={() =>
-                    router.push(`/(tabs)/groups/${session.group_id}` as never)
-                  }
+                  activeOpacity={0.85}
+                  onPress={() => router.push(`/(tabs)/groups/${session.group_id}` as never)}
                 >
-                  <Card style={{ opacity: isCancelled ? 0.6 : 1 }}>
-                    <View style={{ flexDirection: "row", gap: 12 }}>
-                      <View
-                        style={{
-                          width: 4,
-                          borderRadius: 2,
-                          backgroundColor: group?.color ?? Colors.primary.DEFAULT,
-                          alignSelf: "stretch",
-                        }}
+                  <Card noPadding style={{ opacity: isCancelled ? 0.55 : 1, overflow: "hidden" }}>
+                    <View style={{ flexDirection: "row" }}>
+                      {/* Gradient left stripe */}
+                      <LinearGradient
+                        colors={group?.color ? [group.color, group.color + "88"] : ["#7B2CFF", "#22D69A"]}
+                        start={{ x: 0, y: 0 }}
+                        end={{ x: 0, y: 1 }}
+                        style={{ width: 3, borderTopLeftRadius: 22, borderBottomLeftRadius: 22 }}
                       />
-                      <View style={{ flex: 1, gap: 4 }}>
-                        <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-                          <Text
-                            style={{
-                              fontSize: 16,
-                              fontWeight: "600",
-                              color: isCancelled ? Colors.text.secondary : Colors.text.primary,
+                      <View style={{ flex: 1, padding: 14 }}>
+                        <View style={{ flexDirection: "row", alignItems: "flex-start", gap: 8 }}>
+                          <View style={{ flex: 1 }}>
+                            <Text style={{
+                              fontSize: 15, fontFamily: Fonts.bold,
+                              color: isCancelled ? colors.text.secondary : colors.text.primary,
                               textDecorationLine: isCancelled ? "line-through" : "none",
-                              flex: 1,
-                            }}
-                          >
-                            {group?.name ?? "Session"}
-                          </Text>
+                              letterSpacing: -0.3,
+                            }}>
+                              {group?.name ?? "Session"}
+                            </Text>
+                            {session.title && (
+                              <Text style={{ fontSize: 12, fontFamily: Fonts.medium, color: colors.text.secondary, marginTop: 2 }}>
+                                {session.title}
+                              </Text>
+                            )}
+                          </View>
                           {isCancelled && <Badge label={t("schedule.cancelled")} variant="danger" />}
                         </View>
-                        <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-                          <Clock size={13} color={Colors.text.secondary} />
-                          <Text style={{ fontSize: 14, color: Colors.text.secondary }}>
+                        <View style={{ flexDirection: "row", alignItems: "center", gap: 6, marginTop: 10 }}>
+                          <Clock size={13} color={colors.text.tertiary} />
+                          <Text style={{ fontSize: 13, fontFamily: Fonts.medium, color: colors.text.secondary }}>
                             {formatSessionTime(session.starts_at, session.ends_at)}
                           </Text>
                         </View>
-                        {session.title && (
-                          <Text style={{ fontSize: 13, color: Colors.text.secondary }}>
-                            {session.title}
-                          </Text>
-                        )}
                       </View>
                     </View>
                   </Card>
