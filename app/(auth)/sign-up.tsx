@@ -14,7 +14,7 @@ import * as AppleAuthentication from "expo-apple-authentication";
 import { useRouter } from "expo-router";
 import { Mail, Lock, UserIcon, ArrowLeft, ShieldCheck, CheckCircle, Check } from "lucide-react-native";
 import { ScreenWrapper, Button, Input } from "../../src/components/ui";
-import { Colors, Shadows } from "../../src/constants/colors";
+import { Colors, Shadows, BRAND_GRADIENT, BRAND_GRADIENT_COORDS } from "../../src/constants/colors";
 import { useAuthStore } from "../../src/stores/authStore";
 import { getSignUpSchema } from "../../src/lib/validations";
 import { useTranslation } from "react-i18next";
