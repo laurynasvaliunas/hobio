@@ -4,10 +4,12 @@ import {
   Animated,
   Text,
   ActivityIndicator,
+  View,
   type ViewStyle,
   type TextStyle,
 } from "react-native";
-import { Colors, Shadows } from "../../constants/colors";
+import { LinearGradient } from "expo-linear-gradient";
+import { Colors, Shadows, BRAND_GRADIENT, BRAND_GRADIENT_COORDS } from "../../constants/colors";
 import { Fonts } from "../../constants/fonts";
 
 interface Props {
@@ -57,19 +59,28 @@ export function Button({
   }, [scaleAnim]);
 
   const sizeStyles: Record<string, ViewStyle> = {
-    sm: { height: 40, paddingHorizontal: 16, borderRadius: 16 },
-    md: { height: 52, paddingHorizontal: 24, borderRadius: 20 },
-    lg: { height: 56, paddingHorizontal: 32, borderRadius: 24 },
+    sm: { height: 40, paddingHorizontal: 16, borderRadius: 999 },
+    md: { height: 52, paddingHorizontal: 24, borderRadius: 999 },
+    lg: { height: 56, paddingHorizontal: 32, borderRadius: 999 },
   };
 
   const variantStyles: Record<string, ViewStyle> = {
     primary: {
+      // Will be overridden by LinearGradient wrapper
       backgroundColor: Colors.primary.DEFAULT,
-      ...Shadows.button,
+      shadowColor: "#7B2CFF",
+      shadowOffset: { width: 0, height: 8 },
+      shadowOpacity: 0.35,
+      shadowRadius: 20,
+      elevation: 8,
     },
     secondary: {
       backgroundColor: Colors.secondary.DEFAULT,
-      ...Shadows.button,
+      shadowColor: Colors.secondary.DEFAULT,
+      shadowOffset: { width: 0, height: 4 },
+      shadowOpacity: 0.28,
+      shadowRadius: 12,
+      elevation: 6,
     },
     outline: {
       backgroundColor: "transparent",
@@ -81,22 +92,49 @@ export function Button({
     },
     danger: {
       backgroundColor: Colors.danger.DEFAULT,
-      ...Shadows.button,
+      shadowColor: Colors.danger.DEFAULT,
+      shadowOffset: { width: 0, height: 4 },
+      shadowOpacity: 0.30,
+      shadowRadius: 12,
+      elevation: 6,
     },
   };
 
   const textVariantStyles: Record<string, TextStyle> = {
-    primary: { color: "#FFFFFF", fontFamily: Fonts.bold },
+    primary:   { color: "#FFFFFF", fontFamily: Fonts.bold },
     secondary: { color: "#FFFFFF", fontFamily: Fonts.bold },
-    outline: { color: Colors.primary.DEFAULT, fontFamily: Fonts.semiBold },
-    ghost: { color: Colors.primary.DEFAULT, fontFamily: Fonts.medium },
-    danger: { color: "#FFFFFF", fontFamily: Fonts.bold },
+    outline:   { color: Colors.primary.DEFAULT, fontFamily: Fonts.semiBold },
+    ghost:     { color: Colors.primary.DEFAULT, fontFamily: Fonts.medium },
+    danger:    { color: "#FFFFFF", fontFamily: Fonts.bold },
   };
 
   const textSizeStyles: Record<string, TextStyle> = {
     sm: { fontSize: 14 },
     md: { fontSize: 16 },
     lg: { fontSize: 18 },
+  };
+
+  const innerContent = loading ? (
+    <ActivityIndicator
+      color={variant === "outline" || variant === "ghost" ? Colors.primary.DEFAULT : "#FFFFFF"}
+      size="small"
+    />
+  ) : (
+    <>
+      {icon}
+      <Text style={[textVariantStyles[variant], textSizeStyles[size], textStyle]}>
+        {title}
+      </Text>
+    </>
+  );
+
+  const containerStyle: ViewStyle = {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+    ...(fullWidth ? { width: "100%" } : {}),
+    ...sizeStyles[size],
   };
 
   return (
@@ -109,36 +147,24 @@ export function Button({
     >
       <Animated.View
         style={[
-          {
-            flexDirection: "row",
-            alignItems: "center",
-            justifyContent: "center",
-            gap: 8,
-            transform: [{ scale: scaleAnim }],
-          },
-          fullWidth ? { width: "100%" } : {},
-          sizeStyles[size],
-          variantStyles[variant],
+          { transform: [{ scale: scaleAnim }] },
           isDisabled && { opacity: 0.5 },
           style,
         ]}
       >
-        {loading ? (
-          <ActivityIndicator
-            color={
-              variant === "outline" || variant === "ghost"
-                ? Colors.primary.DEFAULT
-                : "#FFFFFF"
-            }
-            size="small"
-          />
+        {variant === "primary" ? (
+          <LinearGradient
+            colors={[...BRAND_GRADIENT]}
+            start={BRAND_GRADIENT_COORDS.start}
+            end={BRAND_GRADIENT_COORDS.end}
+            style={[containerStyle, sizeStyles[size], { borderRadius: 999 }]}
+          >
+            {innerContent}
+          </LinearGradient>
         ) : (
-          <>
-            {icon}
-            <Text style={[textVariantStyles[variant], textSizeStyles[size], textStyle]}>
-              {title}
-            </Text>
-          </>
+          <View style={[containerStyle, variantStyles[variant]]}>
+            {innerContent}
+          </View>
         )}
       </Animated.View>
     </TouchableWithoutFeedback>
