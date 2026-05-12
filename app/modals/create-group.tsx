@@ -94,8 +94,10 @@ const initialState: CreateGroupFormState = {
 
 export default function CreateGroupModal() {
   const router = useRouter();
+  const { t } = useTranslation();
   const profile = useAuthStore((s) => s.profile);
-  const { organizations, createGroup } = useGroupStore();
+  const { organizations, createGroup, groups } = useGroupStore();
+  const { tier } = useSubscription();
 
   const [state, dispatch] = useReducer(createGroupReducer, initialState);
   const {
