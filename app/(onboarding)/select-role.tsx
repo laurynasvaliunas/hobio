@@ -7,6 +7,8 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { Button, ProgressBar } from "../../src/components/ui";
 import { Colors, Shadows } from "../../src/constants/colors";
 import { useAuthStore } from "../../src/stores/authStore";
+import { usePendingInviteStore } from "../../src/stores/pendingInviteStore";
+import { supabase } from "../../src/lib/supabase";
 import type { UserRole } from "../../src/types/database.types";
 import { useTranslation } from "react-i18next";
 
