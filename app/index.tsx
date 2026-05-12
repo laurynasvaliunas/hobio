@@ -97,6 +97,12 @@ export default function Index() {
     );
   }, []);
 
+  // Hydrate the pending-invite store on mount so peek() reads from AsyncStorage
+  // when the app cold-started from a deep link before auth was ready.
+  useEffect(() => {
+    usePendingInviteStore.getState().hydrate();
+  }, []);
+
   useEffect(() => {
     if (isLoading) return;
 
@@ -112,11 +118,22 @@ export default function Index() {
       return;
     }
 
-    if (profile.role === "organizer") {
-      router.replace("/(tabs)/dashboard");
-    } else {
-      router.replace("/(tabs)/home");
-    }
+    // Post-onboarding: if we have a pending invite code (user came in via a
+    // join link, then signed up), consume it and route to the join screen
+    // instead of the normal home/dashboard. The join screen now sees an
+    // authenticated user and completes the membership atomically.
+    (async () => {
+      const pendingCode = await usePendingInviteStore.getState().consume();
+      if (pendingCode) {
+        router.replace(`/join/${pendingCode}` as never);
+        return;
+      }
+      if (profile.role === "organizer") {
+        router.replace("/(tabs)/dashboard");
+      } else {
+        router.replace("/(tabs)/home");
+      }
+    })();
   }, [isLoading, session, profile, isOnboarded]);
 
   // Safety net: if auth takes longer than 3s (e.g., network issues, Supabase
