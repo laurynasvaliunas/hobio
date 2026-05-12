@@ -172,17 +172,22 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         },
       });
 
-      // Insert with default role. onboarding_completed = false means they must
+      // Upsert with default role. onboarding_completed = false means they must
       // go through the onboarding flow before reaching the main app.
-      const { error: profileError } = await supabase.from("profiles").insert({
-        id: data.user.id,
-        email,
-        full_name: fullName,
-        role: "participant",
-        onboarding_completed: false,
-      });
+      // Upsert (vs insert-then-catch-23505) handles the multi-device race where
+      // two devices sign up simultaneously and both attempt to insert.
+      const { error: profileError } = await supabase.from("profiles").upsert(
+        {
+          id: data.user.id,
+          email,
+          full_name: fullName,
+          role: "participant",
+          onboarding_completed: false,
+        },
+        { onConflict: "id", ignoreDuplicates: true }
+      );
 
-      if (profileError && profileError.code !== "23505") {
+      if (profileError) {
         log.error("profile_create_failed", { code: profileError.code });
       }
 
