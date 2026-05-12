@@ -322,16 +322,67 @@ export default function JoinGroupScreen() {
                 letterSpacing: 6,
                 textAlign: "center",
               }}
-              containerStyle={{ marginBottom: 24 }}
+              containerStyle={{ marginBottom: 16 }}
             />
 
+            {/* Preview card — shows when the code resolves to a real group. */}
+            {meta && !meta.is_revoked && !meta.is_expired && !meta.is_full && (
+              <Card style={{ marginBottom: 16, padding: 14 }}>
+                <Text style={{ fontSize: 13, color: Colors.text.secondary, marginBottom: 4 }}>
+                  {t("groups.joiningAs", {
+                    role: meta.invite_type === "parent_with_child"
+                      ? t("groups.roleParent")
+                      : meta.invite_type === "assistant"
+                      ? t("groups.roleAssistant")
+                      : t("groups.roleParticipant"),
+                  })}
+                </Text>
+                <Text style={{ fontSize: 17, fontWeight: "700", color: Colors.text.primary }}>
+                  {meta.group_name}
+                </Text>
+              </Card>
+            )}
+            {meta && meta.is_revoked && (
+              <Text style={{ color: Colors.danger.DEFAULT, textAlign: "center", marginBottom: 12 }}>
+                {t("groups.codeRevoked")}
+              </Text>
+            )}
+            {meta && meta.is_expired && (
+              <Text style={{ color: Colors.danger.DEFAULT, textAlign: "center", marginBottom: 12 }}>
+                {t("groups.codeExpired")}
+              </Text>
+            )}
+            {meta && meta.is_full && (
+              <Text style={{ color: Colors.danger.DEFAULT, textAlign: "center", marginBottom: 12 }}>
+                {t("groups.groupFull")}
+              </Text>
+            )}
+
             <Button
-              title={t("groups.requestJoin")}
+              title={
+                !session
+                  ? t("groups.signUpToJoin")
+                  : t("groups.requestJoin")
+              }
               onPress={handleJoin}
               loading={loading}
-              disabled={inviteCode.length < 6}
+              disabled={inviteCode.length < 6 || !!(meta && (meta.is_revoked || meta.is_expired || meta.is_full))}
               variant="secondary"
             />
+            {!session && (
+              <TouchableOpacity
+                onPress={async () => {
+                  const c = normalizeInviteCode(inviteCode);
+                  if (c) await setPendingCode(c);
+                  router.replace("/(auth)/sign-in");
+                }}
+                style={{ marginTop: 16, alignItems: "center" }}
+              >
+                <Text style={{ fontSize: 14, color: Colors.primary.DEFAULT, fontWeight: "600" }}>
+                  {t("groups.alreadyHaveAccountSignIn")}
+                </Text>
+              </TouchableOpacity>
+            )}
           </View>
         </View>
       </KeyboardAvoidingView>
