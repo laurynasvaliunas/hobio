@@ -20,11 +20,14 @@ import { PaperProvider } from "react-native-paper";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { useAuthStore } from "../src/stores/authStore";
 import { useThemeStore } from "../src/stores/themeStore";
+import { usePendingInviteStore } from "../src/stores/pendingInviteStore";
 import { ToastContainer } from "../src/components/ui/Toast";
 import { usePushNotifications } from "../src/hooks/usePushNotifications";
 import { StripeProvider } from "@stripe/stripe-react-native";
 import { ErrorBoundary } from "../src/components/ErrorBoundary";
 import { createLogger } from "../src/lib/logger";
+import * as Linking from "expo-linking";
+import { normalizeInviteCode } from "../src/lib/authGuards";
 
 const log = createLogger("Root");
 
