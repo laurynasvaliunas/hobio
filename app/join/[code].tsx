@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   View,
@@ -9,13 +9,14 @@ import {
   Platform,
 } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { ArrowLeft, LogIn, CheckCircle, Clock } from "lucide-react-native";
+import { ArrowLeft, LogIn, CheckCircle, Clock, UserPlus } from "lucide-react-native";
 import * as Haptics from "expo-haptics";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Button, Input, Card, PaperPlaneAnimation } from "../../src/components/ui";
 import { Colors } from "../../src/constants/colors";
 import { Fonts } from "../../src/constants/fonts";
 import { useAuthStore } from "../../src/stores/authStore";
+import { usePendingInviteStore } from "../../src/stores/pendingInviteStore";
 import { supabase } from "../../src/lib/supabase";
 import { normalizeInviteCode } from "../../src/lib/authGuards";
 import { createLogger } from "../../src/lib/logger";
@@ -25,11 +26,23 @@ const log = createLogger("Join");
 
 type JoinResult = { group: Group; status: "active" | "pending" };
 
+interface InviteMeta {
+  group_id: string;
+  group_name: string;
+  invite_type: "participant" | "parent_with_child" | "assistant";
+  group_role: "member" | "assistant";
+  is_expired: boolean;
+  is_full: boolean;
+  is_revoked: boolean;
+}
+
 export default function JoinGroupScreen() {
   const { code } = useLocalSearchParams<{ code: string }>();
   const router = useRouter();
   const { t } = useTranslation();
   const profile = useAuthStore((s) => s.profile);
+  const session = useAuthStore((s) => s.session);
+  const setPendingCode = usePendingInviteStore((s) => s.setCode);
 
   const [inviteCode, setInviteCode] = useState(
     code !== "enter" ? code ?? "" : ""
@@ -37,6 +50,29 @@ export default function JoinGroupScreen() {
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<JoinResult | null>(null);
   const [showPlane, setShowPlane] = useState(false);
+  const [meta, setMeta] = useState<InviteMeta | null>(null);
+
+  // Preview the invite (group name + target role) before the user confirms.
+  // Uses the unauthenticated-safe lookup_invite_metadata RPC so even logged-out
+  // users see what they're about to join.
+  useEffect(() => {
+    const normalized = normalizeInviteCode(inviteCode);
+    if (!normalized) {
+      setMeta(null);
+      return;
+    }
+    let cancelled = false;
+    (async () => {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const { data } = await (supabase as any).rpc("lookup_invite_metadata", {
+        p_code: normalized,
+      });
+      if (cancelled) return;
+      const row = Array.isArray(data) ? data[0] : data;
+      setMeta((row as InviteMeta) ?? null);
+    })();
+    return () => { cancelled = true; };
+  }, [inviteCode]);
 
   const handleJoin = async () => {
     const code = normalizeInviteCode(inviteCode);
