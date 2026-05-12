@@ -58,6 +58,49 @@ export default function SignInScreen() {
   const [errors, setErrors] = useState<{ email?: string; password?: string }>({});
   const [touched, setTouched] = useState<{ email?: boolean; password?: boolean }>({});
 
+  // Rate-limit / lockout state
+  const [lockedUntil, setLockedUntil] = useState<number | null>(null);
+  const [now, setNow] = useState(Date.now());
+
+  // Hydrate any persisted lock when the email field changes (per-email).
+  useEffect(() => {
+    const key = email.trim().toLowerCase();
+    if (!key) {
+      setLockedUntil(null);
+      return;
+    }
+    (async () => {
+      const stored = await AsyncStorage.getItem(LOCK_STORAGE_PREFIX + key);
+      if (stored) {
+        const until = parseInt(stored, 10);
+        if (until > Date.now()) setLockedUntil(until);
+        else {
+          await AsyncStorage.removeItem(LOCK_STORAGE_PREFIX + key);
+          setLockedUntil(null);
+        }
+      } else {
+        setLockedUntil(null);
+      }
+    })();
+  }, [email]);
+
+  // Tick the countdown timer while locked, so the button label updates live.
+  useEffect(() => {
+    if (!lockedUntil) return;
+    const id = setInterval(() => {
+      const t = Date.now();
+      setNow(t);
+      if (t >= lockedUntil) {
+        setLockedUntil(null);
+        clearInterval(id);
+      }
+    }, 1000);
+    return () => clearInterval(id);
+  }, [lockedUntil]);
+
+  const isLocked = !!lockedUntil && lockedUntil > now;
+  const secondsRemaining = isLocked ? Math.ceil((lockedUntil - now) / 1000) : 0;
+
   // ── Staggered entrance animations ──
   const backAnim    = useRef(new Animated.Value(0)).current;
   const backX       = useRef(new Animated.Value(-20)).current;
