@@ -300,7 +300,18 @@ export default function SignInScreen() {
 
           {/* CTA — slides up */}
           <Animated.View style={{ opacity: ctaAnim, transform: [{ translateY: ctaY }] }}>
-            <Button title={t("common.signIn")} onPress={handleSignIn} loading={loading} />
+            <Button
+              title={
+                isLocked
+                  ? secondsRemaining > 60
+                    ? t("auth.signInLockedLong", { minutes: Math.ceil(secondsRemaining / 60) })
+                    : t("auth.signInLocked", { seconds: secondsRemaining })
+                  : t("common.signIn")
+              }
+              onPress={handleSignIn}
+              loading={loading}
+              disabled={isLocked}
+            />
 
             {Platform.OS === "ios" && (
               <View style={{ marginTop: 16 }}>
