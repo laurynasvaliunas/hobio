@@ -200,6 +200,10 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   },
 
   signOut: async () => {
+    // Clear biometric credentials FIRST so even if the network sign-out call
+    // fails, the local device can no longer unlock with biometrics. This
+    // protects against the "stolen device, remote sign-out" scenario.
+    await clearBiometricCredentials();
     const { error } = await supabase.auth.signOut();
     if (error) throw error;
     set({ session: null, profile: null, isOnboarded: false });
