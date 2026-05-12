@@ -102,6 +102,63 @@ function RootLayout() {
     });
   }, []);
 
+  // Capture cold-start deep links targeting /join/[code]. If the app was
+  // launched from a `hobio://join/ABC123` tap while the user wasn't signed in,
+  // expo-router will route them to /join/[code] BUT the auth-gating in
+  // app/index.tsx might redirect them to welcome first, losing the code. We
+  // pre-emptively store it in pendingInviteStore so it survives the redirect.
+  useEffect(() => {
+    let cancelled = false;
+    usePendingInviteStore.getState().hydrate();
+
+    (async () => {
+      try {
+        const initialUrl = await Linking.getInitialURL();
+        if (!initialUrl || cancelled) return;
+        const parsed = Linking.parse(initialUrl);
+        // path may be "join/ABC123" (custom scheme) or "/join/ABC123" (https)
+        const path = (parsed.path ?? "").replace(/^\/+/, "");
+        const match = path.match(/^join\/([A-Z2-9]{6})$/i);
+        if (match) {
+          const code = normalizeInviteCode(match[1]);
+          if (code) {
+            await usePendingInviteStore.getState().setCode(code);
+            log.event("deeplink_invite_captured");
+          }
+        }
+      } catch (err) {
+        log.warn("deeplink_capture_failed", { name: (err as Error)?.name });
+      }
+    })();
+
+    // Also handle deep links fired while the app is already in the background.
+    const sub = Linking.addEventListener("url", async ({ url }) => {
+      try {
+        const parsed = Linking.parse(url);
+        const path = (parsed.path ?? "").replace(/^\/+/, "");
+        const match = path.match(/^join\/([A-Z2-9]{6})$/i);
+        if (match) {
+          const code = normalizeInviteCode(match[1]);
+          if (code) {
+            // Only persist for logged-out flows. Authenticated joins are
+            // handled in-line by the /join/[code] screen.
+            const auth = useAuthStore.getState();
+            if (!auth.session) {
+              await usePendingInviteStore.getState().setCode(code);
+            }
+          }
+        }
+      } catch {
+        /* non-fatal */
+      }
+    });
+
+    return () => {
+      cancelled = true;
+      sub.remove();
+    };
+  }, []);
+
   useEffect(() => {
     if (fontError) {
       log.warn("font_loading_error", { name: (fontError as Error)?.name });
