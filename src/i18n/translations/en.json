@@ -121,7 +121,20 @@
     "resetSubtitle": "Enter your email and we'll send you a secure, time-limited link to reset your password.",
     "sendResetLink": "Send Reset Link",
     "forgotCheckTitle": "Check your email",
-    "forgotCheckBody": "We've sent a password reset link to\n{{email}}"
+    "forgotCheckBody": "We've sent a password reset link to\n{{email}}",
+    "verifyingResetLink": "Verifying your reset link…",
+    "resetLinkExpired": "Link expired or invalid",
+    "resetTokenInvalid": "This reset link is no longer valid. Request a new one and try again.",
+    "resetTokenMissing": "No reset token found. Request a new link.",
+    "requestNewLink": "Request a new link",
+    "setNewPasswordTitle": "Set a new password",
+    "setNewPasswordSubtitle": "Pick a strong password. It must be at least 12 characters with one uppercase, one lowercase, one digit, and one symbol.",
+    "newPassword": "New password",
+    "updatePassword": "Update password",
+    "passwordResetSuccess": "Password updated",
+    "passwordResetSuccessBody": "Your new password is now active. Sign in to continue.",
+    "signInLocked": "Too many attempts. Try again in {{seconds}}s.",
+    "signInLockedLong": "Too many failed attempts. Try again in {{minutes}} minutes."
   },
   "onboarding": {
     "choosePath": "Choose Your Path",
