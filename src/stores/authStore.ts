@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { Platform } from "react-native";
 import * as AppleAuthentication from "expo-apple-authentication";
+import * as SecureStore from "expo-secure-store";
 import type { Profile, ThemeMode, UserRole } from "../types/database.types";
 import { supabase } from "../lib/supabase";
 import { createLogger } from "../lib/logger";
@@ -12,6 +13,24 @@ const log = createLogger("Auth");
 // call (HMR, navigation re-mount) doesn't stack listeners and fire duplicate
 // SIGNED_IN events that race the profile fetch.
 let authStateSubscription: { unsubscribe: () => void } | null = null;
+
+// SecureStore keys used by the biometric hook. We clear these on sign-out so
+// a stolen device that was signed-out remotely can't unlock with biometrics.
+const BIOMETRIC_KEYS = [
+  "hobio_biometric_enabled",
+  "hobio_secure_refresh_token",
+  "hobio_last_unlock_timestamp",
+];
+
+async function clearBiometricCredentials() {
+  await Promise.all(
+    BIOMETRIC_KEYS.map((k) =>
+      SecureStore.deleteItemAsync(k).catch(() => {
+        /* key may not exist — non-fatal */
+      })
+    )
+  );
+}
 
 export type SignUpResult = "signed_in" | "email_confirmation_required";
 
