@@ -175,16 +175,45 @@ export default function SignInScreen() {
   const handleSignIn = async () => {
     setTouched({ email: true, password: true });
     if (!validate()) return;
+    if (isLocked) return; // button is also disabled but guard anyway
 
+    const emailKey = email.trim().toLowerCase();
     setLoading(true);
     try {
-      await signIn(email.trim().toLowerCase(), password);
+      await signIn(emailKey, password);
+      // Successful sign-in — clear any persisted failure counter / lock for
+      // this email so the next session starts clean.
+      await AsyncStorage.multiRemove([
+        FAIL_STORAGE_PREFIX + emailKey,
+        LOCK_STORAGE_PREFIX + emailKey,
+      ]);
       // Navigate to the root index, which reads the auth store and routes correctly
       // based on profile.role and isOnboarded state.
       router.replace("/");
     } catch (error: unknown) {
-      const message =
-        error instanceof Error ? error.message : t("auth.signInInvalid");
+      const rawMessage = error instanceof Error ? error.message : "";
+      // Normalize credential errors to a single message so an attacker cannot
+      // distinguish "email not registered" from "wrong password".
+      const message = isCredentialError(rawMessage)
+        ? t("auth.signInInvalid")
+        : rawMessage || t("auth.signInInvalid");
+
+      // Track failures per-email. Persist across app restarts so the lockout
+      // isn't bypassed by killing and reopening the app.
+      const failsRaw = await AsyncStorage.getItem(FAIL_STORAGE_PREFIX + emailKey);
+      const fails = (failsRaw ? parseInt(failsRaw, 10) : 0) + 1;
+      await AsyncStorage.setItem(FAIL_STORAGE_PREFIX + emailKey, String(fails));
+
+      let lockMs = 0;
+      if (fails >= EXTENDED_LOCK_AT_FAILURES) lockMs = LONG_LOCK_MS;
+      else if (fails >= FIRST_LOCK_AT_FAILURES) lockMs = SHORT_LOCK_MS;
+
+      if (lockMs > 0) {
+        const until = Date.now() + lockMs;
+        await AsyncStorage.setItem(LOCK_STORAGE_PREFIX + emailKey, String(until));
+        setLockedUntil(until);
+      }
+
       Alert.alert(t("auth.signInFailed"), message);
     } finally {
       setLoading(false);
