@@ -142,9 +142,15 @@ export default function SignUpScreen() {
         router.replace("/(onboarding)/select-role");
       }
     } catch (error: unknown) {
-      const message =
-        error instanceof Error ? error.message : t("auth.somethingWrong");
-      Alert.alert(t("auth.signUpFailed"), message);
+      const rawMessage = error instanceof Error ? error.message : "";
+      // Don't leak whether the email is already registered. Returning the same
+      // "check your inbox" UX as the confirmation-required path makes it
+      // impossible to enumerate accounts via signup.
+      if (/already registered|already in use|already exists|user already/i.test(rawMessage)) {
+        setEmailConfirmationSent(true);
+      } else {
+        Alert.alert(t("auth.signUpFailed"), rawMessage || t("auth.somethingWrong"));
+      }
     } finally {
       setLoading(false);
     }
