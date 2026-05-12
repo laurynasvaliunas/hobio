@@ -20,6 +20,7 @@ import Svg, {
   Rect,
 } from "react-native-svg";
 import { useAuthStore } from "../src/stores/authStore";
+import { usePendingInviteStore } from "../src/stores/pendingInviteStore";
 import { useTranslation } from "react-i18next";
 
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get("window");
