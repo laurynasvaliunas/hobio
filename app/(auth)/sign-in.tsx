@@ -12,6 +12,7 @@ import {
   StyleSheet,
 } from "react-native";
 import * as AppleAuthentication from "expo-apple-authentication";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useRouter } from "expo-router";
 import { Mail, Lock, ArrowLeft } from "lucide-react-native";
 import { ScreenWrapper, Button, Input } from "../../src/components/ui";
@@ -19,6 +20,32 @@ import { Colors } from "../../src/constants/colors";
 import { useAuthStore } from "../../src/stores/authStore";
 import { getSignInSchema } from "../../src/lib/validations";
 import { useTranslation } from "react-i18next";
+
+// Client-side brute-force protection. Backend-side Supabase rate limits exist
+// too, but they kick in much later and the UX is worse (generic 429). After
+// FIRST_LOCK_AT_FAILURES failures we lock for SHORT_LOCK_MS; after
+// EXTENDED_LOCK_AT_FAILURES we lock for LONG_LOCK_MS.
+const FIRST_LOCK_AT_FAILURES = 3;
+const EXTENDED_LOCK_AT_FAILURES = 6;
+const SHORT_LOCK_MS = 30 * 1000;
+const LONG_LOCK_MS = 5 * 60 * 1000;
+// Persist the lock per-email so reopening the app doesn't reset it.
+const LOCK_STORAGE_PREFIX = "hobio_signin_lock:";
+const FAIL_STORAGE_PREFIX = "hobio_signin_fails:";
+
+// Supabase's auth errors come back as plain strings. We treat all
+// "wrong-credentials-ish" errors as one generic message to prevent attackers
+// from enumerating which emails exist by varying error text.
+const CREDENTIAL_ERROR_PATTERNS = [
+  /invalid login/i,
+  /invalid credentials/i,
+  /not found/i,
+  /user not registered/i,
+  /password is incorrect/i,
+];
+function isCredentialError(message: string): boolean {
+  return CREDENTIAL_ERROR_PATTERNS.some((re) => re.test(message));
+}
 
 export default function SignInScreen() {
   const { t } = useTranslation();
