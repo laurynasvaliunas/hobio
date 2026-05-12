@@ -1,21 +1,66 @@
-import React from "react";
-import { View, Text, TouchableOpacity, Share, Alert } from "react-native";
+import React, { useState } from "react";
+import { View, Text, TouchableOpacity, Share, Alert, ActivityIndicator } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { X, Share2, Copy } from "lucide-react-native";
+import { X, Share2, Copy, RefreshCw } from "lucide-react-native";
 import * as Clipboard from "expo-clipboard";
 import QRCode from "react-native-qrcode-svg";
 import { useTranslation } from "react-i18next";
 import { Card } from "../../src/components/ui";
 import { Colors } from "../../src/constants/colors";
+import { supabase } from "../../src/lib/supabase";
+import { createLogger } from "../../src/lib/logger";
+
+const log = createLogger("InviteQR");
+
+type InviteType = "participant" | "parent_with_child" | "assistant";
 
 export default function InviteQrModal() {
   const router = useRouter();
   const { t } = useTranslation();
-  const { code, name } = useLocalSearchParams<{ code?: string; name?: string }>();
+  const { code, name, groupId } = useLocalSearchParams<{
+    code?: string;
+    name?: string;
+    groupId?: string;
+  }>();
 
-  const inviteCode = (code ?? "").toUpperCase();
+  // Default (legacy) code that's always available — the one stored on
+  // groups.invite_code. Organizers can also generate role-specific codes
+  // via the segmented control below.
+  const [activeType, setActiveType] = useState<InviteType>("participant");
+  const [generatedCode, setGeneratedCode] = useState<string | null>(null);
+  const [generating, setGenerating] = useState(false);
+
+  const defaultCode = (code ?? "").toUpperCase();
+  // Show the freshly-generated code if the organizer made one; otherwise
+  // fall back to the legacy default code.
+  const inviteCode = generatedCode ?? defaultCode;
   const deepLink = `hobio://join/${inviteCode}`;
+
+  const handleGenerate = async (type: InviteType) => {
+    if (!groupId) {
+      Alert.alert(t("common.error"), "Missing group context");
+      return;
+    }
+    setGenerating(true);
+    setActiveType(type);
+    try {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const { data, error } = await (supabase as any).rpc("create_invite_code", {
+        p_group_id: groupId,
+        p_invite_type: type,
+        p_expires_at: null,
+        p_max_uses: null,
+      });
+      if (error) throw error;
+      setGeneratedCode((data as { code: string }).code);
+    } catch (err) {
+      log.error("generate_failed", { name: (err as Error)?.name });
+      Alert.alert(t("common.error"), (err as Error)?.message ?? "Failed to generate code");
+    } finally {
+      setGenerating(false);
+    }
+  };
 
   const handleShare = async () => {
     if (!inviteCode) return;
