@@ -68,6 +68,16 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
     // Set up the listener FIRST to avoid missing events that fire during getSession()
     const { data } = supabase.auth.onAuthStateChange(async (event, session) => {
+      // Token refresh failed → Supabase fires TOKEN_REFRESHED with null session.
+      // We must explicitly clear local state, otherwise the UI stays "signed
+      // in" with a stale profile but every API call returns 401.
+      if (event === "TOKEN_REFRESHED" && !session) {
+        log.warn("token_refresh_failed_signing_out");
+        await clearBiometricCredentials();
+        set({ session: null, profile: null, isOnboarded: false });
+        return;
+      }
+
       if (session?.user) {
         set({
           session: {
@@ -79,6 +89,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
           await get().fetchProfile();
         }
       } else if (event === "SIGNED_OUT") {
+        await clearBiometricCredentials();
         set({ session: null, profile: null, isOnboarded: false });
       }
     });
