@@ -16,6 +16,9 @@ import { Colors } from "../../src/constants/colors";
 import { GROUP_COLORS, SKILL_LEVELS } from "../../src/constants/categories";
 import { useAuthStore } from "../../src/stores/authStore";
 import { useGroupStore } from "../../src/stores/groupStore";
+import { useSubscription } from "../../src/hooks/useSubscription";
+import { canCreateGroup, PRO_LIMITS } from "../../src/lib/proGates";
+import { useTranslation } from "react-i18next";
 
 // --- Form state & reducer ---
 
