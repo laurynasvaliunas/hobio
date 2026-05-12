@@ -11,7 +11,6 @@ import {
   purchaseErrorListener,
   type Purchase,
   type Product,
-  type PurchaseError,
 } from "expo-iap";
 import { supabase } from "../lib/supabase";
 import { createLogger } from "../lib/logger";
