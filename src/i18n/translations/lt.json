@@ -121,7 +121,20 @@
     "resetSubtitle": "Enter your email and we'll send you a secure, time-limited link to reset your password.",
     "sendResetLink": "Siųsti nuorodą",
     "forgotCheckTitle": "Check your email",
-    "forgotCheckBody": "We've sent a password reset link to\n{{email}}"
+    "forgotCheckBody": "We've sent a password reset link to\n{{email}}",
+    "verifyingResetLink": "Tikriname nuorodą…",
+    "resetLinkExpired": "Nuoroda nebegalioja",
+    "resetTokenInvalid": "Ši nuoroda nebegalioja. Paprašyk naujos ir bandyk dar kartą.",
+    "resetTokenMissing": "Nuorodos nerasta. Paprašyk naujos.",
+    "requestNewLink": "Paprašyti naujos nuorodos",
+    "setNewPasswordTitle": "Nustatyti naują slaptažodį",
+    "setNewPasswordSubtitle": "Pasirink stiprų slaptažodį: bent 12 simbolių, su didžiąja, mažąja raide, skaitmeniu ir simboliu.",
+    "newPassword": "Naujas slaptažodis",
+    "updatePassword": "Atnaujinti slaptažodį",
+    "passwordResetSuccess": "Slaptažodis atnaujintas",
+    "passwordResetSuccessBody": "Naujas slaptažodis aktyvus. Prisijunk, kad tęstum.",
+    "signInLocked": "Per daug bandymų. Bandyk dar kartą po {{seconds}}s.",
+    "signInLockedLong": "Per daug nesėkmingų bandymų. Bandyk dar kartą po {{minutes}} min."
   },
   "onboarding": {
     "choosePath": "Choose Your Path",
