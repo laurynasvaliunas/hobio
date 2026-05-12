@@ -273,24 +273,26 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   },
 
   ensureProfile: async (user) => {
-    const { data: existing } = await supabase
-      .from("profiles")
-      .select("id")
-      .eq("id", user.id)
-      .single();
-
-    if (!existing) {
-      const fullName =
-        (user.user_metadata?.full_name as string) ||
-        (user.user_metadata?.name as string) ||
-        "User";
-      await supabase.from("profiles").insert({
+    // Use upsert with onConflict so two devices that sign-in simultaneously
+    // don't race and one of them get a 23505 unique-violation error. The
+    // ignoreDuplicates flag means an existing profile is left untouched
+    // (we DON'T want to overwrite a user's saved full_name/role on every login).
+    const fullName =
+      (user.user_metadata?.full_name as string) ||
+      (user.user_metadata?.name as string) ||
+      "User";
+    const { error } = await supabase.from("profiles").upsert(
+      {
         id: user.id,
         email: user.email ?? "",
         full_name: fullName,
         role: "participant",
         onboarding_completed: false,
-      });
+      },
+      { onConflict: "id", ignoreDuplicates: true }
+    );
+    if (error) {
+      log.error("ensure_profile_failed", { code: error.code });
     }
   },
 }));
