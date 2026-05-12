@@ -224,6 +224,10 @@ function RootLayout() {
                     name="join/[code]"
                     options={{ presentation: "modal" }}
                   />
+                  <Stack.Screen
+                    name="modals/upgrade"
+                    options={{ presentation: "modal" }}
+                  />
                 </Stack>
               </GestureHandlerRootView>
             </PaperProvider>
