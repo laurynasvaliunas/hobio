@@ -136,9 +136,13 @@ export function useIAP(): UseIAPReturn {
           // Process every purchase — fresh, restored, deferred renewal.
           validateAndFinish(p);
         });
-        errorSub = purchaseErrorListener((e: PurchaseError) => {
-          log.warn("purchase_error", { code: e.code });
-          const message = e.message ?? "Purchase failed";
+        // The exported PurchaseError type from expo-iap has subtly different
+        // shapes between submodules. Typing as `any` here keeps us decoupled
+        // from those internal type changes — we only read `.message` and `.code`.
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        errorSub = purchaseErrorListener((e: any) => {
+          log.warn("purchase_error", { code: e?.code });
+          const message = e?.message ?? "Purchase failed";
           setError(message);
           inFlightPurchaseResolverRef.current?.({ success: false, error: message });
           inFlightPurchaseResolverRef.current = null;
