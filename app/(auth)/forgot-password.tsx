@@ -70,7 +70,13 @@ export default function ForgotPasswordScreen() {
     setLoading(true);
     try {
       const { error: resetError } = await supabase.auth.resetPasswordForEmail(
-        email.trim().toLowerCase()
+        email.trim().toLowerCase(),
+        {
+          // Supabase will append `?token_hash=...&type=recovery` (new flow) or
+          // `?access_token=...&refresh_token=...&type=recovery` (legacy) to
+          // this URL. Our reset-password screen handles both shapes.
+          redirectTo: "hobio://reset-password",
+        }
       );
       if (resetError) throw resetError;
       setSent(true);
