@@ -124,6 +124,24 @@ export default function CreateGroupModal() {
       return;
     }
 
+    // Free-tier gate: limit number of active groups. We check the client-side
+    // count first for instant feedback; server-side enforcement happens via
+    // RLS / RPC checks (TODO: add CHECK on groups insert using is_pro()).
+    if (!canCreateGroup(tier, groups.length)) {
+      Alert.alert(
+        t("pro.title"),
+        `${t("pro.freeLimitGroups", { count: PRO_LIMITS.free.maxGroups })} ${t("pro.upgradeToCreateMore")}`,
+        [
+          { text: t("common.cancel"), style: "cancel" },
+          {
+            text: t("pro.subscribeCta"),
+            onPress: () => router.replace("/modals/upgrade" as never),
+          },
+        ]
+      );
+      return;
+    }
+
     dispatch({ type: "SET_LOADING", payload: true });
     try {
       await createGroup({
