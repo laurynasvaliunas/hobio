@@ -61,6 +61,45 @@ export default function SelectRoleScreen() {
   const [selectedRole, setSelectedRole] = useState<UserRole | null>(null);
   const [loading, setLoading] = useState(false);
 
+  // If the user came via a join link, skip role-selection: the invite already
+  // dictates the role they should be assigned. We auto-apply it and route on.
+  useEffect(() => {
+    (async () => {
+      await usePendingInviteStore.getState().hydrate();
+      const pendingCode = usePendingInviteStore.getState().peek();
+      if (!pendingCode) return;
+
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const { data } = await (supabase as any).rpc("lookup_invite_metadata", {
+        p_code: pendingCode,
+      });
+      const row = Array.isArray(data) ? data[0] : data;
+      if (!row || row.is_revoked || row.is_expired) return;
+
+      // Map invite_type → app-level user role.
+      //   parent_with_child → user is a "parent" (sends them through family-setup)
+      //   assistant + participant → user is a "participant"
+      const role: UserRole =
+        row.invite_type === "parent_with_child" ? "parent" : "participant";
+
+      setLoading(true);
+      try {
+        await updateRole(role);
+        if (role === "parent") {
+          router.replace("/(onboarding)/family-setup");
+        } else {
+          // app/index.tsx will see the pending code and route to /join/[code]
+          router.replace("/");
+        }
+      } catch {
+        // Fall through to manual selection on error.
+      } finally {
+        setLoading(false);
+      }
+    })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   // Entrance animations
   const headerOpacity = useRef(new Animated.Value(0)).current;
   const headerY = useRef(new Animated.Value(20)).current;
