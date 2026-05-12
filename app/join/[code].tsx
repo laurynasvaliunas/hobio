@@ -80,7 +80,15 @@ export default function JoinGroupScreen() {
       Alert.alert(t("common.error"), t("groups.invalidCode"));
       return;
     }
-    if (!profile) return;
+
+    // Logged-out user — capture the code and bounce to sign-up. After they
+    // complete onboarding, app/index.tsx will consume the code and return
+    // them to this screen as an authenticated user.
+    if (!session || !profile) {
+      await setPendingCode(code);
+      router.replace("/(auth)/sign-up");
+      return;
+    }
 
     setLoading(true);
     try {
