@@ -11,10 +11,8 @@ import {
   Bell,
 } from "lucide-react-native";
 import { ScreenWrapper, Card, EmptyState, Badge } from "../../../src/components/ui";
-import { LinearGradient } from "expo-linear-gradient";
-import { Colors, BRAND_GRADIENT } from "../../../src/constants/colors";
+import { Colors } from "../../../src/constants/colors";
 import { Fonts } from "../../../src/constants/fonts";
-import { useTheme } from "../../../src/hooks/useTheme";
 import { useGroupStore } from "../../../src/stores/groupStore";
 import { useAuthStore } from "../../../src/stores/authStore";
 import { useNotificationStore } from "../../../src/stores/notificationStore";
@@ -39,7 +37,6 @@ import { useTranslation } from "react-i18next";
 export default function ScheduleScreen() {
   const router = useRouter();
   const { t } = useTranslation();
-  const { colors } = useTheme();
   const profile = useAuthStore((s) => s.profile);
   const { groups, fetchMyGroups, fetchMyOrganizations } = useGroupStore();
   const { unreadCount } = useNotificationStore();
@@ -99,38 +96,43 @@ export default function ScheduleScreen() {
           />
         }
       >
-        {/* Header */}
-        <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "flex-end", marginBottom: 22 }}>
-          <View>
-            <Text style={{ fontSize: 11, fontFamily: Fonts.semiBold, color: colors.text.secondary, letterSpacing: 0.8, textTransform: "uppercase", marginBottom: 4 }}>
-              {format(new Date(), "'Week' w · MMMM")}
-            </Text>
-            <Text style={{ fontSize: 30, fontFamily: Fonts.extraBold, color: colors.text.primary, letterSpacing: -0.8 }}>
-              {t("tabs.schedule")}
-            </Text>
-          </View>
-          <View style={{ flexDirection: "row", gap: 8 }}>
-            <TouchableOpacity
-              onPress={() => router.push("/(tabs)/notifications")}
-              style={{
-                width: 40, height: 40, borderRadius: 12,
-                backgroundColor: colors.surface,
-                borderWidth: 0.5, borderColor: colors.border,
-                alignItems: "center", justifyContent: "center",
-                position: "relative",
-              }}
-            >
-              <Bell size={20} color={colors.text.primary} strokeWidth={1.7} />
-              {unreadCount > 0 && (
-                <View style={{
-                  position: "absolute", top: -2, right: -2,
-                  width: 8, height: 8, borderRadius: 4,
-                  backgroundColor: colors.danger.DEFAULT,
-                  borderWidth: 2, borderColor: colors.background,
-                }} />
-              )}
-            </TouchableOpacity>
-          </View>
+        {/* Header with bell */}
+        <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 24 }}>
+          <Text
+            style={{
+              fontSize: 26,
+              fontFamily: Fonts.extraBold,
+              color: Colors.text.primary,
+            }}
+          >
+            Schedule
+          </Text>
+          <TouchableOpacity
+            onPress={() => router.push("/(tabs)/notifications")}
+            style={{ position: "relative", padding: 4 }}
+          >
+            <Bell size={24} color={Colors.text.primary} strokeWidth={2} />
+            {unreadCount > 0 && (
+              <View
+                style={{
+                  position: "absolute",
+                  top: 0,
+                  right: 0,
+                  minWidth: 16,
+                  height: 16,
+                  borderRadius: 8,
+                  backgroundColor: Colors.danger.DEFAULT,
+                  alignItems: "center",
+                  justifyContent: "center",
+                  paddingHorizontal: 3,
+                }}
+              >
+                <Text style={{ fontSize: 10, fontFamily: Fonts.extraBold, color: "#FFFFFF" }}>
+                  {unreadCount > 9 ? "9+" : unreadCount}
+                </Text>
+              </View>
+            )}
+          </TouchableOpacity>
         </View>
 
         {/* Calendar */}
@@ -186,39 +188,46 @@ export default function ScheduleScreen() {
                     justifyContent: "center",
                   }}
                 >
-                  {isSelected ? (
-                    <LinearGradient
-                      colors={["#7B2CFF", "#4F4DFF", "#1EA8FF", "#22D69A"]}
-                      start={{ x: 0, y: 0 }}
-                      end={{ x: 1, y: 1 }}
-                      style={{ width: 36, height: 36, borderRadius: 18, alignItems: "center", justifyContent: "center" }}
-                    >
-                      <Text style={{ fontSize: 15, fontFamily: Fonts.bold, color: "#FFF" }}>
-                        {format(day, "d")}
-                      </Text>
-                    </LinearGradient>
-                  ) : (
-                    <View style={{
-                      width: 36, height: 36, borderRadius: 18,
-                      alignItems: "center", justifyContent: "center",
-                      backgroundColor: isCurrentDay ? colors.primary.DEFAULT + "15" : "transparent",
-                    }}>
-                      <Text style={{
+                  <View
+                    style={{
+                      width: 36,
+                      height: 36,
+                      borderRadius: 18,
+                      alignItems: "center",
+                      justifyContent: "center",
+                      backgroundColor: isSelected
+                        ? Colors.primary.DEFAULT
+                        : isCurrentDay
+                        ? Colors.primary.light + "20"
+                        : "transparent",
+                    }}
+                  >
+                    <Text
+                      style={{
                         fontSize: 15,
-                        fontFamily: isCurrentDay ? Fonts.bold : Fonts.regular,
-                        color: isCurrentDay ? colors.primary.DEFAULT : colors.text.primary,
-                      }}>
-                        {format(day, "d")}
-                      </Text>
-                      {hasSession && (
-                        <View style={{
-                          position: "absolute", bottom: 2,
-                          width: 5, height: 5, borderRadius: 3,
-                          backgroundColor: colors.primary.DEFAULT,
-                        }} />
-                      )}
-                    </View>
-                  )}
+                        fontWeight: isSelected || isCurrentDay ? "700" : "400",
+                        color: isSelected
+                          ? "#FFFFFF"
+                          : isCurrentDay
+                          ? Colors.primary.DEFAULT
+                          : Colors.text.primary,
+                      }}
+                    >
+                      {format(day, "d")}
+                    </Text>
+                    {hasSession && !isSelected && (
+                      <View
+                        style={{
+                          position: "absolute",
+                          bottom: 2,
+                          width: 5,
+                          height: 5,
+                          borderRadius: 3,
+                          backgroundColor: Colors.primary.DEFAULT,
+                        }}
+                      />
+                    )}
+                  </View>
                 </TouchableOpacity>
               );
             })}
@@ -257,43 +266,47 @@ export default function ScheduleScreen() {
               return (
                 <TouchableOpacity
                   key={session.id}
-                  activeOpacity={0.85}
-                  onPress={() => router.push(`/(tabs)/groups/${session.group_id}` as never)}
+                  activeOpacity={0.7}
+                  onPress={() =>
+                    router.push(`/(tabs)/groups/${session.group_id}` as never)
+                  }
                 >
-                  <Card noPadding style={{ opacity: isCancelled ? 0.55 : 1, overflow: "hidden" }}>
-                    <View style={{ flexDirection: "row" }}>
-                      {/* Gradient left stripe */}
-                      <LinearGradient
-                        colors={group?.color ? [group.color, group.color + "88"] : ["#7B2CFF", "#22D69A"]}
-                        start={{ x: 0, y: 0 }}
-                        end={{ x: 0, y: 1 }}
-                        style={{ width: 3, borderTopLeftRadius: 22, borderBottomLeftRadius: 22 }}
+                  <Card style={{ opacity: isCancelled ? 0.6 : 1 }}>
+                    <View style={{ flexDirection: "row", gap: 12 }}>
+                      <View
+                        style={{
+                          width: 4,
+                          borderRadius: 2,
+                          backgroundColor: group?.color ?? Colors.primary.DEFAULT,
+                          alignSelf: "stretch",
+                        }}
                       />
-                      <View style={{ flex: 1, padding: 14 }}>
-                        <View style={{ flexDirection: "row", alignItems: "flex-start", gap: 8 }}>
-                          <View style={{ flex: 1 }}>
-                            <Text style={{
-                              fontSize: 15, fontFamily: Fonts.bold,
-                              color: isCancelled ? colors.text.secondary : colors.text.primary,
+                      <View style={{ flex: 1, gap: 4 }}>
+                        <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+                          <Text
+                            style={{
+                              fontSize: 16,
+                              fontWeight: "600",
+                              color: isCancelled ? Colors.text.secondary : Colors.text.primary,
                               textDecorationLine: isCancelled ? "line-through" : "none",
-                              letterSpacing: -0.3,
-                            }}>
-                              {group?.name ?? "Session"}
-                            </Text>
-                            {session.title && (
-                              <Text style={{ fontSize: 12, fontFamily: Fonts.medium, color: colors.text.secondary, marginTop: 2 }}>
-                                {session.title}
-                              </Text>
-                            )}
-                          </View>
+                              flex: 1,
+                            }}
+                          >
+                            {group?.name ?? "Session"}
+                          </Text>
                           {isCancelled && <Badge label={t("schedule.cancelled")} variant="danger" />}
                         </View>
-                        <View style={{ flexDirection: "row", alignItems: "center", gap: 6, marginTop: 10 }}>
-                          <Clock size={13} color={colors.text.tertiary} />
-                          <Text style={{ fontSize: 13, fontFamily: Fonts.medium, color: colors.text.secondary }}>
+                        <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+                          <Clock size={13} color={Colors.text.secondary} />
+                          <Text style={{ fontSize: 14, color: Colors.text.secondary }}>
                             {formatSessionTime(session.starts_at, session.ends_at)}
                           </Text>
                         </View>
+                        {session.title && (
+                          <Text style={{ fontSize: 13, color: Colors.text.secondary }}>
+                            {session.title}
+                          </Text>
+                        )}
                       </View>
                     </View>
                   </Card>

@@ -123,11 +123,9 @@ export function GroupCard({
 
 const styles = StyleSheet.create({
   card: {
-    borderRadius: 22,
+    borderRadius: 24,
     padding: 16,
     overflow: "hidden",
-    borderWidth: 0.5,
-    borderColor: "rgba(14,16,32,0.04)",
   },
   bgBlob: {
     position: "absolute",

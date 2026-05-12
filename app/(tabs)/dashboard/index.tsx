@@ -100,7 +100,7 @@ export default function StudioDashboard() {
 
   const groupIds = groups.map((g) => g.id);
   const { sessions, fetchSessions } = useSessions({ groupIds: groupIds.length > 0 ? groupIds : undefined });
-  const { totalRevenue, memberCount, overdueCount, error: revenueError, refresh: refreshRevenue } = useRevenueSummary(groups);
+  const { totalRevenue, memberCount, overdueCount, refresh: refreshRevenue } = useRevenueSummary(groups);
 
   const [refreshing, setRefreshing] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
@@ -256,13 +256,6 @@ export default function StudioDashboard() {
           <Text style={{ fontSize: 20, fontFamily: Fonts.bold, color: colors.text.primary, marginBottom: 12 }}>
             Performance Overview
           </Text>
-          {revenueError && (
-            <View style={{ backgroundColor: colors.danger.DEFAULT + "15", borderRadius: 10, padding: 10, marginBottom: 12, flexDirection: "row", alignItems: "center", gap: 8 }}>
-              <Text style={{ fontSize: 13, fontFamily: Fonts.medium, color: colors.danger.DEFAULT }}>
-                Could not load revenue data. Pull to refresh.
-              </Text>
-            </View>
-          )}
           <View style={{ flexDirection: "row", gap: 12, marginBottom: 12 }}>
             <StatCard
               icon={<DollarSign size={20} color={colors.secondary.DEFAULT} />}

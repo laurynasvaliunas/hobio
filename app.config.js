@@ -9,9 +9,9 @@ module.exports = ({ config }) => ({
   newArchEnabled: true,
   scheme: "hobio",
   splash: {
-    image: "./assets/splash-icon.png",
+    image: "./assets/hobio-intro-logo.png",
     resizeMode: "contain",
-    backgroundColor: "#0E1020",
+    backgroundColor: "#000000",
   },
   ios: {
     supportsTablet: false,
@@ -53,7 +53,7 @@ module.exports = ({ config }) => ({
   android: {
     adaptiveIcon: {
       foregroundImage: "./assets/adaptive-icon.png",
-      backgroundColor: "#0E1020",
+      backgroundColor: "#D97758",
     },
     package: "com.hobio.app",
     versionCode: 1,
@@ -82,7 +82,7 @@ module.exports = ({ config }) => ({
       "expo-notifications",
       {
         icon: "./assets/icon.png",
-        color: "#7B2CFF",
+        color: "#D97758",
       },
     ],
     [

@@ -13,7 +13,6 @@ export { PlayfulBackground } from "./PlayfulBackground";
 export { PaperPlaneAnimation } from "./PaperPlaneAnimation";
 export { ProfileDropdown } from "./ProfileDropdown";
 export { BirthDatePicker } from "./BirthDatePicker";
-export { Pill } from "./Pill";
 // ── Figma design additions ──
 export { AnimatedBackground } from "./AnimatedBackground";
 export { LoadingScreen } from "./LoadingScreen";

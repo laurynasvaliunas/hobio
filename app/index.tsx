@@ -176,9 +176,9 @@ export default function Index() {
               fx="50%"
               fy="50%"
             >
-              <Stop offset="0%" stopColor="#7B2CFF" stopOpacity="0.55" />
-              <Stop offset="45%" stopColor="#7B2CFF" stopOpacity="0.18" />
-              <Stop offset="100%" stopColor="#7B2CFF" stopOpacity="0" />
+              <Stop offset="0%" stopColor="#D97758" stopOpacity="0.55" />
+              <Stop offset="45%" stopColor="#D97758" stopOpacity="0.18" />
+              <Stop offset="100%" stopColor="#D97758" stopOpacity="0" />
             </RadialGradient>
           </Defs>
           <Rect
@@ -214,7 +214,7 @@ const LOGO_SIZE = 220;
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#0E1020",
+    backgroundColor: "#000000",
     alignItems: "center",
     justifyContent: "center",
   },
@@ -234,7 +234,7 @@ const styles = StyleSheet.create({
     width: LOGO_SIZE * 1.6,
     height: LOGO_SIZE * 1.6,
     borderRadius: LOGO_SIZE,
-    backgroundColor: "#7B2CFF",
+    backgroundColor: "#D97758",
     opacity: 0,
   },
   logo: {

@@ -86,7 +86,7 @@ export default function GroupsScreen() {
   const rot2Deg = rot2.interpolate({ inputRange: [0, 1], outputRange: ["0deg", "-360deg"] });
 
   return (
-    <ScreenWrapper>
+    <ScreenWrapper variant={isOrganizer ? "professional" : "joyful"}>
       {/* ── Header ── */}
       <Animated.View
         style={{

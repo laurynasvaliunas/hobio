@@ -65,7 +65,7 @@ function DefaultFallback({ error, reset }: { error: Error; reset: () => void }) 
         alignItems: "center",
         justifyContent: "center",
         padding: 24,
-        backgroundColor: "#F6F5F2",
+        backgroundColor: "#FBF6F3",
       }}
     >
       <Text
@@ -94,7 +94,7 @@ function DefaultFallback({ error, reset }: { error: Error; reset: () => void }) 
         accessibilityLabel="Try again"
         onPress={reset}
         style={{
-          backgroundColor: "#7B2CFF",
+          backgroundColor: "#D97758",
           paddingHorizontal: 24,
           paddingVertical: 14,
           borderRadius: 12,
