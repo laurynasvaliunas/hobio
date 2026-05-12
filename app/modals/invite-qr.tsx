@@ -145,6 +145,51 @@ export default function InviteQrModal() {
           {t("groups.inviteQrDesc", { name: name ?? "Hobio" })}
         </Text>
 
+        {/* Role-type segmented control. Only renders if we have groupId — */}
+        {/* the legacy callers without groupId just see the default code. */}
+        {groupId && (
+          <View style={{ width: "100%", paddingHorizontal: 4 }}>
+            <Text style={{ fontSize: 12, fontWeight: "600", color: Colors.text.secondary, marginBottom: 6, textAlign: "center" }}>
+              {t("groups.inviteCodeKind")}
+            </Text>
+            <View style={{ flexDirection: "row", backgroundColor: Colors.border, borderRadius: 10, padding: 3 }}>
+              {(
+                [
+                  { key: "participant" as InviteType, label: t("groups.inviteCodeKindParticipant") },
+                  { key: "parent_with_child" as InviteType, label: t("groups.inviteCodeKindParent") },
+                  { key: "assistant" as InviteType, label: t("groups.inviteCodeKindAssistant") },
+                ]
+              ).map((opt) => {
+                const isActive = activeType === opt.key;
+                return (
+                  <TouchableOpacity
+                    key={opt.key}
+                    onPress={() => handleGenerate(opt.key)}
+                    disabled={generating}
+                    style={{
+                      flex: 1,
+                      paddingVertical: 8,
+                      borderRadius: 8,
+                      backgroundColor: isActive ? Colors.surface : "transparent",
+                      alignItems: "center",
+                    }}
+                  >
+                    <Text style={{ fontSize: 12, fontWeight: "700", color: isActive ? Colors.primary.DEFAULT : Colors.text.secondary }}>
+                      {opt.label}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+            {generating && (
+              <View style={{ flexDirection: "row", justifyContent: "center", marginTop: 8, gap: 6, alignItems: "center" }}>
+                <ActivityIndicator size="small" color={Colors.primary.DEFAULT} />
+                <Text style={{ fontSize: 12, color: Colors.text.secondary }}>Generating…</Text>
+              </View>
+            )}
+          </View>
+        )}
+
         <Card padding={24} style={{ alignItems: "center" }}>
           {inviteCode ? (
             <QRCode
