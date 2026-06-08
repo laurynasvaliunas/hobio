@@ -167,7 +167,9 @@ CREATE OR REPLACE FUNCTION public.create_invite_code(
 RETURNS public.invite_codes
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path = public, pg_temp
+-- `extensions` is on the search_path so pgcrypto's gen_random_bytes() resolves
+-- (Supabase installs pgcrypto into the `extensions` schema, not `public`).
+SET search_path = public, extensions, pg_temp
 AS $$
 DECLARE
   v_caller     UUID := auth.uid();
