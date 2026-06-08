@@ -187,9 +187,17 @@ Deno.serve(async (req) => {
       .eq("original_transaction_id", String(originalTransactionId));
     if (updErr) {
       console.error("subscription_update_failed", { code: updErr.code });
-      // Best-effort: log and 200, since the next event will retry the state.
+      // Leave processed_at NULL and return 500 so Apple retries — the update is
+      // idempotent, so a retry safely re-applies it.
+      return jsonResponse({ error: "subscription_update_failed" }, 500);
     }
   }
+
+  // Mark processed only after a successful (or no-op) update.
+  await admin
+    .from("apple_webhook_events")
+    .update({ processed_at: new Date().toISOString() })
+    .eq("notification_uuid", notificationUUID);
 
   return jsonResponse({ ok: true });
 });
