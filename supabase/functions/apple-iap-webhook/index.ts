@@ -96,16 +96,16 @@ Deno.serve(async (req) => {
     return jsonResponse({ deduped: true });
   }
 
-  // ─── Decode nested transaction + renewal info
+  // ─── Verify + decode nested transaction + renewal info (also signed JWSes).
   const data = outer.data ?? {};
   let txInfo: Record<string, any> = {};
   let renewalInfo: Record<string, any> = {};
   try {
-    if (data.signedTransactionInfo) txInfo = decodeJwsPayload(data.signedTransactionInfo);
-    if (data.signedRenewalInfo) renewalInfo = decodeJwsPayload(data.signedRenewalInfo);
+    if (data.signedTransactionInfo) txInfo = await verifyTransaction(data.signedTransactionInfo);
+    if (data.signedRenewalInfo) renewalInfo = await verifyRenewalInfo(data.signedRenewalInfo);
   } catch (err) {
-    console.error("nested_jws_decode_failed", (err as Error).message);
-    return jsonResponse({ error: "invalid_nested_jws" }, 400);
+    console.warn("nested_jws_verification_failed", (err as Error)?.message);
+    return jsonResponse({ error: "invalid_nested_signature" }, 400);
   }
 
   const originalTransactionId =
