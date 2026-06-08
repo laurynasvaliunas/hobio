@@ -75,31 +75,45 @@ Deno.serve(async (req) => {
     auth: { autoRefreshToken: false, persistSession: false },
   });
 
-  // ─── Idempotency: bail out if we've seen this event before.
-  const { data: existing } = await admin
+  // ─── Idempotency: atomic claim of the event id.
+  // INSERT ... ON CONFLICT DO NOTHING returns the row only if WE inserted it.
+  // If nothing comes back, another delivery already claimed this event id —
+  // we then inspect whether it finished. This avoids the SELECT-then-INSERT
+  // race where two concurrent deliveries both pass the check.
+  const { data: claimed, error: claimErr } = await admin
     .from("stripe_webhook_events")
+    .upsert(
+      {
+        id: event.id,
+        type: event.type,
+        payload: event as unknown as Record<string, unknown>,
+      },
+      { onConflict: "id", ignoreDuplicates: true }
+    )
     .select("id")
-    .eq("id", event.id)
     .maybeSingle();
 
-  if (existing) {
-    return jsonResponse({ received: true, deduped: true });
+  if (claimErr) {
+    console.error("event_claim_failed", { code: claimErr.code });
+    // Could not record the event — return 500 so Stripe retries rather than
+    // silently dropping a real payment confirmation.
+    return jsonResponse({ error: "claim_failed" }, 500);
   }
 
-  // Record the event first so concurrent retries with the same id fail their
-  // own select (above) and skip processing.
-  const { error: insertErr } = await admin.from("stripe_webhook_events").insert({
-    id: event.id,
-    type: event.type,
-    payload: event as unknown as Record<string, unknown>,
-  });
-  if (insertErr && insertErr.code !== "23505") {
-    // 23505 = unique violation = race with another retry; safe to ignore
-    // (the other request handles processing).
-    console.error("event_log_insert_failed", insertErr);
-    // Don't fail the webhook — we'd rather process again than lose the event.
-  } else if (insertErr?.code === "23505") {
-    return jsonResponse({ received: true, deduped: true });
+  if (!claimed) {
+    // We did NOT insert → another delivery already claimed this id. If it has
+    // already been processed, dedupe. If it's still in flight / previously
+    // failed (processed_at IS NULL), fall through and re-process: every
+    // handler below is idempotent (keyed by stripe_payment_intent_id), so
+    // re-running a SET status=... is a safe no-op.
+    const { data: prior } = await admin
+      .from("stripe_webhook_events")
+      .select("processed_at")
+      .eq("id", event.id)
+      .maybeSingle();
+    if (prior?.processed_at) {
+      return jsonResponse({ received: true, deduped: true });
+    }
   }
 
   try {
