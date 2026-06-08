@@ -91,27 +91,21 @@ Deno.serve(async (req) => {
   if (!body.jws_representation || typeof body.jws_representation !== "string") {
     return jsonResponse({ error: "missing_jws" }, 400);
   }
-  if (!PRO_PRODUCT_IDS.has(body.product_id)) {
-    return jsonResponse({ error: "unknown_product" }, 400);
-  }
 
-  // ─── Decode the JWS payload (the signed transaction info)
+  // ─── Cryptographically verify + decode the signed transaction. This checks
+  // the Apple signature and the certificate chain to the pinned Apple root, and
+  // asserts bundleId === com.hobio.app. A forged/tampered receipt throws here.
   let txInfo: Record<string, any>;
   try {
-    txInfo = decodeJwsPayload(body.jws_representation);
+    txInfo = await verifyTransaction(body.jws_representation);
   } catch (err) {
-    console.error("jws_decode_failed", (err as Error).message);
-    return jsonResponse({ error: "invalid_jws" }, 400);
+    console.warn("jws_verification_failed", (err as Error)?.message);
+    return jsonResponse({ error: "invalid_receipt" }, 400);
   }
 
-  // ─── Trust checks: bundle id and product id must match what the client
-  // claims, and the transaction must not be revoked/refunded.
-  if (txInfo.bundleId !== EXPECTED_BUNDLE_ID) {
-    console.warn("bundle_mismatch", { got: txInfo.bundleId });
-    return jsonResponse({ error: "wrong_bundle" }, 400);
-  }
-  if (txInfo.productId !== body.product_id) {
-    return jsonResponse({ error: "product_id_mismatch" }, 400);
+  // ─── Post-verification authorization checks.
+  if (!PRO_PRODUCT_IDS.has(String(txInfo.productId))) {
+    return jsonResponse({ error: "unknown_product" }, 400);
   }
   if (txInfo.revocationDate) {
     return jsonResponse({ error: "transaction_revoked" }, 400);
@@ -123,7 +117,9 @@ Deno.serve(async (req) => {
   const productId = String(txInfo.productId);
   const purchaseDateMs = Number(txInfo.purchaseDate ?? Date.now());
   const expiresDateMs = Number(txInfo.expiresDate ?? purchaseDateMs);
-  const autoRenew = txInfo.autoRenewStatus !== 0; // 1 = will renew
+  // Apple omits autoRenewStatus on the transaction; renewal info carries it.
+  // Default to true (active subscription) — webhooks will correct it later.
+  const autoRenew = txInfo.autoRenewStatus !== 0;
 
   // ─── Upsert subscription row using service role (RLS bypass).
   const admin = createClient(supabaseUrl, serviceRoleKey, {
