@@ -123,6 +123,7 @@ CREATE TABLE IF NOT EXISTS public.apple_webhook_events (
   notification_type  TEXT NOT NULL,
   subtype            TEXT,
   received_at        TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  processed_at       TIMESTAMPTZ,           -- set only after successful handling
   payload            JSONB NOT NULL
 );
 
