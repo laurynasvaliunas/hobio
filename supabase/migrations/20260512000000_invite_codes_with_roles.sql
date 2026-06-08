@@ -17,6 +17,11 @@
 -- with target_role='member' / invite_type='participant'.
 -- =============================================================================
 
+-- pgcrypto provides gen_random_bytes() for cryptographically-secure invite
+-- code generation (SQL random() is predictable and must not be used for codes
+-- that grant group access).
+CREATE EXTENSION IF NOT EXISTS pgcrypto;
+
 -- Target-role enums. `invite_type` is the user-facing intent that the
 -- onboarding flow uses; `group_role` is what gets stored in
 -- group_members.role for the join.
