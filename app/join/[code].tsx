@@ -53,11 +53,13 @@ export default function JoinGroupScreen() {
   const [meta, setMeta] = useState<InviteMeta | null>(null);
 
   // Preview the invite (group name + target role) before the user confirms.
-  // Uses the unauthenticated-safe lookup_invite_metadata RPC so even logged-out
-  // users see what they're about to join.
+  // lookup_invite_metadata is authenticated-only (anon access was removed to
+  // prevent unauthenticated brute-force enumeration of the code space), so we
+  // only fetch the preview once the user is signed in. Logged-out users still
+  // get the "Sign up to join" CTA — they just don't see the group preview card.
   useEffect(() => {
     const normalized = normalizeInviteCode(inviteCode);
-    if (!normalized) {
+    if (!normalized || !session) {
       setMeta(null);
       return;
     }
@@ -72,7 +74,7 @@ export default function JoinGroupScreen() {
       setMeta((row as InviteMeta) ?? null);
     })();
     return () => { cancelled = true; };
-  }, [inviteCode]);
+  }, [inviteCode, session]);
 
   const handleJoin = async () => {
     const code = normalizeInviteCode(inviteCode);
