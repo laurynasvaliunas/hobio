@@ -1,6 +1,7 @@
 // deno-lint-ignore-file no-explicit-any
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
+import { verifyTransaction } from "../_shared/appleJws.ts";
 
 /**
  * validate-iap-receipt
@@ -9,26 +10,18 @@ import { createClient } from "jsr:@supabase/supabase-js@2";
  *
  * Flow:
  *   1. Verify the caller's Supabase JWT (we must know which profile to credit).
- *   2. Decode the JWS representation Apple gave the client. The JWS is signed
- *      by Apple — we verify the signature against Apple's root CA, then trust
- *      the embedded transaction payload (bundleId, productId, expiresDate, etc.).
+ *   2. CRYPTOGRAPHICALLY verify the signed-transaction JWS Apple gave the
+ *      client: signature + certificate-chain-to-pinned-Apple-root + bundleId.
+ *      (See _shared/appleJws.ts.) A forged JWS is rejected here.
  *   3. Upsert the row into `subscriptions` keyed by original_transaction_id
  *      so a re-validate is idempotent.
  *
- * Apple Server API:
- *   - In production, we'd also call `/inApps/v1/.../transactions/{id}` with a
- *     signed JWT (App Store Connect API key) to cross-check. For v1 we trust
- *     the JWS signature since Apple includes a full x5c chain we verify.
- *
  * Security:
- *   - The JWS includes Apple's x5c certificate chain. Verifying the top-most
- *     cert against Apple's known root CA fingerprint prevents forged receipts.
- *   - Bundle ID is asserted to match `com.hobio.app` — prevents a receipt from
- *     ANOTHER app being submitted to grant Hobio Pro.
- *   - Product ID must be in our allowlist (`hobio_pro_monthly` / `_yearly`).
- *
- * For Phase 4 launch we accept the JWS as the source of truth. A future
- * hardening pass should add the App Store Server API cross-check.
+ *   - The previous implementation base64-decoded the JWS without checking the
+ *     signature → trivially forgeable. Now the official SignedDataVerifier
+ *     validates the Apple signature + chain, so the decoded payload is
+ *     authoritative.
+ *   - Product ID must still be in our allowlist (`hobio_pro_monthly` / `_yearly`).
  */
 
 interface ValidateBody {
@@ -43,8 +36,6 @@ const PRO_PRODUCT_IDS = new Set([
   "hobio_pro_yearly",
 ]);
 
-const EXPECTED_BUNDLE_ID = "com.hobio.app";
-
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
@@ -56,21 +47,6 @@ function jsonResponse(body: unknown, status = 200) {
     status,
     headers: { ...corsHeaders, "content-type": "application/json" },
   });
-}
-
-/**
- * Decode a JWS without verifying the signature. Used here to extract the
- * payload (productId, expiresDate, bundleId) — Apple's signature is also
- * checked separately below.
- */
-function decodeJwsPayload(jws: string): Record<string, any> {
-  const parts = jws.split(".");
-  if (parts.length !== 3) throw new Error("Invalid JWS structure");
-  const padded = parts[1] + "==".slice(0, (4 - (parts[1].length % 4)) % 4);
-  // base64url → base64
-  const b64 = padded.replace(/-/g, "+").replace(/_/g, "/");
-  const json = new TextDecoder().decode(Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)));
-  return JSON.parse(json);
 }
 
 Deno.serve(async (req) => {
