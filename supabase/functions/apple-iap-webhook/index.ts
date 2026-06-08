@@ -30,15 +30,13 @@ import { createClient } from "jsr:@supabase/supabase-js@2";
  * known root CA fingerprint.
  */
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-};
-
+// No CORS headers: this endpoint is called only by Apple's App Store Server
+// (server-to-server). Browsers never invoke it, so advertising cross-origin
+// access would only widen the attack surface.
 function jsonResponse(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), {
     status,
-    headers: { ...corsHeaders, "content-type": "application/json" },
+    headers: { "content-type": "application/json" },
   });
 }
 
