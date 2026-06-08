@@ -167,12 +167,19 @@ Deno.serve(async (req) => {
     }
   } catch (err) {
     console.error("webhook_processing_error", (err as Error).message);
-    // Return 500 so Stripe retries — except: we've already recorded the event
-    // id above, which would dedupe the retry. Roll back the log so the retry
-    // can re-process.
-    await admin.from("stripe_webhook_events").delete().eq("id", event.id);
+    // Return 500 so Stripe retries. We deliberately do NOT delete the event
+    // row: processed_at stays NULL, so the retry re-processes (handlers are
+    // idempotent) rather than being wrongly deduped. Deleting here was the old
+    // bug — it opened a window where a retry could re-run non-idempotent work.
     return jsonResponse({ error: "processing_failed" }, 500);
   }
+
+  // Mark processed only after successful handling. A crash before this point
+  // leaves processed_at NULL → a Stripe retry safely re-runs the handler.
+  await admin
+    .from("stripe_webhook_events")
+    .update({ processed_at: new Date().toISOString() })
+    .eq("id", event.id);
 
   return jsonResponse({ received: true });
 });
