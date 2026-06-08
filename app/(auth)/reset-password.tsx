@@ -149,19 +149,28 @@ export default function ResetPasswordScreen() {
     setTouched({ password: true, confirmPassword: true });
     if (!validate()) return;
     setSubmitting(true);
+    let updateError: Error | null = null;
     try {
       const { error } = await supabase.auth.updateUser({ password });
       if (error) throw error;
-      // Sign out — Supabase keeps the recovery session active otherwise, which
-      // would silently log the user in despite them just resetting their
-      // password. Forcing a sign-in flow proves the new password works.
-      await supabase.auth.signOut();
       setDone(true);
     } catch (err) {
-      const message = err instanceof Error ? err.message : t("auth.somethingWrong");
-      Alert.alert(t("common.error"), message);
+      updateError = err instanceof Error ? err : new Error(String(err));
     } finally {
+      // ALWAYS tear down the recovery session. Supabase keeps it active after
+      // verifyOtp, so if we don't sign out, a backgrounded/errored flow would
+      // leave the user silently authenticated with a recovery-grade session.
+      // Running this in finally guarantees teardown even if updateUser threw
+      // after partially applying (or if setDone races a re-render).
+      try {
+        await supabase.auth.signOut();
+      } catch {
+        /* best-effort — local session is cleared regardless */
+      }
       setSubmitting(false);
+    }
+    if (updateError) {
+      Alert.alert(t("common.error"), updateError.message || t("auth.somethingWrong"));
     }
   };
 
