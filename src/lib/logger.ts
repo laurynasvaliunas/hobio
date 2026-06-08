@@ -44,6 +44,20 @@ const SENSITIVE_KEYS = new Set([
   "user_metadata",
   "raw_user_meta_data",
   "user",
+  // IAP / App Store receipts — these carry signed transaction payloads that
+  // can include the user's Apple account-level identifiers.
+  "jws_representation",
+  "jwsRepresentation",
+  "jwsRepresentationIos",
+  "latest_receipt",
+  "original_transaction_id",
+  "originalTransactionId",
+  "transaction_id",
+  "transactionId",
+  "signedPayload",
+  "signedTransactionInfo",
+  "signedRenewalInfo",
+  "appAccountToken",
 ]);
 
 function redactString(input: string): string {
