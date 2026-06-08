@@ -353,6 +353,11 @@ BEGIN
     END IF;
   END IF;
 
+  -- SECURITY (C5): assistant codes grant elevated group permissions. Even
+  -- though codes are now cryptographically random and assistant codes default
+  -- to single-use, we additionally require organizer approval for assistant
+  -- joins — the membership is created as 'pending' and only becomes active
+  -- when an organizer approves it. Member / parent joins remain immediate.
   INSERT INTO public.group_members (group_id, profile_id, child_id, added_by, role, status)
   VALUES (
     v_group.id,
@@ -360,7 +365,7 @@ BEGIN
     p_child_id,
     v_caller,
     v_ic.group_role::TEXT,
-    'active'
+    CASE WHEN v_ic.invite_type = 'assistant' THEN 'pending' ELSE 'active' END
   )
   RETURNING * INTO v_new;
 
