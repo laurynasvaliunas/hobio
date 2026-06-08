@@ -167,10 +167,13 @@ SET search_path = public, pg_temp
 AS $$
 DECLARE
   v_caller     UUID := auth.uid();
-  v_chars      TEXT := 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+  v_chars      TEXT := 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';  -- 31 chars
+  v_nchars     INT  := 31;
   v_code       TEXT;
   v_attempt    INT := 0;
   v_group_role public.group_member_role;
+  v_max_uses   INT := p_max_uses;
+  v_bytes      BYTEA;
   v_new        public.invite_codes;
 BEGIN
   IF v_caller IS NULL THEN
@@ -190,19 +193,32 @@ BEGIN
     ELSE 'member'::public.group_member_role
   END;
 
-  -- Generate a unique code. 32^6 ≈ 1B combinations; collisions are rare but
-  -- we retry up to 10× just in case.
+  -- SECURITY (C5 defence-in-depth): assistant codes grant elevated group
+  -- permissions, so default them to single-use when the caller doesn't set an
+  -- explicit cap. This shrinks the blast radius if such a code leaks. The join
+  -- RPC additionally forces assistant joins into 'pending' (organizer approval).
+  IF p_invite_type = 'assistant' AND v_max_uses IS NULL THEN
+    v_max_uses := 1;
+  END IF;
+
+  -- Generate a cryptographically-secure unique code. 31^6 ≈ 887M combinations.
+  -- We sample bytes from pgcrypto.gen_random_bytes and reject values in the
+  -- modulo-bias tail so each character is uniformly distributed.
   LOOP
     v_code := '';
-    FOR i IN 1..6 LOOP
-      v_code := v_code || substring(v_chars FROM (1 + floor(random() * length(v_chars)))::INT FOR 1);
+    WHILE length(v_code) < 6 LOOP
+      v_bytes := gen_random_bytes(1);
+      -- 248 = floor(256/31)*31; reject the biased tail [248,255].
+      IF get_byte(v_bytes, 0) < 248 THEN
+        v_code := v_code || substr(v_chars, (get_byte(v_bytes, 0) % v_nchars) + 1, 1);
+      END IF;
     END LOOP;
 
     BEGIN
       INSERT INTO public.invite_codes
         (code, group_id, invite_type, group_role, expires_at, max_uses, created_by, is_default)
       VALUES
-        (v_code, p_group_id, p_invite_type, v_group_role, p_expires_at, p_max_uses, v_caller, FALSE)
+        (v_code, p_group_id, p_invite_type, v_group_role, p_expires_at, v_max_uses, v_caller, FALSE)
       RETURNING * INTO v_new;
       RETURN v_new;
     EXCEPTION WHEN unique_violation THEN
