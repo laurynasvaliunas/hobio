@@ -10,10 +10,11 @@
 -- =============================================================================
 
 CREATE TABLE IF NOT EXISTS public.stripe_webhook_events (
-  id           TEXT PRIMARY KEY,             -- Stripe event id (evt_xxx)
-  type         TEXT NOT NULL,                -- event.type, e.g. payment_intent.succeeded
-  received_at  TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  payload      JSONB NOT NULL                -- full event for audit/debugging
+  id            TEXT PRIMARY KEY,            -- Stripe event id (evt_xxx)
+  type          TEXT NOT NULL,               -- event.type, e.g. payment_intent.succeeded
+  received_at   TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  processed_at  TIMESTAMPTZ,                 -- set only after successful handling
+  payload       JSONB NOT NULL               -- full event for audit/debugging
 );
 
 CREATE INDEX IF NOT EXISTS idx_stripe_webhook_events_type_received
