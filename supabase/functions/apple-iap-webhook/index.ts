@@ -1,6 +1,7 @@
 // deno-lint-ignore-file no-explicit-any
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
+import { verifyNotification, verifyTransaction, verifyRenewalInfo } from "../_shared/appleJws.ts";
 
 /**
  * apple-iap-webhook
@@ -15,19 +16,20 @@ import { createClient } from "jsr:@supabase/supabase-js@2";
  * a JWS whose payload claims describe the notification type. Inside the
  * payload is `signedTransactionInfo` and `signedRenewalInfo` — also JWSes.
  *
+ * SECURITY: the outer notification AND the nested transaction/renewal JWSes are
+ * all cryptographically verified against the pinned Apple root (see
+ * _shared/appleJws.ts). An unsigned/forged POST to this endpoint is rejected,
+ * so an attacker cannot fake a "DID_RENEW" to extend their subscription or a
+ * "REFUND" to cancel someone else's.
+ *
  * Notification types we handle:
- *   DID_RENEW            → period extended; bump current_period_end
- *   DID_FAIL_TO_RENEW    → enter in_grace or in_billing_retry
- *   GRACE_PERIOD_EXPIRED → expire the subscription
- *   EXPIRED              → status='expired'
- *   REFUND               → status='cancelled', cancelled_at=NOW()
+ *   DID_RENEW / SUBSCRIBED    → status='active'; bump current_period_end
+ *   DID_FAIL_TO_RENEW         → in_grace or in_billing_retry
+ *   GRACE_PERIOD_EXPIRED/EXPIRED → status='expired'
+ *   REFUND / REVOKE           → status='cancelled', cancelled_at=NOW()
  *   DID_CHANGE_RENEWAL_STATUS → toggle auto_renew
  *
  * Idempotency: notificationUUID is the primary key of apple_webhook_events.
- *
- * Verification: same as validate-iap-receipt. For Phase 4 launch we trust the
- * JWS payload; future hardening should verify Apple's x5c chain against the
- * known root CA fingerprint.
  */
 
 // No CORS headers: this endpoint is called only by Apple's App Store Server
@@ -38,15 +40,6 @@ function jsonResponse(body: unknown, status = 200) {
     status,
     headers: { "content-type": "application/json" },
   });
-}
-
-function decodeJwsPayload(jws: string): Record<string, any> {
-  const parts = jws.split(".");
-  if (parts.length !== 3) throw new Error("Invalid JWS structure");
-  const padded = parts[1] + "==".slice(0, (4 - (parts[1].length % 4)) % 4);
-  const b64 = padded.replace(/-/g, "+").replace(/_/g, "/");
-  const json = new TextDecoder().decode(Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)));
-  return JSON.parse(json);
 }
 
 const supabaseUrl = Deno.env.get("SUPABASE_URL") ?? "";
@@ -66,11 +59,13 @@ Deno.serve(async (req) => {
     return jsonResponse({ error: "missing_payload" }, 400);
   }
 
+  // Verify the outer notification signature + chain BEFORE trusting anything.
   let outer: Record<string, any>;
   try {
-    outer = decodeJwsPayload(body.signedPayload);
-  } catch {
-    return jsonResponse({ error: "invalid_jws" }, 400);
+    outer = await verifyNotification(body.signedPayload);
+  } catch (err) {
+    console.warn("notification_verification_failed", (err as Error)?.message);
+    return jsonResponse({ error: "invalid_signature" }, 400);
   }
 
   const notificationType: string = outer.notificationType ?? "UNKNOWN";
