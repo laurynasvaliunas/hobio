@@ -136,7 +136,38 @@ ALTER TABLE public.apple_webhook_events ENABLE ROW LEVEL SECURITY;
 -- Helper: is_pro(profile_id) — convenience function for RLS policies that
 -- want to gate access to "pro-only" features at the database layer.
 -- =============================================================================
+-- SECURITY: callers may only probe their OWN Pro status. Without this guard a
+-- SECURITY DEFINER function lets any authenticated user enumerate every other
+-- user's subscription state by passing an arbitrary UUID.
 CREATE OR REPLACE FUNCTION public.is_pro(p_profile_id UUID)
+RETURNS BOOLEAN
+LANGUAGE plpgsql
+STABLE
+SECURITY DEFINER
+SET search_path = public, pg_temp
+AS $$
+BEGIN
+  -- Deny cross-user probing. The only legitimate caller is the user asking
+  -- about themselves; server-side code that needs another user's status uses
+  -- the service role (which bypasses this function entirely).
+  IF p_profile_id IS DISTINCT FROM auth.uid() THEN
+    RETURN FALSE;
+  END IF;
+
+  RETURN EXISTS (
+    SELECT 1 FROM public.subscriptions
+    WHERE profile_id = p_profile_id
+      AND tier = 'pro'
+      AND status IN ('active', 'in_grace')
+      AND current_period_end > NOW()
+  );
+END;
+$$;
+
+GRANT EXECUTE ON FUNCTION public.is_pro(UUID) TO authenticated;
+
+-- Convenience: argless self-check so callers don't have to pass their own id.
+CREATE OR REPLACE FUNCTION public.is_pro()
 RETURNS BOOLEAN
 LANGUAGE sql
 STABLE
@@ -145,11 +176,11 @@ SET search_path = public, pg_temp
 AS $$
   SELECT EXISTS (
     SELECT 1 FROM public.subscriptions
-    WHERE profile_id = p_profile_id
+    WHERE profile_id = auth.uid()
       AND tier = 'pro'
       AND status IN ('active', 'in_grace')
       AND current_period_end > NOW()
   );
 $$;
 
-GRANT EXECUTE ON FUNCTION public.is_pro(UUID) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.is_pro() TO authenticated;
