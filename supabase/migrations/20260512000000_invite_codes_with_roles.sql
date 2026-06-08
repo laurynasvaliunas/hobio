@@ -146,7 +146,11 @@ BEGIN
 END;
 $$;
 
-GRANT EXECUTE ON FUNCTION public.lookup_invite_metadata(TEXT) TO anon, authenticated;
+-- SECURITY: authenticated-only. Granting to `anon` would let unauthenticated
+-- clients brute-force the code space and enumerate every group + target role.
+-- The join screen routes logged-out users to sign-up before previewing, so no
+-- functionality is lost.
+GRANT EXECUTE ON FUNCTION public.lookup_invite_metadata(TEXT) TO authenticated;
 
 -- =============================================================================
 -- RPC: create_invite_code(group_id, invite_type, expires_at, max_uses)
