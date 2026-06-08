@@ -31,6 +31,18 @@ import { normalizeInviteCode } from "../src/lib/authGuards";
 
 const log = createLogger("Root");
 
+// Redact common PII shapes from free-text strings before they leave the device
+// via Sentry. Mirrors the patterns in src/lib/logger.ts (kept local so the
+// Sentry init block has no import-time dependency on the RN logger).
+function scrubSentryString(input: string): string {
+  return input
+    .replace(/([\w.+-]+)@([\w-]+\.[\w.-]+)/g, "<redacted:email>")
+    .replace(/\beyJ[\w-]+\.[\w-]+\.[\w-]+\b/g, "<redacted:jwt>")
+    .replace(/\b(sk|pk|rk)_(live|test)_[A-Za-z0-9]{10,}\b/g, "<redacted:stripe-key>")
+    .replace(/\bwhsec_[A-Za-z0-9]{10,}\b/g, "<redacted:stripe-whsec>")
+    .replace(/(?<!\d)(\+?\d[\d\s\-().]{7,}\d)(?!\d)/g, "<redacted:phone>");
+}
+
 // Sentry is only active in production builds (not in Expo Go / dev)
 let Sentry: typeof import("@sentry/react-native") | null = null;
 if (!__DEV__) {
