@@ -76,27 +76,9 @@ Deno.serve(async (req) => {
     auth: { autoRefreshToken: false, persistSession: false },
   });
 
-  // ─── Idempotency
-  const { data: existing } = await admin
-    .from("apple_webhook_events")
-    .select("notification_uuid")
-    .eq("notification_uuid", notificationUUID)
-    .maybeSingle();
-  if (existing) {
-    return jsonResponse({ deduped: true });
-  }
-
-  const { error: logErr } = await admin.from("apple_webhook_events").insert({
-    notification_uuid: notificationUUID,
-    notification_type: notificationType,
-    subtype: subtype ?? null,
-    payload: outer,
-  });
-  if (logErr && logErr.code === "23505") {
-    return jsonResponse({ deduped: true });
-  }
-
-  // ─── Verify + decode nested transaction + renewal info (also signed JWSes).
+  // ─── Verify + decode nested transaction + renewal info (also signed JWSes)
+  // BEFORE recording anything, so a forged/corrupt nested payload is rejected
+  // without polluting the idempotency log.
   const data = outer.data ?? {};
   let txInfo: Record<string, any> = {};
   let renewalInfo: Record<string, any> = {};
@@ -106,6 +88,40 @@ Deno.serve(async (req) => {
   } catch (err) {
     console.warn("nested_jws_verification_failed", (err as Error)?.message);
     return jsonResponse({ error: "invalid_nested_signature" }, 400);
+  }
+
+  // ─── Idempotency: atomically claim the notification id. Same pattern as the
+  // Stripe webhook — INSERT ON CONFLICT DO NOTHING; if we didn't insert and the
+  // prior row is already processed, dedupe. Subscription updates below are
+  // idempotent (keyed by original_transaction_id), so re-processing an
+  // unfinished claim is safe.
+  const { data: claimed, error: claimErr } = await admin
+    .from("apple_webhook_events")
+    .upsert(
+      {
+        notification_uuid: notificationUUID,
+        notification_type: notificationType,
+        subtype: subtype ?? null,
+        payload: outer,
+      },
+      { onConflict: "notification_uuid", ignoreDuplicates: true }
+    )
+    .select("notification_uuid")
+    .maybeSingle();
+
+  if (claimErr) {
+    console.error("event_claim_failed", { code: claimErr.code });
+    return jsonResponse({ error: "claim_failed" }, 500);
+  }
+  if (!claimed) {
+    const { data: prior } = await admin
+      .from("apple_webhook_events")
+      .select("processed_at")
+      .eq("notification_uuid", notificationUUID)
+      .maybeSingle();
+    if (prior?.processed_at) {
+      return jsonResponse({ deduped: true });
+    }
   }
 
   const originalTransactionId =
