@@ -52,6 +52,23 @@ if (!__DEV__) {
         delete event.request.headers["Authorization"];
         delete event.request.headers["Cookie"];
       }
+      // Scrub PII that can ride along inside exception messages, values, and
+      // breadcrumb text (e.g. an error like "User user@x.com not found" or a
+      // leaked JWT/receipt). Header + user stripping above doesn't cover these.
+      const scrub = (s: unknown): string | undefined =>
+        typeof s === "string" ? scrubSentryString(s) : (s as undefined);
+
+      if (event.message) event.message = scrub(event.message) as string;
+
+      for (const ex of event.exception?.values ?? []) {
+        if (ex.value) ex.value = scrub(ex.value) as string;
+      }
+
+      if (Array.isArray(event.breadcrumbs)) {
+        for (const bc of event.breadcrumbs) {
+          if (bc.message) bc.message = scrub(bc.message) as string;
+        }
+      }
       return event;
     },
   });
