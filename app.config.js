@@ -79,6 +79,7 @@ module.exports = ({ config }) => ({
   plugins: [
     "expo-router",
     "expo-font",
+    "expo-iap",
     [
       "expo-location",
       {
