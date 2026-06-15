@@ -20,6 +20,15 @@ module.exports = ({ config }) => ({
     infoPlist: {
       NSLocationWhenInUseUsageDescription:
         "Hobio uses your location to show nearby groups on the map.",
+      // Required: the app picks a photo for the profile avatar (expo-image-picker).
+      // Without this key iOS crashes when requesting photo access. Must live here
+      // (not just the native plist) because EAS regenerates Info.plist from this
+      // config on every prebuild — ios/ is gitignored.
+      NSPhotoLibraryUsageDescription:
+        "Hobio uses your photos to set your profile picture.",
+      // Required: biometric unlock (expo-local-authentication / Face ID).
+      NSFaceIDUsageDescription:
+        "Hobio uses Face ID to unlock the app securely.",
       ITSAppUsesNonExemptEncryption: false,
     },
     // Apple Privacy Manifest (required May 2024+).
