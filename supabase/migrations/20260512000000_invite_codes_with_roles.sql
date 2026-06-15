@@ -61,16 +61,15 @@ SELECT
   g.id,
   'participant'::public.invite_type,
   'member'::public.group_member_role,
-  COALESCE(
-    (SELECT om.profile_id FROM public.organization_members om
-       WHERE om.organization_id = g.organization_id AND om.role = 'owner'
-       LIMIT 1),
-    g.created_by
-  ),
+  -- Group ownership is modelled as organizations.owner_id (joined via
+  -- groups.organization_id). There is no organization_members table or
+  -- groups.created_by column in this schema.
+  (SELECT o.owner_id FROM public.organizations o WHERE o.id = g.organization_id),
   TRUE
 FROM public.groups g
 WHERE g.invite_code IS NOT NULL
   AND g.invite_code ~ '^[A-Z2-9]{6}$'
+  AND g.organization_id IS NOT NULL
 ON CONFLICT (code) DO NOTHING;
 
 -- =============================================================================
