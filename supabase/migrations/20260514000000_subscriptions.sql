@@ -79,8 +79,17 @@ CREATE TRIGGER trg_subscriptions_updated_at
 -- =============================================================================
 -- Client-facing view: hides raw receipt + Apple identifiers, exposes only what
 -- the app needs to render gates and the paywall.
+--
+-- SECURITY: A plain view runs with the view OWNER's privileges and bypasses the
+-- underlying table's RLS — that would expose every user's subscription to any
+-- authenticated caller. Two safeguards:
+--   1. `security_invoker = true` makes the view run as the querying user, so the
+--      `subscriptions_select_own` RLS policy (profile_id = auth.uid()) applies.
+--   2. An explicit `profile_id = auth.uid()` filter in the body, which holds
+--      even on older Postgres without security_invoker support.
 -- =============================================================================
-CREATE OR REPLACE VIEW public.user_subscriptions AS
+CREATE OR REPLACE VIEW public.user_subscriptions
+  WITH (security_invoker = true) AS
 SELECT
   s.profile_id,
   s.tier,
@@ -92,7 +101,8 @@ SELECT
   s.auto_renew,
   s.cancelled_at
 FROM public.subscriptions s
-WHERE s.status IN ('active', 'in_grace', 'in_billing_retry');
+WHERE s.profile_id = auth.uid()
+  AND s.status IN ('active', 'in_grace', 'in_billing_retry');
 
 GRANT SELECT ON public.user_subscriptions TO authenticated;
 
