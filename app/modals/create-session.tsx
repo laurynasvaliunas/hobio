@@ -14,7 +14,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { X } from "lucide-react-native";
 import DateTimePicker from "@react-native-community/datetimepicker";
 import { useTranslation } from "react-i18next";
-import { addHours } from "date-fns";
+import { addHours, format } from "date-fns";
 import { Button } from "../../src/components/ui";
 import { Colors } from "../../src/constants/colors";
 import { getSessionSchema } from "../../src/lib/validations";
@@ -255,7 +255,7 @@ function DateRow({
         {label}
       </Text>
       <Text style={{ fontSize: 15, color: Colors.text.primary, fontWeight: "600" }}>
-        {value.toLocaleString()}
+        {format(value, "PPp")}
       </Text>
     </TouchableOpacity>
   );

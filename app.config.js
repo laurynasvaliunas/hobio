@@ -13,11 +13,17 @@ module.exports = ({ config }) => ({
     resizeMode: "contain",
     backgroundColor: "#000000",
   },
+  // Permission prompts and system pickers follow these two languages
+  locales: {
+    en: "./src/i18n/native/en.json",
+    lt: "./src/i18n/native/lt.json",
+  },
   ios: {
     supportsTablet: false,
     bundleIdentifier: "com.hobio.app",
     buildNumber: "1",
     infoPlist: {
+      CFBundleAllowMixedLocalizations: true,
       NSLocationWhenInUseUsageDescription:
         "Hobio uses your location to show nearby groups on the map.",
       // Required: the app picks a photo for the profile avatar (expo-image-picker).

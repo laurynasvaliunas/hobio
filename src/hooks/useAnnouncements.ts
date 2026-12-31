@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { supabase } from "../lib/supabase";
 import { createLogger } from "../lib/logger";
 
@@ -51,6 +52,7 @@ export function useAnnouncements({
   groupIds,
   viewerId,
 }: UseAnnouncementsOptions = {}): UseAnnouncementsReturn {
+  const { t } = useTranslation();
   const [announcements, setAnnouncements] = useState<Announcement[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -92,7 +94,7 @@ export function useAnnouncements({
         }))
       );
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong");
+      setError(err instanceof Error ? err.message : t("auth.somethingWrong"));
       log.error("Fetch announcements failed", { err });
     } finally {
       setIsLoading(false);

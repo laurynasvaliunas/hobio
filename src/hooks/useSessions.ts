@@ -1,4 +1,5 @@
 import { useEffect, useState, useCallback } from "react";
+import { useTranslation } from "react-i18next";
 import { supabase } from "../lib/supabase";
 import type { Session, RecurringSchedule } from "../types/database.types";
 import { generateSessionsFromRules } from "../lib/scheduling";
@@ -23,6 +24,7 @@ interface UseSessionsReturn {
 }
 
 export function useSessions({ groupId, groupIds }: UseSessionsOptions = {}): UseSessionsReturn {
+  const { t } = useTranslation();
   const [sessions, setSessions] = useState<Session[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -46,7 +48,7 @@ export function useSessions({ groupId, groupIds }: UseSessionsOptions = {}): Use
       if (error) throw error;
       setSessions((data as Session[]) ?? []);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong");
+      setError(err instanceof Error ? err.message : t("auth.somethingWrong"));
       log.error("Fetch sessions failed", { err });
     } finally {
       setIsLoading(false);

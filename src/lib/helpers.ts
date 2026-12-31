@@ -1,3 +1,4 @@
+import i18n from "../i18n";
 import { format, isToday, isTomorrow, parseISO } from "date-fns";
 
 /**
@@ -5,8 +6,8 @@ import { format, isToday, isTomorrow, parseISO } from "date-fns";
  */
 export function formatDate(dateString: string): string {
   const date = parseISO(dateString);
-  if (isToday(date)) return "Today";
-  if (isTomorrow(date)) return "Tomorrow";
+  if (isToday(date)) return i18n.t("common.today");
+  if (isTomorrow(date)) return i18n.t("common.tomorrow");
   return format(date, "EEE, MMM d");
 }
 
@@ -47,7 +48,7 @@ export function formatCurrency(
   amount: number,
   currency: string = "EUR"
 ): string {
-  return new Intl.NumberFormat("en-EU", {
+  return new Intl.NumberFormat(i18n.language === "lt" ? "lt-LT" : "en-IE", {
     style: "currency",
     currency,
     minimumFractionDigits: 0,

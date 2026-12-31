@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useCallback } from "react";
+import { useTranslation } from "react-i18next";
 import {
   View,
   Text,
@@ -42,6 +43,7 @@ interface PaymentOverviewItem {
 }
 
 export default function PaymentsOverview() {
+  const { t } = useTranslation();
   const router = useRouter();
   const { colors, shadows } = useTheme();
   const profile = useAuthStore((s) => s.profile);
@@ -69,9 +71,9 @@ export default function PaymentsOverview() {
       const items: PaymentOverviewItem[] = (data ?? []).map((inv: Record<string, unknown>) => ({
         id: inv.id as string,
         memberName:
-          (inv.profiles as Record<string, unknown>)?.full_name as string ?? "Unknown",
+          (inv.profiles as Record<string, unknown>)?.full_name as string ?? t("common.unknown"),
         groupName:
-          (inv.groups as Record<string, unknown>)?.name as string ?? "Unknown",
+          (inv.groups as Record<string, unknown>)?.name as string ?? t("common.unknown"),
         amount: inv.amount as number,
         currency: inv.currency as string,
         status: inv.status as InvoiceStatus,
@@ -128,10 +130,10 @@ export default function PaymentsOverview() {
   };
 
   const FILTER_OPTIONS: { value: InvoiceStatus | "all"; label: string }[] = [
-    { value: "all", label: "All" },
-    { value: "paid", label: "Paid" },
-    { value: "unpaid", label: "Unpaid" },
-    { value: "overdue", label: "Overdue" },
+    { value: "all", label: t("common.all") },
+    { value: "paid", label: t("common.paid") },
+    { value: "unpaid", label: t("common.unpaid") },
+    { value: "overdue", label: t("groups.overdue") },
   ];
 
   const currency = groups[0]?.currency ?? "EUR";
@@ -152,7 +154,7 @@ export default function PaymentsOverview() {
           <ArrowLeft size={24} color={colors.text.primary} />
         </TouchableOpacity>
         <Text style={{ fontSize: 20, fontFamily: Fonts.bold, color: colors.text.primary }}>
-          Payments Overview
+          {t("payments.overview")}
         </Text>
       </View>
 
@@ -192,7 +194,7 @@ export default function PaymentsOverview() {
               color: colors.text.secondary,
             }}
           >
-            Total collected
+            {t("payments.totalCollected")}
           </Text>
         </View>
         <View
@@ -222,7 +224,7 @@ export default function PaymentsOverview() {
               color: colors.text.secondary,
             }}
           >
-            Overdue
+            {t("groups.overdue")}
           </Text>
         </View>
       </View>
@@ -246,7 +248,7 @@ export default function PaymentsOverview() {
           <TextInput
             value={searchQuery}
             onChangeText={setSearchQuery}
-            placeholder="Search by name or group..."
+            placeholder={t("payments.searchPh")}
             placeholderTextColor={colors.text.secondary + "80"}
             autoCorrect={false}
             autoCapitalize="none"
@@ -372,7 +374,7 @@ export default function PaymentsOverview() {
                 color: colors.text.secondary,
               }}
             >
-              No payment records found.
+              {t("payments.empty")}
             </Text>
           </View>
         }

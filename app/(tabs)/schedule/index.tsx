@@ -105,7 +105,7 @@ export default function ScheduleScreen() {
               color: Colors.text.primary,
             }}
           >
-            Schedule
+            {t("schedule.title")}
           </Text>
           <TouchableOpacity
             onPress={() => router.push("/(tabs)/notifications")}
@@ -151,7 +151,7 @@ export default function ScheduleScreen() {
             <Text
               style={{ fontSize: 18, fontWeight: "700", color: Colors.text.primary }}
             >
-              {format(currentMonth, "MMMM yyyy")}
+              {format(currentMonth, "LLLL yyyy")}
             </Text>
             <TouchableOpacity onPress={() => setCurrentMonth(addMonths(currentMonth, 1))}>
               <ChevronRight size={24} color={Colors.text.primary} />
@@ -245,7 +245,7 @@ export default function ScheduleScreen() {
         >
           {isToday(selectedDate)
             ? t("common.todaysSchedule")
-            : `${format(selectedDate, "EEEE, MMM d")}`}
+            : `${format(selectedDate, "EEEE, MMMM d")}`}
         </Text>
 
         {daySessions.length === 0 ? (
@@ -253,7 +253,7 @@ export default function ScheduleScreen() {
             <View style={{ alignItems: "center", paddingVertical: 24, gap: 8 }}>
               <CalendarIcon size={28} color={Colors.primary.light} strokeWidth={1.5} />
               <Text style={{ fontSize: 14, color: Colors.text.secondary }}>
-                No sessions on this day
+                {t("schedule.noSessions")}
               </Text>
             </View>
           </Card>
@@ -292,7 +292,7 @@ export default function ScheduleScreen() {
                               flex: 1,
                             }}
                           >
-                            {group?.name ?? "Session"}
+                            {group?.name ?? t("common.session")}
                           </Text>
                           {isCancelled && <Badge label={t("schedule.cancelled")} variant="danger" />}
                         </View>

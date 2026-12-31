@@ -1,4 +1,5 @@
 import React from "react";
+import { useTranslation } from "react-i18next";
 import {
   View,
   Text,
@@ -44,6 +45,7 @@ export function GroupDetailSheet({
   onClose,
   onJoin,
 }: GroupDetailSheetProps) {
+  const { t } = useTranslation();
   const { group, location, distance, isMember } = item;
 
   const translateY = animValue.interpolate({
@@ -182,12 +184,11 @@ export function GroupDetailSheet({
               marginBottom: 20,
             }}
           >
-            {isMember && <Badge label="Member" variant="secondary" size="md" />}
+            {isMember && <Badge label={t("common.member")} variant="secondary" size="md" />}
             {group.skill_level && group.skill_level !== "all" && (
               <Badge
                 label={
-                  group.skill_level.charAt(0).toUpperCase() +
-                  group.skill_level.slice(1)
+                  t(`skill.${group.skill_level}`)
                 }
                 variant="primary"
                 size="md"
@@ -240,7 +241,7 @@ export function GroupDetailSheet({
                   <Users size={18} color={Colors.secondary.DEFAULT} />
                 </View>
                 <Text style={{ fontSize: 14, color: Colors.text.primary }}>
-                  Max {group.max_participants} participants
+                  {t("groups.maxParticipants", { count: group.max_participants })}
                 </Text>
               </View>
             )}
@@ -262,7 +263,7 @@ export function GroupDetailSheet({
                 </View>
                 <Text style={{ fontSize: 14, color: Colors.text.primary }}>
                   {group.currency === "EUR" ? "€" : "$"}
-                  {group.price_per_month} / month
+                  {group.price_per_month} {t("groups.perMonth")}
                 </Text>
               </View>
             )}
@@ -282,7 +283,7 @@ export function GroupDetailSheet({
                   <Star size={18} color={Colors.accent.DEFAULT} />
                 </View>
                 <Text style={{ fontSize: 14, color: Colors.text.primary }}>
-                  Ages: {group.age_group}
+                  {t("groups.ages", { range: group.age_group })}
                 </Text>
               </View>
             )}
@@ -305,12 +306,12 @@ export function GroupDetailSheet({
                   color: Colors.secondary.DEFAULT,
                 }}
               >
-                You're a member of this group
+                {t("groups.memberOfGroup")}
               </Text>
             </View>
           ) : (
             <Button
-              title="Join This Group"
+              title={t("groups.joinThisGroup")}
               onPress={onJoin}
               icon={<ArrowRight size={18} color="#FFF" />}
             />

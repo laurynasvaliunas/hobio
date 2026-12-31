@@ -1,0 +1,7 @@
+{
+  "ios": {
+    "NSLocationWhenInUseUsageDescription": "Hobio uses your location to show nearby groups on the map.",
+    "NSPhotoLibraryUsageDescription": "Hobio uses your photos to set your profile picture.",
+    "NSFaceIDUsageDescription": "Hobio uses Face ID to unlock the app securely."
+  }
+}

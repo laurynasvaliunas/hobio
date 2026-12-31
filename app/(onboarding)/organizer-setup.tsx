@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import {
   View,
   Text,
@@ -22,6 +23,7 @@ import { useAuthStore } from "../../src/stores/authStore";
 import { useGroupStore } from "../../src/stores/groupStore";
 
 export default function OrganizerSetupScreen() {
+  const { t } = useTranslation();
   const router = useRouter();
   const profile = useAuthStore((s) => s.profile);
   const createOrganization = useGroupStore((s) => s.createOrganization);
@@ -57,11 +59,11 @@ export default function OrganizerSetupScreen() {
 
   const handleCreate = async () => {
     if (!orgName.trim()) {
-      Alert.alert("Error", "Please enter your organization name.");
+      Alert.alert(t("common.error"), t("onboarding.orgNameRequired"));
       return;
     }
     if (!selectedCategory) {
-      Alert.alert("Error", "Please select a sport category.");
+      Alert.alert(t("common.error"), t("onboarding.sportRequired"));
       return;
     }
     if (!profile) return;
@@ -79,12 +81,12 @@ export default function OrganizerSetupScreen() {
       });
 
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-      toast.show("Organization created!");
+      toast.show(t("onboarding.orgCreated"));
       router.replace("/(tabs)/home");
     } catch (error: unknown) {
       const message =
-        error instanceof Error ? error.message : "Something went wrong";
-      Alert.alert("Error", message);
+        error instanceof Error ? error.message : t("auth.somethingWrong");
+      Alert.alert(t("common.error"), message);
     } finally {
       setLoading(false);
     }
@@ -138,7 +140,7 @@ export default function OrganizerSetupScreen() {
                 letterSpacing: -0.5,
               }}
             >
-              Set up your organization
+              {t("onboarding.orgTitle")}
             </Text>
             <Text
               style={{
@@ -147,19 +149,19 @@ export default function OrganizerSetupScreen() {
                 lineHeight: 22,
               }}
             >
-              Create your first organization to start managing groups, schedules, and members.
+              {t("onboarding.orgSubtitle")}
             </Text>
           </Animated.View>
 
           {/* Form */}
           <Animated.View style={{ opacity: formOpacity }}>
             <Input
-              label="Organization Name"
-              placeholder="e.g. Downtown Football Academy"
+              label={t("onboarding.orgName")}
+              placeholder={t("onboarding.orgNamePh")}
               value={orgName}
               onChangeText={setOrgName}
               autoCapitalize="words"
-              success={orgName.trim().length >= 2 ? "Looks good!" : undefined}
+              success={orgName.trim().length >= 2 ? t("onboarding.orgNameSuccess") : undefined}
               containerStyle={{ marginBottom: 24 }}
             />
 
@@ -173,7 +175,7 @@ export default function OrganizerSetupScreen() {
                 marginLeft: 4,
               }}
             >
-              Sport / Activity
+              {t("onboarding.sportLabel")}
             </Text>
             <View
               style={{
@@ -210,7 +212,7 @@ export default function OrganizerSetupScreen() {
                         color: isSelected ? "#FFFFFF" : Colors.text.primary,
                       }}
                     >
-                      {cat.label}
+                      {t(`sports.${cat.key}`)}
                     </Text>
                   </TouchableOpacity>
                 );
@@ -219,13 +221,13 @@ export default function OrganizerSetupScreen() {
 
             {/* Create */}
             <Button
-              title="Create Organization"
+              title={t("onboarding.createOrg")}
               onPress={handleCreate}
               loading={loading}
               icon={<ArrowRight size={18} color="#FFF" />}
             />
             <Button
-              title="Skip for now"
+              title={t("common.skipForNow")}
               onPress={() => router.replace("/(tabs)/home")}
               variant="ghost"
               style={{ marginTop: 8 }}

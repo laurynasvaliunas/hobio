@@ -291,7 +291,7 @@ export default function SignUpScreen() {
                 secureTextEntry
                 textContentType="newPassword"
                 autoComplete="password-new"
-                passwordRules={Platform.OS === "ios" ? "minlength: 6;" : undefined}
+                passwordRules={Platform.OS === "ios" ? "minlength: 12; required: lower; required: upper; required: digit; required: special;" : undefined}
                 error={touched.password ? errors.password : undefined}
                 success={getSuccess("password", password, 6)}
                 icon={<Lock size={20} color={Colors.text.secondary} />}
@@ -310,7 +310,7 @@ export default function SignUpScreen() {
                 secureTextEntry
                 textContentType="newPassword"
                 autoComplete="password-new"
-                passwordRules={Platform.OS === "ios" ? "minlength: 6;" : undefined}
+                passwordRules={Platform.OS === "ios" ? "minlength: 12; required: lower; required: upper; required: digit; required: special;" : undefined}
                 error={touched.confirmPassword ? errors.confirmPassword : undefined}
                 success={getSuccess("confirmPassword", confirmPassword, 6)}
                 icon={<ShieldCheck size={20} color={Colors.text.secondary} />}

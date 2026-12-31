@@ -1,4 +1,5 @@
 import React from "react";
+import { useTranslation } from "react-i18next";
 import { View, Text, ScrollView, TouchableOpacity } from "react-native";
 import { useRouter } from "expo-router";
 import {
@@ -22,29 +23,30 @@ interface WorkspaceOption {
   title: string;
   description: string;
   color: string;
-  features: string[];
+  features: string;
 }
 
 const WORKSPACES: WorkspaceOption[] = [
   {
     role: "organizer",
     icon: Briefcase,
-    title: "Coach Tools",
-    description: "Manage groups, take attendance, handle billing",
+    title: "profile.coachTools",
+    description: "profile.coachToolsDesc",
     color: Colors.primary.DEFAULT,
-    features: ["Roster Management", "Attendance Tracking", "Revenue Dashboard", "Announcements"],
+    features: "profile.coachFeatures",
   },
   {
     role: "participant",
     icon: User,
-    title: "Participant Tools",
-    description: "View schedule, track payments, see announcements",
+    title: "profile.participantTools",
+    description: "profile.participantToolsDesc",
     color: Colors.secondary.DEFAULT,
-    features: ["My Schedule", "Payment History", "Group Feed", "Documents"],
+    features: "profile.participantFeatures",
   },
 ];
 
 export default function SwitchRoleScreen() {
+  const { t } = useTranslation();
   const router = useRouter();
   const { profile } = useAuthStore();
   const toast = useToast();
@@ -58,9 +60,9 @@ export default function SwitchRoleScreen() {
     try {
       await updateActiveRole(role);
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-      toast.show(`Switched to ${role === "organizer" ? "Coach" : "Participant"} mode`);
+      toast.show(t(role === "organizer" ? "profile.switchedCoach" : "profile.switchedParticipant"));
     } catch {
-      toast.show("Failed to switch", "error");
+      toast.show(t("profile.switchFailed"), "error");
     }
   };
 
@@ -81,7 +83,7 @@ export default function SwitchRoleScreen() {
         </TouchableOpacity>
         <View style={{ flex: 1 }}>
           <Text style={{ fontSize: 20, fontWeight: "700", color: Colors.text.primary }}>
-            Switch Workspace
+            {t("profile.switchWorkspace")}
           </Text>
         </View>
         <RefreshCw size={20} color={Colors.text.secondary} />
@@ -99,7 +101,7 @@ export default function SwitchRoleScreen() {
             marginBottom: 24,
           }}
         >
-          Some users are both coaches and participants. Switch between views to see different tools and navigation.
+          {t("profile.switchIntro")}
         </Text>
 
         <View style={{ gap: 14 }}>
@@ -147,10 +149,10 @@ export default function SwitchRoleScreen() {
                       <Text
                         style={{ fontSize: 18, fontWeight: "700", color: Colors.text.primary }}
                       >
-                        {ws.title}
+                        {t(ws.title)}
                       </Text>
                       <Text style={{ fontSize: 13, color: Colors.text.secondary, marginTop: 2 }}>
-                        {ws.description}
+                        {t(ws.description)}
                       </Text>
                     </View>
                     {isActive && (
@@ -171,7 +173,7 @@ export default function SwitchRoleScreen() {
 
                   {/* Feature tags */}
                   <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
-                    {ws.features.map((feat) => (
+                    {(t(ws.features, { returnObjects: true }) as string[]).map((feat) => (
                       <View
                         key={feat}
                         style={{

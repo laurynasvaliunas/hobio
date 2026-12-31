@@ -1,3 +1,4 @@
+import i18n from "../i18n";
 import React from "react";
 import { View, Text, Pressable } from "react-native";
 import { createLogger } from "../lib/logger";
@@ -77,7 +78,7 @@ function DefaultFallback({ error, reset }: { error: Error; reset: () => void }) 
           textAlign: "center",
         }}
       >
-        Something went wrong
+        {i18n.t("auth.somethingWrong")}
       </Text>
       <Text
         style={{
@@ -87,11 +88,11 @@ function DefaultFallback({ error, reset }: { error: Error; reset: () => void }) 
           textAlign: "center",
         }}
       >
-        {__DEV__ ? error.message : "Please try again. The team has been notified."}
+        {__DEV__ ? error.message : i18n.t("common.errorRetry")}
       </Text>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel="Try again"
+        accessibilityLabel={i18n.t("common.tryAgain")}
         onPress={reset}
         style={{
           backgroundColor: "#D97758",
@@ -101,7 +102,7 @@ function DefaultFallback({ error, reset }: { error: Error; reset: () => void }) 
         }}
       >
         <Text style={{ color: "#FFFFFF", fontWeight: "700", fontSize: 16 }}>
-          Try again
+          {i18n.t("common.tryAgain")}
         </Text>
       </Pressable>
     </View>

@@ -1,4 +1,5 @@
 import React from "react";
+import { useTranslation } from "react-i18next";
 import { View, Text, Pressable } from "react-native";
 import { AlertTriangle, RefreshCw } from "lucide-react-native";
 import { Colors } from "../../constants/colors";
@@ -15,11 +16,13 @@ interface ErrorStateProps {
  * Keeps the screen chrome while explaining what happened and offering a retry.
  */
 export function ErrorState({
-  title = "Something went wrong",
+  title,
   description,
   onRetry,
-  retryLabel = "Try again",
+  retryLabel,
 }: ErrorStateProps) {
+  const { t } = useTranslation();
+  const retryText = retryLabel ?? t("common.tryAgain");
   return (
     <View
       accessibilityRole="alert"
@@ -50,7 +53,7 @@ export function ErrorState({
           textAlign: "center",
         }}
       >
-        {title}
+        {title ?? t("auth.somethingWrong")}
       </Text>
       {description ? (
         <Text
@@ -67,7 +70,7 @@ export function ErrorState({
       {onRetry ? (
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={retryLabel}
+          accessibilityLabel={retryText}
           onPress={onRetry}
           style={({ pressed }) => ({
             flexDirection: "row",
@@ -82,7 +85,7 @@ export function ErrorState({
         >
           <RefreshCw size={16} color="#FFF" />
           <Text style={{ color: "#FFF", fontWeight: "600", fontSize: 14 }}>
-            {retryLabel}
+            {retryText}
           </Text>
         </Pressable>
       ) : null}

@@ -1,4 +1,5 @@
 import { useEffect, useState, useCallback } from "react";
+import { useTranslation } from "react-i18next";
 import { supabase } from "../lib/supabase";
 import type { GroupMember, Profile, Child, MemberStatus } from "../types/database.types";
 import { createLogger } from "../lib/logger";
@@ -23,6 +24,7 @@ interface UseMembersReturn {
 }
 
 export function useMembers(groupId: string): UseMembersReturn {
+  const { t } = useTranslation();
   const [members, setMembers] = useState<MemberWithDetails[]>([]);
   const [pendingMembers, setPendingMembers] = useState<MemberWithDetails[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -78,7 +80,7 @@ export function useMembers(groupId: string): UseMembersReturn {
       setMembers(enriched.filter((m) => m.status === "active"));
       setPendingMembers(enriched.filter((m) => m.status === "pending"));
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong");
+      setError(err instanceof Error ? err.message : t("auth.somethingWrong"));
       log.error("Fetch members failed", { err });
     } finally {
       setIsLoading(false);

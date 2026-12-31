@@ -251,7 +251,7 @@ export default function GroupSettingsScreen() {
                     key={s.key}
                     onPress={() => setSkill(s.key)}
                     accessibilityRole="button"
-                    accessibilityLabel={s.label}
+                    accessibilityLabel={t(`skill.${s.key}`)}
                     accessibilityState={{ selected: active }}
                     style={{
                       paddingHorizontal: 14,
@@ -275,7 +275,7 @@ export default function GroupSettingsScreen() {
                         fontSize: 13,
                       }}
                     >
-                      {s.label}
+                      {t(`skill.${s.key}`)}
                     </Text>
                   </TouchableOpacity>
                 );

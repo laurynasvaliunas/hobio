@@ -1,0 +1,7 @@
+{
+  "ios": {
+    "NSLocationWhenInUseUsageDescription": "Hobio naudoja jūsų vietą, kad žemėlapyje parodytų netoliese esančias grupes.",
+    "NSPhotoLibraryUsageDescription": "Hobio naudoja jūsų nuotraukas profilio nuotraukai nustatyti.",
+    "NSFaceIDUsageDescription": "Hobio naudoja „Face ID“, kad saugiai atrakintų programą."
+  }
+}

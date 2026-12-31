@@ -7,7 +7,9 @@ import {
   StyleSheet,
   Dimensions,
   Animated,
+  TouchableOpacity,
 } from "react-native";
+import { useLanguageStore } from "../../src/stores/languageStore";
 import { useRouter } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Sparkles, Zap, Heart } from "lucide-react-native";
@@ -53,7 +55,8 @@ function OrbitingEmoji({
 }
 
 export default function WelcomeScreen() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const setLanguage = useLanguageStore((s) => s.setMode);
   const router = useRouter();
 
   const PILLS = [
@@ -124,6 +127,16 @@ export default function WelcomeScreen() {
         contentContainerStyle={styles.scroll}
         showsVerticalScrollIndicator={false}
       >
+        <TouchableOpacity
+          onPress={() => setLanguage(i18n.language === "lt" ? "en" : "lt")}
+          hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
+          accessibilityRole="button"
+          accessibilityLabel={i18n.language === "lt" ? "Switch to English" : "Perjungti į lietuvių kalbą"}
+          style={styles.languageButton}
+        >
+          <Text style={styles.languageText}>{i18n.language === "lt" ? "English" : "Lietuvių"}</Text>
+        </TouchableOpacity>
+
         {/* ── Brand Logo ── */}
         <Animated.View
           style={[
@@ -155,8 +168,8 @@ export default function WelcomeScreen() {
 
         {/* ── Tagline ── */}
         <Animated.Text style={[styles.tagline, { opacity: taglineOp }]}>
-          Where communities come together to{"\n"}
-          <Text style={styles.taglineAccent}>play, learn, and grow</Text>
+          {t("auth.welcomeTagline")}{"\n"}
+          <Text style={styles.taglineAccent}>{t("auth.welcomeTaglineAccent")}</Text>
         </Animated.Text>
 
         {/* ── Illustration: orbiting emojis ── */}
@@ -226,6 +239,16 @@ const styles = StyleSheet.create({
     paddingTop: 32,
     paddingBottom: 32,
     gap: 24,
+  },
+  languageButton: {
+    alignSelf: "flex-end",
+    minHeight: 44,
+    justifyContent: "center",
+  },
+  languageText: {
+    fontSize: 15,
+    fontFamily: Fonts.semiBold,
+    color: Colors.text.primary,
   },
   logoArea: {
     alignItems: "center",

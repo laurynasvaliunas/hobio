@@ -196,10 +196,10 @@ export default function StudioDashboard() {
         >
           <View>
             <Text style={{ fontSize: 14, fontFamily: Fonts.medium, color: colors.text.secondary }}>
-              Studio Dashboard
+              {t("dashboard.studio")}
             </Text>
             <Text style={{ fontSize: 26, fontFamily: Fonts.extraBold, color: colors.text.primary }}>
-              {profile?.full_name?.split(" ")[0] ?? "Coach"}
+              {profile?.full_name?.split(" ")[0] ?? t("common.organizer")}
             </Text>
           </View>
 
@@ -254,7 +254,7 @@ export default function StudioDashboard() {
         {/* ── Revenue Stats (2×2 StatCard grid) ── */}
         <Animated.View style={{ paddingHorizontal: 20, marginBottom: 20, opacity: statsAnim, transform: [{ translateY: statsY }] }}>
           <Text style={{ fontSize: 20, fontFamily: Fonts.bold, color: colors.text.primary, marginBottom: 12 }}>
-            Performance Overview
+            {t("dashboard.performance")}
           </Text>
           <View style={{ flexDirection: "row", gap: 12, marginBottom: 12 }}>
             <StatCard
@@ -262,7 +262,7 @@ export default function StudioDashboard() {
               value={formatCurrency(totalRevenue, currency)}
               label={t("groups.totalRevenue")}
               tint={colors.secondary.DEFAULT}
-              subLabel="+12% vs last month"
+              subLabel={t("dashboard.vsLastMonth", { change: "+12%" })}
               trend="up"
             />
             <StatCard
@@ -270,7 +270,7 @@ export default function StudioDashboard() {
               value={memberCount}
               label={t("groups.activeMembers")}
               tint={colors.primary.DEFAULT}
-              subLabel="+8 this month"
+              subLabel={t("dashboard.thisMonth", { change: "+8" })}
               trend="up"
             />
           </View>
@@ -295,17 +295,17 @@ export default function StudioDashboard() {
         {/* ── Quick Actions ── */}
         <Animated.View style={{ paddingHorizontal: 20, marginBottom: 24, opacity: qaAnim, transform: [{ translateY: qaY }] }}>
           <Text style={{ fontSize: 17, fontFamily: Fonts.bold, color: colors.text.primary, marginBottom: 12 }}>
-            Quick Actions
+            {t("dashboard.quickActions")}
           </Text>
           <View style={{ flexDirection: "row", gap: 10 }}>
             {[
               { icon: <ClipboardList size={20} color="#FFF" />, label: t("groups.attendance"), bg: colors.primary.DEFAULT,
                 onPress: () => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); if (groups[0]) router.push(`/(tabs)/groups/${groups[0].id}/sessions` as never); } },
-              { icon: <Megaphone size={20} color="#FFF" />, label: "Alert", bg: colors.accent.DEFAULT,
+              { icon: <Megaphone size={20} color="#FFF" />, label: t("dashboard.alert"), bg: colors.accent.DEFAULT,
                 onPress: () => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); router.push("/modals/create-announcement" as never); } },
               { icon: <FileText size={20} color="#FFF" />, label: t("groups.contracts"), bg: colors.secondary.DEFAULT,
                 onPress: () => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); if (groups[0]) router.push(`/(tabs)/groups/${groups[0].id}/documents` as never); } },
-              { icon: <Plus size={20} color="#FFF" />, label: "New Group", bg: colors.text.secondary,
+              { icon: <Plus size={20} color="#FFF" />, label: t("groups.newGroup"), bg: colors.text.secondary,
                 onPress: () => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); router.push("/modals/create-group"); } },
             ].map(({ icon, label, bg, onPress }, i) => (
               <TouchableOpacity key={i} onPress={onPress} activeOpacity={0.75} style={{ flex: 1, alignItems: "center", gap: 6 }}>
@@ -324,7 +324,7 @@ export default function StudioDashboard() {
         {todaySessions.length > 0 && (
           <Animated.View style={{ paddingHorizontal: 20, marginBottom: 24, opacity: sessAnim, transform: [{ translateY: sessY }] }}>
             <Text style={{ fontSize: 17, fontFamily: Fonts.bold, color: colors.text.primary, marginBottom: 12 }}>
-              Today's Sessions ({todaySessions.length})
+              {t("dashboard.todaysSessions", { count: todaySessions.length })}
             </Text>
             <View style={{ gap: 8 }}>
               {todaySessions.slice(0, 3).map((session) => {
@@ -332,7 +332,7 @@ export default function StudioDashboard() {
                 return (
                   <SessionCard
                     key={session.id}
-                    groupName={group?.name ?? "Session"}
+                    groupName={group?.name ?? t("common.session")}
                     time={formatSessionTime(session.starts_at, session.ends_at)}
                     color={group?.color ?? colors.primary.DEFAULT}
                     attendees={undefined}
@@ -349,7 +349,7 @@ export default function StudioDashboard() {
           <Card padding={20}>
             <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 16 }}>
               <Text style={{ fontSize: 18, fontFamily: Fonts.bold, color: colors.text.primary }}>
-                Monthly Growth
+                {t("dashboard.monthlyGrowth")}
               </Text>
               <View style={{ flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 999, backgroundColor: colors.secondary.DEFAULT + "15" }}>
                 <TrendingUp size={14} color={colors.secondary.DEFAULT} strokeWidth={2.5} />
@@ -386,9 +386,9 @@ export default function StudioDashboard() {
         {/* ── Groups list with search ── */}
         <View style={{ paddingHorizontal: 20 }}>
           <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
-            <Text style={{ fontSize: 17, fontFamily: Fonts.bold, color: colors.text.primary }}>Your Groups</Text>
+            <Text style={{ fontSize: 17, fontFamily: Fonts.bold, color: colors.text.primary }}>{t("dashboard.yourGroups")}</Text>
             <TouchableOpacity onPress={() => router.push("/(tabs)/groups")} style={{ flexDirection: "row", alignItems: "center", gap: 2 }}>
-              <Text style={{ fontSize: 13, fontFamily: Fonts.semiBold, color: colors.primary.DEFAULT }}>See all</Text>
+              <Text style={{ fontSize: 13, fontFamily: Fonts.semiBold, color: colors.primary.DEFAULT }}>{t("common.seeAll")}</Text>
               <ChevronRight size={14} color={colors.primary.DEFAULT} />
             </TouchableOpacity>
           </View>
@@ -425,9 +425,9 @@ export default function StudioDashboard() {
               <Card style={{ alignItems: "center", paddingVertical: 28, gap: 10 }}>
                 <BarChart3 size={36} color={colors.primary.light} strokeWidth={1.5} />
                 <Text style={{ fontSize: 15, fontFamily: Fonts.medium, color: colors.text.secondary, textAlign: "center" }}>
-                  Create your first group to get started!
+                  {t("dashboard.createFirst")}
                 </Text>
-                <Button title="Create Group" onPress={() => router.push("/modals/create-group")} size="sm" fullWidth={false} style={{ marginTop: 8, paddingHorizontal: 32 }} />
+                <Button title={t("groups.createGroup")} onPress={() => router.push("/modals/create-group")} size="sm" fullWidth={false} style={{ marginTop: 8, paddingHorizontal: 32 }} />
               </Card>
             )}
           </View>

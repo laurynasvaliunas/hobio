@@ -39,7 +39,7 @@ export default function InviteQrModal() {
 
   const handleGenerate = async (type: InviteType) => {
     if (!groupId) {
-      Alert.alert(t("common.error"), "Missing group context");
+      Alert.alert(t("common.error"), t("groups.missingContext"));
       return;
     }
     setGenerating(true);
@@ -56,7 +56,7 @@ export default function InviteQrModal() {
       setGeneratedCode((data as { code: string }).code);
     } catch (err) {
       log.error("generate_failed", { name: (err as Error)?.name });
-      Alert.alert(t("common.error"), (err as Error)?.message ?? "Failed to generate code");
+      Alert.alert(t("common.error"), (err as Error)?.message ?? t("groups.codeFailed"));
     } finally {
       setGenerating(false);
     }
@@ -184,7 +184,7 @@ export default function InviteQrModal() {
             {generating && (
               <View style={{ flexDirection: "row", justifyContent: "center", marginTop: 8, gap: 6, alignItems: "center" }}>
                 <ActivityIndicator size="small" color={Colors.primary.DEFAULT} />
-                <Text style={{ fontSize: 12, color: Colors.text.secondary }}>Generating…</Text>
+                <Text style={{ fontSize: 12, color: Colors.text.secondary }}>{t("groups.generating")}</Text>
               </View>
             )}
           </View>

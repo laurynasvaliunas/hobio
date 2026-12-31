@@ -1,4 +1,5 @@
 import React, { useState, useCallback } from "react";
+import { useTranslation } from "react-i18next";
 import {
   View,
   Text,
@@ -12,6 +13,7 @@ import DateTimePicker, {
 } from "@react-native-community/datetimepicker";
 import { Calendar, ChevronDown } from "lucide-react-native";
 import * as Haptics from "expo-haptics";
+import { format } from "date-fns";
 import { useTheme } from "../../hooks/useTheme";
 import { Fonts } from "../../constants/fonts";
 
@@ -41,12 +43,14 @@ interface Props {
 export function BirthDatePicker({
   value,
   onChange,
-  label = "Date of Birth *",
-  placeholder = "Tap to select date",
+  label: labelProp,
+  placeholder,
   maximumDate,
   minimumDate,
 }: Props) {
   const { colors } = useTheme();
+  const { t } = useTranslation();
+  const label = labelProp ?? t("onboarding.dob");
   const [showPicker, setShowPicker] = useState(false);
 
   // Smart default: ~7 years ago (center of 4–18 range)
@@ -81,12 +85,7 @@ export function BirthDatePicker({
   };
 
   const formatDisplay = (dateStr: string) => {
-    const d = new Date(dateStr + "T00:00:00");
-    return d.toLocaleDateString("en-US", {
-      year: "numeric",
-      month: "long",
-      day: "numeric",
-    });
+    return format(new Date(dateStr + "T00:00:00"), "PPP");
   };
 
   // Calculate age for display
@@ -119,8 +118,8 @@ export function BirthDatePicker({
         }}
         activeOpacity={0.7}
         accessibilityRole="button"
-        accessibilityLabel={label ?? "Select date of birth"}
-        accessibilityHint="Opens a date picker"
+        accessibilityLabel={value ? `${label}, ${formatDisplay(value)}` : label}
+        accessibilityHint={t("date.opensPicker")}
         style={{
           flexDirection: "row",
           alignItems: "center",
@@ -162,7 +161,7 @@ export function BirthDatePicker({
                       color: colors.secondary.DEFAULT,
                     }}
                   >
-                    {age}y
+                    {t("date.age", { count: age })}
                   </Text>
                 </View>
               )}
@@ -175,7 +174,7 @@ export function BirthDatePicker({
                 color: colors.text.secondary + "80",
               }}
             >
-              {placeholder}
+              {placeholder ?? t("groups.tapSelectDate")}
             </Text>
           )}
         </View>
@@ -242,7 +241,7 @@ export function BirthDatePicker({
                   color: colors.text.primary,
                 }}
               >
-                Select Date of Birth
+                {t("date.selectDob")}
               </Text>
               <TouchableOpacity onPress={handleConfirmIOS}>
                 <Text
@@ -252,7 +251,7 @@ export function BirthDatePicker({
                     color: colors.primary.DEFAULT,
                   }}
                 >
-                  Done
+                  {t("common.done")}
                 </Text>
               </TouchableOpacity>
             </View>
@@ -268,7 +267,7 @@ export function BirthDatePicker({
                 paddingHorizontal: 20,
               }}
             >
-              Tip: Tap the year in the header to jump quickly
+              {t("date.yearTip")}
             </Text>
 
             <DateTimePicker

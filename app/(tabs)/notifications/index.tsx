@@ -183,11 +183,11 @@ export default function NotificationsScreen() {
           <Text
             style={{ fontSize: 26, fontWeight: "800", color: Colors.text.primary }}
           >
-            Notifications
+            {t("notifications.title")}
           </Text>
           {unreadCount > 0 && (
             <Text style={{ fontSize: 13, color: Colors.text.secondary, marginTop: 2 }}>
-              {unreadCount} unread
+              {t("notifications.unread", { count: unreadCount })}
             </Text>
           )}
         </View>
@@ -206,7 +206,7 @@ export default function NotificationsScreen() {
           >
             <CheckCheck size={16} color={Colors.primary.DEFAULT} />
             <Text style={{ fontSize: 13, fontWeight: "600", color: Colors.primary.DEFAULT }}>
-              Read all
+              {t("notifications.readAll")}
             </Text>
           </TouchableOpacity>
         )}
@@ -231,7 +231,7 @@ export default function NotificationsScreen() {
             <EmptyState
               icon={<BellOff size={36} color={Colors.primary.DEFAULT} strokeWidth={1.5} />}
               title={t("groups.notificationsAllCaughtUp")}
-              description="You don't have any notifications yet. They'll appear here when something happens in your groups."
+              description={t("notifications.empty")}
             />
           )
         }
