@@ -1,7 +1,6 @@
 import { create } from "zustand";
 import type { Group, Organization, GroupMember } from "../types/database.types";
 import { supabase } from "../lib/supabase";
-import { generateInviteCode } from "../constants/categories";
 import { createLogger } from "../lib/logger";
 
 const log = createLogger("groupStore");
@@ -25,7 +24,6 @@ interface GroupState {
     patch: Partial<Omit<Group, "id" | "created_at" | "invite_code" | "organization_id">>
   ) => Promise<Group>;
   deleteGroup: (groupId: string) => Promise<void>;
-  joinGroup: (inviteCode: string, profileId: string) => Promise<Group>;
 }
 
 export const useGroupStore = create<GroupState>((set, get) => ({
@@ -39,16 +37,26 @@ export const useGroupStore = create<GroupState>((set, get) => ({
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) { set({ isLoading: false }); return; }
 
-      // Fetch groups where user is an active member
+      // Groups the user, or one of their children, is an active member of
+      const { data: myChildren, error: childrenError } = await supabase
+        .from("children")
+        .select("id")
+        .eq("parent_id", user.id);
+      if (childrenError) throw childrenError;
+
+      const memberFilter = [`profile_id.eq.${user.id}`];
+      if (myChildren && myChildren.length > 0) {
+        memberFilter.push(`child_id.in.(${myChildren.map((c) => c.id).join(",")})`);
+      }
       const { data: memberGroups, error: memberError } = await supabase
         .from("group_members")
         .select("group_id")
-        .eq("profile_id", user.id)
+        .or(memberFilter.join(","))
         .eq("status", "active");
 
       if (memberError) throw memberError;
 
-      const groupIds = memberGroups?.map((m) => m.group_id) ?? [];
+      const groupIds = [...new Set(memberGroups?.map((m) => m.group_id) ?? [])];
 
       // Also fetch groups from user's organizations
       const orgs = get().organizations;
@@ -123,10 +131,10 @@ export const useGroupStore = create<GroupState>((set, get) => ({
   },
 
   createGroup: async (group) => {
-    const inviteCode = generateInviteCode();
     const { data, error } = await supabase
       .from("groups")
-      .insert({ ...group, invite_code: inviteCode })
+      // The database assigns invite_code and registers it for joining.
+      .insert(group)
       .select()
       .single();
 
@@ -156,42 +164,5 @@ export const useGroupStore = create<GroupState>((set, get) => ({
     const { error } = await supabase.from("groups").delete().eq("id", groupId);
     if (error) throw error;
     set({ groups: get().groups.filter((g) => g.id !== groupId) });
-  },
-
-  joinGroup: async (inviteCode, profileId) => {
-    // Find group by invite code
-    const { data: group, error: findError } = await supabase
-      .from("groups")
-      .select("*")
-      .eq("invite_code", inviteCode.toUpperCase())
-      .single();
-
-    if (findError || !group) throw new Error("Invalid invite code");
-
-    // Check if already a member
-    const { data: existing } = await supabase
-      .from("group_members")
-      .select("id")
-      .eq("group_id", group.id)
-      .eq("profile_id", profileId)
-      .single();
-
-    if (existing) throw new Error("Already a member of this group");
-
-    // Join group
-    const { error: joinError } = await supabase.from("group_members").insert({
-      group_id: group.id,
-      profile_id: profileId,
-      child_id: null,
-      added_by: profileId,
-      role: "member",
-      status: "active",
-    });
-
-    if (joinError) throw joinError;
-
-    const typedGroup = group as Group;
-    set({ groups: [typedGroup, ...get().groups] });
-    return typedGroup;
   },
 }));

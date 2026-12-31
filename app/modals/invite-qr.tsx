@@ -24,26 +24,26 @@ export default function InviteQrModal() {
     groupId?: string;
   }>();
 
-  // Default (legacy) code that's always available — the one stored on
-  // groups.invite_code. Organizers can also generate role-specific codes
-  // via the segmented control below.
+  // The group's default participant code is always available. Organizers can
+  // also generate parent and assistant codes via the segmented control below.
   const [activeType, setActiveType] = useState<InviteType>("participant");
-  const [generatedCode, setGeneratedCode] = useState<string | null>(null);
+  const [generatedCodes, setGeneratedCodes] = useState<Partial<Record<InviteType, string>>>({});
   const [generating, setGenerating] = useState(false);
 
   const defaultCode = (code ?? "").toUpperCase();
-  // Show the freshly-generated code if the organizer made one; otherwise
-  // fall back to the legacy default code.
-  const inviteCode = generatedCode ?? defaultCode;
+  const inviteCode = generatedCodes[activeType] ?? defaultCode;
   const deepLink = `hobio://join/${inviteCode}`;
 
-  const handleGenerate = async (type: InviteType) => {
+  const handleSelectType = async (type: InviteType) => {
+    if ((type === "participant" && defaultCode) || generatedCodes[type]) {
+      setActiveType(type);
+      return;
+    }
     if (!groupId) {
       Alert.alert(t("common.error"), "Missing group context");
       return;
     }
     setGenerating(true);
-    setActiveType(type);
     try {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const { data, error } = await (supabase as any).rpc("create_invite_code", {
@@ -53,7 +53,10 @@ export default function InviteQrModal() {
         p_max_uses: null,
       });
       if (error) throw error;
-      setGeneratedCode((data as { code: string }).code);
+      const newCode = (data as { code: string }).code;
+      setGeneratedCodes((prev) => ({ ...prev, [type]: newCode }));
+      // Switch only now, so the label never describes a different code.
+      setActiveType(type);
     } catch (err) {
       log.error("generate_failed", { name: (err as Error)?.name });
       Alert.alert(t("common.error"), (err as Error)?.message ?? "Failed to generate code");
@@ -164,7 +167,7 @@ export default function InviteQrModal() {
                 return (
                   <TouchableOpacity
                     key={opt.key}
-                    onPress={() => handleGenerate(opt.key)}
+                    onPress={() => handleSelectType(opt.key)}
                     disabled={generating}
                     style={{
                       flex: 1,

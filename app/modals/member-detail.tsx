@@ -9,7 +9,7 @@ import {
 } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { X, Mail, Phone, Calendar, AlertCircle, UserMinus } from "lucide-react-native";
+import { X, Mail, Phone, Calendar, UserMinus } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 import { differenceInYears, format, parseISO } from "date-fns";
 import { supabase } from "../../src/lib/supabase";
@@ -36,7 +36,6 @@ interface MemberData {
     id: string;
     full_name: string;
     date_of_birth: string;
-    medical_notes: string | null;
     avatar_url: string | null;
   } | null;
 }
@@ -66,7 +65,7 @@ export default function MemberDetailModal() {
         const { data, error } = await supabase
           .from("group_members")
           .select(
-            "id, group_id, status, joined_at, role, profile:profiles(id, full_name, email, phone, avatar_url), child:children(id, full_name, date_of_birth, medical_notes, avatar_url)"
+            "id, group_id, status, joined_at, role, profile:profiles(id, full_name, email, phone, avatar_url), child:children(id, full_name, date_of_birth, avatar_url)"
           )
           .eq("id", memberId)
           .single();
@@ -207,14 +206,6 @@ export default function MemberDetailModal() {
               icon={<Calendar size={18} color={Colors.text.secondary} />}
               label={t("members.age")}
               value={`${age}`}
-            />
-          ) : null}
-          {isChild && data.child?.medical_notes ? (
-            <DetailRow
-              icon={<AlertCircle size={18} color={Colors.danger.DEFAULT} />}
-              label={t("members.medicalNotes")}
-              value={data.child.medical_notes}
-              tint={Colors.danger.DEFAULT}
             />
           ) : null}
 

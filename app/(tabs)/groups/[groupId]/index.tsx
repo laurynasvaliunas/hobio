@@ -196,7 +196,7 @@ export default function GroupDetailScreen() {
                     onPress={() =>
                       router.push({
                         pathname: "/modals/invite-qr",
-                        params: { code: group.invite_code, name: group.name },
+                        params: { code: group.invite_code, name: group.name, groupId: group.id },
                       } as never)
                     }
                     style={{

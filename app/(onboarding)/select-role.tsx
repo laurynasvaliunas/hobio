@@ -61,8 +61,9 @@ export default function SelectRoleScreen() {
   const [selectedRole, setSelectedRole] = useState<UserRole | null>(null);
   const [loading, setLoading] = useState(false);
 
-  // If the user came via a join link, skip role-selection: the invite already
-  // dictates the role they should be assigned. We auto-apply it and route on.
+  // If the user came via a parent or assistant invite, skip role-selection: the
+  // invite dictates the role. A participant code is also every group's default
+  // QR code, which parents scan too, so there the user picks their own role.
   useEffect(() => {
     (async () => {
       await usePendingInviteStore.getState().hydrate();
@@ -75,10 +76,11 @@ export default function SelectRoleScreen() {
       });
       const row = Array.isArray(data) ? data[0] : data;
       if (!row || row.is_revoked || row.is_expired) return;
+      if (row.invite_type === "participant") return;
 
       // Map invite_type → app-level user role.
       //   parent_with_child → user is a "parent" (sends them through family-setup)
-      //   assistant + participant → user is a "participant"
+      //   assistant → user is a "participant"
       const role: UserRole =
         row.invite_type === "parent_with_child" ? "parent" : "participant";
 
@@ -178,8 +180,8 @@ export default function SelectRoleScreen() {
       } else if (selectedRole === "parent") {
         router.replace("/(onboarding)/family-setup");
       } else {
-        // Participant -- go straight to dashboard
-        router.replace("/(tabs)/home");
+        // app/index.tsx picks up a pending invite code, or goes to home.
+        router.replace("/");
       }
     } catch (error: unknown) {
       const message =

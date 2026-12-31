@@ -2,8 +2,21 @@ import { useEffect, useState, useCallback } from "react";
 import { supabase } from "../lib/supabase";
 import type { Child } from "../types/database.types";
 import { createLogger } from "../lib/logger";
+import {
+  addChildren,
+  fetchChildren as loadChildren,
+  fetchMyChildrenNotes,
+  setChildNotes,
+  type NewChild,
+} from "../lib/children";
 
 const log = createLogger("useChildren");
+
+// Several screens hold their own copy of the list. When one adds or removes a
+// child, the others (e.g. the list behind the Add Child modal) reload.
+const listeners = new Set<() => void>();
+const notifyOthers = (self: () => void) =>
+  listeners.forEach((listener) => listener !== self && listener());
 
 interface UseChildrenReturn {
   children: Child[];
@@ -12,11 +25,7 @@ interface UseChildrenReturn {
   setSelectedChildId: (id: string | null) => void;
   isLoading: boolean;
   fetchChildren: () => Promise<void>;
-  addChild: (child: {
-    full_name: string;
-    date_of_birth: string;
-    medical_notes?: string;
-  }) => Promise<Child>;
+  addChild: (child: NewChild) => Promise<Child>;
   updateChild: (childId: string, updates: Partial<Child>) => Promise<void>;
   removeChild: (childId: string) => Promise<void>;
 }
@@ -30,14 +39,15 @@ export function useChildren(parentId: string): UseChildrenReturn {
     if (!parentId) return;
     setIsLoading(true);
     try {
-      const { data, error } = await supabase
-        .from("children")
-        .select("*")
-        .eq("parent_id", parentId)
-        .order("created_at", { ascending: true });
-
-      if (error) throw error;
-      setChildren((data as Child[]) ?? []);
+      const rows = await loadChildren(parentId);
+      let notes: Record<string, string> = {};
+      try {
+        notes = await fetchMyChildrenNotes();
+      } catch (error) {
+        // Still show the children if only their notes fail to load.
+        log.error("Fetch medical notes failed", { error });
+      }
+      setChildren(rows.map((c) => ({ ...c, medical_notes: notes[c.id] ?? null })));
     } catch (error) {
       log.error("Fetch children failed", { error });
     } finally {
@@ -47,36 +57,30 @@ export function useChildren(parentId: string): UseChildrenReturn {
 
   useEffect(() => {
     fetchChildren();
+    listeners.add(fetchChildren);
+    return () => {
+      listeners.delete(fetchChildren);
+    };
   }, [fetchChildren]);
 
-  const addChild = async (child: {
-    full_name: string;
-    date_of_birth: string;
-    medical_notes?: string;
-  }) => {
-    const { data, error } = await supabase
-      .from("children")
-      .insert({
-        parent_id: parentId,
-        full_name: child.full_name,
-        date_of_birth: child.date_of_birth,
-        medical_notes: child.medical_notes ?? null,
-      })
-      .select()
-      .single();
-
-    if (error) throw error;
-    const newChild = data as Child;
+  const addChild = async (child: NewChild) => {
+    const [newChild] = await addChildren([child]);
+    if (!newChild) throw new Error("Child was not saved");
     setChildren((prev) => [...prev, newChild]);
+    notifyOthers(fetchChildren);
     return newChild;
   };
 
   const updateChild = async (childId: string, updates: Partial<Child>) => {
-    const { error } = await supabase
-      .from("children")
-      .update(updates)
-      .eq("id", childId);
-    if (error) throw error;
+    const { medical_notes, ...columns } = updates;
+    if (Object.keys(columns).length > 0) {
+      const { error } = await supabase
+        .from("children")
+        .update(columns)
+        .eq("id", childId);
+      if (error) throw error;
+    }
+    if (medical_notes !== undefined) await setChildNotes(childId, medical_notes);
 
     setChildren((prev) =>
       prev.map((c) => (c.id === childId ? { ...c, ...updates } : c))
@@ -90,6 +94,7 @@ export function useChildren(parentId: string): UseChildrenReturn {
       .eq("id", childId);
     if (error) throw error;
     setChildren((prev) => prev.filter((c) => c.id !== childId));
+    notifyOthers(fetchChildren);
   };
 
   const selectedChild = children.find((c) => c.id === selectedChildId) ?? null;
