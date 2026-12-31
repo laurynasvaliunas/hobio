@@ -85,8 +85,14 @@ export const useAuthStore = create<AuthState>((set, get) => ({
           },
         });
         if (event === "SIGNED_IN" || event === "TOKEN_REFRESHED" || event === "USER_UPDATED") {
-          await get().ensureProfile(session.user);
-          await get().fetchProfile();
+          // supabase-js waits for this callback while it holds its auth lock, and
+          // every query needs that lock. Awaiting a query here would hang the app
+          // on relaunch, so the profile loads after the callback returns.
+          const { user } = session;
+          setTimeout(async () => {
+            await get().ensureProfile(user);
+            await get().fetchProfile();
+          }, 0);
         }
       } else if (event === "SIGNED_OUT") {
         await clearBiometricCredentials();

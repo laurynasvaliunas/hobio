@@ -59,8 +59,14 @@ export const useGroupStore = create<GroupState>((set, get) => ({
       const groupIds = [...new Set(memberGroups?.map((m) => m.group_id) ?? [])];
 
       // Also fetch groups from user's organizations
-      const orgs = get().organizations;
-      const orgIds = orgs.map((o) => o.id);
+      // Read here, not from the store: screens load both at once, so on a cold
+      // start the store is still empty and the organizer's groups would be missing.
+      const { data: orgs, error: orgsError } = await supabase
+        .from("organizations")
+        .select("id")
+        .eq("owner_id", user.id);
+      if (orgsError) throw orgsError;
+      const orgIds = (orgs ?? []).map((o) => o.id);
 
       let allGroups: Group[] = [];
 
