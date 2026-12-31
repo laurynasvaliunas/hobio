@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { View, Text, ScrollView, TouchableOpacity } from "react-native";
 import { useRouter } from "expo-router";
@@ -13,9 +13,10 @@ import * as Haptics from "expo-haptics";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Card } from "../../../src/components/ui";
 import { useToast } from "../../../src/components/ui/Toast";
-import { Colors, Shadows } from "../../../src/constants/colors";
+import type { ThemeColors } from "../../../src/constants/colors";
 import { useAuthStore } from "../../../src/stores/authStore";
 import { usePreferences } from "../../../src/hooks/usePreferences";
+import { useTheme } from "../../../src/hooks/useTheme";
 
 interface WorkspaceOption {
   role: string;
@@ -26,13 +27,13 @@ interface WorkspaceOption {
   features: string;
 }
 
-const WORKSPACES: WorkspaceOption[] = [
+const makeWorkspaces = (colors: ThemeColors): WorkspaceOption[] => ([
   {
     role: "organizer",
     icon: Briefcase,
     title: "profile.coachTools",
     description: "profile.coachToolsDesc",
-    color: Colors.primary.DEFAULT,
+    color: colors.strong.primary,
     features: "profile.coachFeatures",
   },
   {
@@ -40,12 +41,14 @@ const WORKSPACES: WorkspaceOption[] = [
     icon: User,
     title: "profile.participantTools",
     description: "profile.participantToolsDesc",
-    color: Colors.secondary.DEFAULT,
+    color: colors.strong.secondary,
     features: "profile.participantFeatures",
   },
-];
+]);
 
 export default function SwitchRoleScreen() {
+  const { colors } = useTheme();
+  const WORKSPACES = useMemo(() => makeWorkspaces(colors), [colors]);
   const { t } = useTranslation();
   const router = useRouter();
   const { profile } = useAuthStore();
@@ -67,7 +70,7 @@ export default function SwitchRoleScreen() {
   };
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: Colors.background }} edges={["top"]}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }} edges={["top"]}>
       {/* Header */}
       <View
         style={{
@@ -78,15 +81,19 @@ export default function SwitchRoleScreen() {
           gap: 14,
         }}
       >
-        <TouchableOpacity onPress={() => router.back()}>
-          <ArrowLeft size={24} color={Colors.text.primary} />
+        <TouchableOpacity
+          accessibilityRole="button"
+          accessibilityLabel={t("common.back")}
+          hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+          onPress={() => router.back()}>
+          <ArrowLeft size={24} color={colors.text.primary} />
         </TouchableOpacity>
         <View style={{ flex: 1 }}>
-          <Text style={{ fontSize: 20, fontWeight: "700", color: Colors.text.primary }}>
+          <Text accessibilityRole="header" style={{ fontSize: 20, fontWeight: "700", color: colors.text.primary }}>
             {t("profile.switchWorkspace")}
           </Text>
         </View>
-        <RefreshCw size={20} color={Colors.text.secondary} />
+        <RefreshCw size={20} color={colors.text.secondary} />
       </View>
 
       <ScrollView
@@ -96,7 +103,7 @@ export default function SwitchRoleScreen() {
         <Text
           style={{
             fontSize: 15,
-            color: Colors.text.secondary,
+            color: colors.text.secondary,
             lineHeight: 22,
             marginBottom: 24,
           }}
@@ -109,6 +116,7 @@ export default function SwitchRoleScreen() {
             const isActive = currentActive === ws.role;
             return (
               <TouchableOpacity
+                accessibilityRole="button"
                 key={ws.role}
                 onPress={() => handleSwitch(ws.role)}
                 activeOpacity={0.8}
@@ -141,17 +149,17 @@ export default function SwitchRoleScreen() {
                     >
                       <ws.icon
                         size={24}
-                        color={isActive ? "#FFF" : ws.color}
+                        color={isActive ? colors.onStrong : ws.color}
                         strokeWidth={2}
                       />
                     </View>
                     <View style={{ flex: 1 }}>
-                      <Text
-                        style={{ fontSize: 18, fontWeight: "700", color: Colors.text.primary }}
+                      <Text accessibilityRole="header"
+                        style={{ fontSize: 18, fontWeight: "700", color: colors.text.primary }}
                       >
                         {t(ws.title)}
                       </Text>
-                      <Text style={{ fontSize: 13, color: Colors.text.secondary, marginTop: 2 }}>
+                      <Text style={{ fontSize: 13, color: colors.text.secondary, marginTop: 2 }}>
                         {t(ws.description)}
                       </Text>
                     </View>
@@ -166,7 +174,7 @@ export default function SwitchRoleScreen() {
                           justifyContent: "center",
                         }}
                       >
-                        <Check size={16} color="#FFF" strokeWidth={3} />
+                        <Check size={16} color={colors.onStrong} strokeWidth={3} />
                       </View>
                     )}
                   </View>
@@ -180,14 +188,14 @@ export default function SwitchRoleScreen() {
                           paddingHorizontal: 10,
                           paddingVertical: 4,
                           borderRadius: 8,
-                          backgroundColor: isActive ? ws.color + "15" : Colors.border + "60",
+                          backgroundColor: isActive ? ws.color + "15" : colors.border + "60",
                         }}
                       >
                         <Text
                           style={{
                             fontSize: 12,
                             fontWeight: "600",
-                            color: isActive ? ws.color : Colors.text.secondary,
+                            color: isActive ? ws.color : colors.text.secondary,
                           }}
                         >
                           {feat}

@@ -29,7 +29,6 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { Card, Avatar, Badge, Button, StatCard, SessionCard, GroupCard } from "../../../src/components/ui";
 import { useTheme } from "../../../src/hooks/useTheme";
 import { Fonts } from "../../../src/constants/fonts";
-import { Colors, Shadows } from "../../../src/constants/colors";
 import { useAuthStore } from "../../../src/stores/authStore";
 import { useGroupStore } from "../../../src/stores/groupStore";
 import { useNotificationStore } from "../../../src/stores/notificationStore";
@@ -205,6 +204,8 @@ export default function StudioDashboard() {
 
           <View style={{ flexDirection: "row", gap: 10, alignItems: "center" }}>
             <TouchableOpacity
+              accessibilityRole="button"
+              accessibilityLabel={unreadCount > 0 ? `${t("notifications.title")}, ${t("notifications.unread", { count: unreadCount })}` : t("notifications.title")}
               onPress={() => router.push("/(tabs)/notifications")}
               style={{
                 width: 40,
@@ -213,7 +214,7 @@ export default function StudioDashboard() {
                 backgroundColor: colors.surface,
                 alignItems: "center",
                 justifyContent: "center",
-                ...Shadows.card,
+                ...shadows.card,
               }}
             >
               <Animated.View style={{ transform: [{ rotate: bellRotDeg }] }}>
@@ -224,17 +225,20 @@ export default function StudioDashboard() {
                   style={{
                     position: "absolute", top: -2, right: -2,
                     minWidth: 17, height: 17, borderRadius: 9,
-                    backgroundColor: colors.danger.DEFAULT,
+                    backgroundColor: colors.strong.danger,
                     alignItems: "center", justifyContent: "center", paddingHorizontal: 3,
                   }}
                 >
-                  <Text style={{ fontSize: 10, fontFamily: Fonts.extraBold, color: "#FFF" }}>
+                  <Text style={{ fontSize: 10, fontFamily: Fonts.extraBold, color: colors.onStrong }}>
                     {unreadCount > 9 ? "9+" : unreadCount}
                   </Text>
                 </View>
               )}
             </TouchableOpacity>
-            <TouchableOpacity onPress={() => router.push("/(tabs)/profile")}>
+            <TouchableOpacity
+              accessibilityRole="button"
+              accessibilityLabel={t("common.profile")}
+              onPress={() => router.push("/(tabs)/profile")}>
               <Avatar name={profile?.full_name ?? "U"} imageUrl={profile?.avatar_url} size={44} />
             </TouchableOpacity>
           </View>
@@ -253,40 +257,40 @@ export default function StudioDashboard() {
 
         {/* ── Revenue Stats (2×2 StatCard grid) ── */}
         <Animated.View style={{ paddingHorizontal: 20, marginBottom: 20, opacity: statsAnim, transform: [{ translateY: statsY }] }}>
-          <Text style={{ fontSize: 20, fontFamily: Fonts.bold, color: colors.text.primary, marginBottom: 12 }}>
+          <Text accessibilityRole="header" style={{ fontSize: 20, fontFamily: Fonts.bold, color: colors.text.primary, marginBottom: 12 }}>
             {t("dashboard.performance")}
           </Text>
           <View style={{ flexDirection: "row", gap: 12, marginBottom: 12 }}>
             <StatCard
-              icon={<DollarSign size={20} color={colors.secondary.DEFAULT} />}
+              icon={<DollarSign size={20} color={colors.strong.secondary} />}
               value={formatCurrency(totalRevenue, currency)}
               label={t("groups.totalRevenue")}
-              tint={colors.secondary.DEFAULT}
+              tint={colors.strong.secondary}
               subLabel={t("dashboard.vsLastMonth", { change: "+12%" })}
               trend="up"
             />
             <StatCard
-              icon={<Users size={20} color={colors.primary.DEFAULT} />}
+              icon={<Users size={20} color={colors.strong.primary} />}
               value={memberCount}
               label={t("groups.activeMembers")}
-              tint={colors.primary.DEFAULT}
+              tint={colors.strong.primary}
               subLabel={t("dashboard.thisMonth", { change: "+8" })}
               trend="up"
             />
           </View>
           <View style={{ flexDirection: "row", gap: 12 }}>
             <StatCard
-              icon={<BarChart3 size={20} color={colors.accent.DEFAULT} />}
+              icon={<BarChart3 size={20} color={colors.strong.accent} />}
               value={groups.length}
               label={t("groups.activeGroups")}
-              tint={colors.accent.DEFAULT}
+              tint={colors.strong.accent}
               subLabel={t("groups.allRunning")}
             />
             <StatCard
-              icon={<AlertCircle size={20} color={colors.danger.DEFAULT} />}
+              icon={<AlertCircle size={20} color={colors.strong.danger} />}
               value={overdueCount}
               label={t("groups.overdue")}
-              tint={colors.danger.DEFAULT}
+              tint={colors.strong.danger}
               subLabel={overdueCount > 0 ? t("groups.needsAttention") : undefined}
             />
           </View>
@@ -294,22 +298,24 @@ export default function StudioDashboard() {
 
         {/* ── Quick Actions ── */}
         <Animated.View style={{ paddingHorizontal: 20, marginBottom: 24, opacity: qaAnim, transform: [{ translateY: qaY }] }}>
-          <Text style={{ fontSize: 17, fontFamily: Fonts.bold, color: colors.text.primary, marginBottom: 12 }}>
+          <Text accessibilityRole="header" style={{ fontSize: 17, fontFamily: Fonts.bold, color: colors.text.primary, marginBottom: 12 }}>
             {t("dashboard.quickActions")}
           </Text>
           <View style={{ flexDirection: "row", gap: 10 }}>
             {[
-              { icon: <ClipboardList size={20} color="#FFF" />, label: t("groups.attendance"), bg: colors.primary.DEFAULT,
+              { icon: <ClipboardList size={20} color={colors.onStrong} />, label: t("groups.attendance"), bg: colors.strong.primary,
                 onPress: () => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); if (groups[0]) router.push(`/(tabs)/groups/${groups[0].id}/sessions` as never); } },
-              { icon: <Megaphone size={20} color="#FFF" />, label: t("dashboard.alert"), bg: colors.accent.DEFAULT,
+              { icon: <Megaphone size={20} color={colors.onStrong} />, label: t("dashboard.alert"), bg: colors.strong.accent,
                 onPress: () => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); router.push("/modals/create-announcement" as never); } },
-              { icon: <FileText size={20} color="#FFF" />, label: t("groups.contracts"), bg: colors.secondary.DEFAULT,
+              { icon: <FileText size={20} color={colors.onStrong} />, label: t("groups.contracts"), bg: colors.strong.secondary,
                 onPress: () => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); if (groups[0]) router.push(`/(tabs)/groups/${groups[0].id}/documents` as never); } },
-              { icon: <Plus size={20} color="#FFF" />, label: t("groups.newGroup"), bg: colors.text.secondary,
+              { icon: <Plus size={20} color={colors.onStrong} />, label: t("groups.newGroup"), bg: colors.text.secondary,
                 onPress: () => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); router.push("/modals/create-group"); } },
             ].map(({ icon, label, bg, onPress }, i) => (
-              <TouchableOpacity key={i} onPress={onPress} activeOpacity={0.75} style={{ flex: 1, alignItems: "center", gap: 6 }}>
-                <View style={{ width: 52, height: 52, borderRadius: 16, backgroundColor: bg, alignItems: "center", justifyContent: "center", ...Shadows.button }}>
+              <TouchableOpacity
+                accessibilityRole="button"
+                key={i} onPress={onPress} activeOpacity={0.75} style={{ flex: 1, alignItems: "center", gap: 6 }}>
+                <View style={{ width: 52, height: 52, borderRadius: 16, backgroundColor: bg, alignItems: "center", justifyContent: "center", ...shadows.button }}>
                   {icon}
                 </View>
                 <Text style={{ fontSize: 11, fontFamily: Fonts.semiBold, color: colors.text.primary, textAlign: "center" }}>
@@ -323,7 +329,7 @@ export default function StudioDashboard() {
         {/* ── Today's Sessions ── */}
         {todaySessions.length > 0 && (
           <Animated.View style={{ paddingHorizontal: 20, marginBottom: 24, opacity: sessAnim, transform: [{ translateY: sessY }] }}>
-            <Text style={{ fontSize: 17, fontFamily: Fonts.bold, color: colors.text.primary, marginBottom: 12 }}>
+            <Text accessibilityRole="header" style={{ fontSize: 17, fontFamily: Fonts.bold, color: colors.text.primary, marginBottom: 12 }}>
               {t("dashboard.todaysSessions", { count: todaySessions.length })}
             </Text>
             <View style={{ gap: 8 }}>
@@ -334,7 +340,7 @@ export default function StudioDashboard() {
                     key={session.id}
                     groupName={group?.name ?? t("common.session")}
                     time={formatSessionTime(session.starts_at, session.ends_at)}
-                    color={group?.color ?? colors.primary.DEFAULT}
+                    color={group?.color ?? colors.strong.primary}
                     attendees={undefined}
                     onPress={() => router.push(`/(tabs)/groups/${session.group_id}/attendance/${session.id}` as never)}
                   />
@@ -348,19 +354,19 @@ export default function StudioDashboard() {
         <Animated.View style={{ paddingHorizontal: 20, marginBottom: 24, opacity: growthAnim, transform: [{ translateY: growthY }] }}>
           <Card padding={20}>
             <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 16 }}>
-              <Text style={{ fontSize: 18, fontFamily: Fonts.bold, color: colors.text.primary }}>
+              <Text accessibilityRole="header" style={{ fontSize: 18, fontFamily: Fonts.bold, color: colors.text.primary }}>
                 {t("dashboard.monthlyGrowth")}
               </Text>
               <View style={{ flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 999, backgroundColor: colors.secondary.DEFAULT + "15" }}>
-                <TrendingUp size={14} color={colors.secondary.DEFAULT} strokeWidth={2.5} />
-                <Text style={{ fontSize: 13, fontFamily: Fonts.semiBold, color: colors.secondary.DEFAULT }}>+15%</Text>
+                <TrendingUp size={14} color={colors.strong.secondary} strokeWidth={2.5} />
+                <Text style={{ fontSize: 13, fontFamily: Fonts.semiBold, color: colors.strong.secondary }}>+15%</Text>
               </View>
             </View>
 
             <View style={{ gap: 10 }}>
               {[
-                { label: t("groups.newMembers"),  value: "+12", progress: 0.75, color: colors.primary.DEFAULT },
-                { label: t("groups.newSessions"), value: "+8",  progress: 0.55, color: colors.secondary.DEFAULT },
+                { label: t("groups.newMembers"),  value: "+12", progress: 0.75, color: colors.strong.primary },
+                { label: t("groups.newSessions"), value: "+8",  progress: 0.55, color: colors.strong.secondary },
               ].map(({ label, value, progress, color }) => (
                 <View key={label}>
                   <View style={{ flexDirection: "row", justifyContent: "space-between", marginBottom: 6 }}>
@@ -386,10 +392,12 @@ export default function StudioDashboard() {
         {/* ── Groups list with search ── */}
         <View style={{ paddingHorizontal: 20 }}>
           <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
-            <Text style={{ fontSize: 17, fontFamily: Fonts.bold, color: colors.text.primary }}>{t("dashboard.yourGroups")}</Text>
-            <TouchableOpacity onPress={() => router.push("/(tabs)/groups")} style={{ flexDirection: "row", alignItems: "center", gap: 2 }}>
-              <Text style={{ fontSize: 13, fontFamily: Fonts.semiBold, color: colors.primary.DEFAULT }}>{t("common.seeAll")}</Text>
-              <ChevronRight size={14} color={colors.primary.DEFAULT} />
+            <Text accessibilityRole="header" style={{ fontSize: 17, fontFamily: Fonts.bold, color: colors.text.primary }}>{t("dashboard.yourGroups")}</Text>
+            <TouchableOpacity
+              accessibilityRole="button"
+              onPress={() => router.push("/(tabs)/groups")} style={{ flexDirection: "row", alignItems: "center", gap: 2 }}>
+              <Text style={{ fontSize: 13, fontFamily: Fonts.semiBold, color: colors.strong.primary }}>{t("common.seeAll")}</Text>
+              <ChevronRight size={14} color={colors.strong.primary} />
             </TouchableOpacity>
           </View>
 
@@ -399,7 +407,7 @@ export default function StudioDashboard() {
               value={searchQuery}
               onChangeText={setSearchQuery}
               placeholder={t("groups.searchPh")}
-              placeholderTextColor={colors.text.secondary + "80"}
+              placeholderTextColor={colors.text.secondary}
               autoCorrect={false}
               autoCapitalize="none"
               style={{ flex: 1, fontSize: 15, fontFamily: Fonts.regular, color: colors.text.primary }}
@@ -412,7 +420,7 @@ export default function StudioDashboard() {
                 key={group.id}
                 name={group.name}
                 icon={<Text style={{ fontSize: 22 }}>{getSportEmoji("other")}</Text>}
-                color={group.color ?? colors.primary.DEFAULT}
+                color={group.color ?? colors.strong.primary}
                 ageGroup={group.age_group ?? undefined}
                 price={group.price_per_month ?? undefined}
                 currency={group.currency ?? "EUR"}

@@ -34,9 +34,8 @@ export const useThemeStore = create<ThemeState>()(
       storage: createJSONStorage(() => AsyncStorage),
       partialize: (state) => ({ mode: state.mode }),
       onRehydrateStorage: () => (state) => {
-        if (state) {
-          state.isDark = resolveIsDark(state.mode);
-        }
+        // Go through setMode so mounted screens are told; mutating state is silent.
+        state?.setMode(state.mode);
       },
     }
   )

@@ -9,11 +9,12 @@ import * as Haptics from "expo-haptics";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Card, Button } from "../../../src/components/ui";
 import { useToast } from "../../../src/components/ui/Toast";
-import { Colors } from "../../../src/constants/colors";
 import { useAuthStore } from "../../../src/stores/authStore";
 import { supabase } from "../../../src/lib/supabase";
+import { useTheme } from "../../../src/hooks/useTheme";
 
 export default function DataExportScreen() {
+  const { colors } = useTheme();
   const { t } = useTranslation();
   const router = useRouter();
   const profile = useAuthStore((s) => s.profile);
@@ -79,7 +80,7 @@ export default function DataExportScreen() {
   };
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: Colors.background }} edges={["top"]}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }} edges={["top"]}>
       {/* Header */}
       <View
         style={{
@@ -90,10 +91,14 @@ export default function DataExportScreen() {
           gap: 14,
         }}
       >
-        <TouchableOpacity onPress={() => router.back()}>
-          <ArrowLeft size={24} color={Colors.text.primary} />
+        <TouchableOpacity
+          accessibilityRole="button"
+          accessibilityLabel={t("common.back")}
+          hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+          onPress={() => router.back()}>
+          <ArrowLeft size={24} color={colors.text.primary} />
         </TouchableOpacity>
-        <Text style={{ fontSize: 20, fontWeight: "700", color: Colors.text.primary }}>
+        <Text accessibilityRole="header" style={{ fontSize: 20, fontWeight: "700", color: colors.text.primary }}>
           {t("profile.downloadData")}
         </Text>
       </View>
@@ -108,19 +113,19 @@ export default function DataExportScreen() {
               width: 72,
               height: 72,
               borderRadius: 22,
-              backgroundColor: Colors.primary.light + "20",
+              backgroundColor: colors.primary.light + "20",
               alignItems: "center",
               justifyContent: "center",
               marginBottom: 16,
             }}
           >
-            <FileJson size={36} color={Colors.primary.DEFAULT} />
+            <FileJson size={36} color={colors.strong.primary} />
           </View>
-          <Text
+          <Text accessibilityRole="header"
             style={{
               fontSize: 18,
               fontWeight: "700",
-              color: Colors.text.primary,
+              color: colors.text.primary,
               marginBottom: 8,
             }}
           >
@@ -129,7 +134,7 @@ export default function DataExportScreen() {
           <Text
             style={{
               fontSize: 14,
-              color: Colors.text.secondary,
+              color: colors.text.secondary,
               textAlign: "center",
               lineHeight: 20,
               paddingHorizontal: 16,
@@ -144,7 +149,7 @@ export default function DataExportScreen() {
           style={{
             fontSize: 13,
             fontWeight: "600",
-            color: Colors.text.secondary,
+            color: colors.text.secondary,
             textTransform: "uppercase",
             letterSpacing: 0.8,
             marginBottom: 10,
@@ -171,8 +176,8 @@ export default function DataExportScreen() {
                 paddingVertical: 8,
               }}
             >
-              <Check size={16} color={Colors.secondary.DEFAULT} strokeWidth={2.5} />
-              <Text style={{ fontSize: 15, color: Colors.text.primary }}>{item}</Text>
+              <Check size={16} color={colors.strong.secondary} strokeWidth={2.5} />
+              <Text style={{ fontSize: 15, color: colors.text.primary }}>{item}</Text>
             </View>
           ))}
         </Card>
@@ -181,7 +186,7 @@ export default function DataExportScreen() {
           title={t("profile.exportData")}
           onPress={handleExport}
           loading={exporting}
-          icon={<Download size={18} color="#FFF" />}
+          icon={<Download size={18} color={colors.onStrong} />}
         />
       </ScrollView>
     </SafeAreaView>

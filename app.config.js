@@ -5,7 +5,7 @@ module.exports = ({ config }) => ({
   version: "1.0.1",
   orientation: "portrait",
   icon: "./assets/icon.png",
-  userInterfaceStyle: "light",
+  userInterfaceStyle: "automatic",
   newArchEnabled: true,
   scheme: "hobio",
   splash: {

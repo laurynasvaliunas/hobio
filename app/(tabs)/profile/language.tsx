@@ -105,7 +105,7 @@ export default function LanguageSettingsScreen() {
                   </Text>
                 )}
               </View>
-              {selected && <Check size={20} color={colors.primary.DEFAULT} strokeWidth={3} />}
+              {selected && <Check size={20} color={colors.strong.primary} strokeWidth={3} />}
             </TouchableOpacity>
           );
         })}

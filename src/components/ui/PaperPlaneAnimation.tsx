@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from "react";
 import { Animated, Dimensions, StyleSheet, View } from "react-native";
 import { Send } from "lucide-react-native";
-import { Colors } from "../../constants/colors";
+import { useTheme } from "../../hooks/useTheme";
 
 const { width: W, height: H } = Dimensions.get("window");
 
@@ -15,6 +15,7 @@ interface Props {
  * Leaves a colored "squiggle trail" (fading dots) behind it.
  */
 export function PaperPlaneAnimation({ visible, onComplete }: Props) {
+  const { colors } = useTheme();
   const posX = useRef(new Animated.Value(-60)).current;
   const posY = useRef(new Animated.Value(H * 0.6)).current;
   const opacity = useRef(new Animated.Value(0)).current;
@@ -91,7 +92,7 @@ export function PaperPlaneAnimation({ visible, onComplete }: Props) {
           width: 6 - i * 0.3,
           height: 6 - i * 0.3,
           borderRadius: 3,
-          backgroundColor: i % 2 === 0 ? Colors.danger.DEFAULT : Colors.accent.DEFAULT,
+          backgroundColor: i % 2 === 0 ? colors.strong.danger : colors.strong.accent,
           opacity: trailOpacity,
         }}
       />
@@ -124,17 +125,17 @@ export function PaperPlaneAnimation({ visible, onComplete }: Props) {
             width: 48,
             height: 48,
             borderRadius: 24,
-            backgroundColor: Colors.accent.DEFAULT,
+            backgroundColor: colors.strong.accent,
             alignItems: "center",
             justifyContent: "center",
-            shadowColor: Colors.accent.DEFAULT,
+            shadowColor: colors.accent.DEFAULT,
             shadowOffset: { width: 0, height: 4 },
             shadowOpacity: 0.3,
             shadowRadius: 8,
             elevation: 6,
           }}
         >
-          <Send size={24} color="#FFF" strokeWidth={2.5} />
+          <Send size={24} color={colors.onStrong} strokeWidth={2.5} />
         </View>
       </Animated.View>
     </View>

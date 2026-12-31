@@ -13,10 +13,10 @@ import { X, FileText, Calendar, Euro, CheckCircle } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 import { format, parseISO } from "date-fns";
 import { supabase } from "../../src/lib/supabase";
-import { Colors } from "../../src/constants/colors";
 import { Badge, Button } from "../../src/components/ui";
 import { createLogger } from "../../src/lib/logger";
 import { useAuthStore } from "../../src/stores/authStore";
+import { useTheme } from "../../src/hooks/useTheme";
 
 const log = createLogger("ContractDetail");
 
@@ -38,6 +38,7 @@ interface ContractData {
 }
 
 export default function ContractDetailModal() {
+  const { colors } = useTheme();
   const router = useRouter();
   const { t } = useTranslation();
   const { contractId } = useLocalSearchParams<{ contractId?: string }>();
@@ -131,7 +132,7 @@ export default function ContractDetailModal() {
   };
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: Colors.background }} edges={["top"]}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }} edges={["top"]}>
       <View
         style={{
           flexDirection: "row",
@@ -140,10 +141,10 @@ export default function ContractDetailModal() {
           paddingHorizontal: 20,
           paddingVertical: 14,
           borderBottomWidth: 1,
-          borderBottomColor: Colors.border,
+          borderBottomColor: colors.border,
         }}
       >
-        <Text style={{ fontSize: 20, fontWeight: "700", color: Colors.text.primary }}>
+        <Text accessibilityRole="header" style={{ fontSize: 20, fontWeight: "700", color: colors.text.primary }}>
           {t("contracts.detailTitle")}
         </Text>
         <TouchableOpacity
@@ -151,17 +152,17 @@ export default function ContractDetailModal() {
           accessibilityLabel={t("common.close")}
           onPress={() => router.back()}
         >
-          <X size={24} color={Colors.text.primary} />
+          <X size={24} color={colors.text.primary} />
         </TouchableOpacity>
       </View>
 
       {loading ? (
         <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
-          <ActivityIndicator color={Colors.primary.DEFAULT} />
+          <ActivityIndicator color={colors.strong.primary} />
         </View>
       ) : error || !data ? (
         <View style={{ flex: 1, alignItems: "center", justifyContent: "center", padding: 24 }}>
-          <Text style={{ color: Colors.danger.DEFAULT, textAlign: "center" }}>
+          <Text style={{ color: colors.strong.danger, textAlign: "center" }}>
             {error ?? t("common.error")}
           </Text>
         </View>
@@ -169,13 +170,13 @@ export default function ContractDetailModal() {
         <ScrollView contentContainerStyle={{ padding: 20, gap: 16 }}>
           <View style={{ gap: 10 }}>
             <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
-              <FileText size={24} color={Colors.primary.DEFAULT} />
+              <FileText size={24} color={colors.strong.primary} />
               <Text
                 style={{
                   flex: 1,
                   fontSize: 22,
                   fontWeight: "800",
-                  color: Colors.text.primary,
+                  color: colors.text.primary,
                 }}
               >
                 {data.title}
@@ -188,24 +189,24 @@ export default function ContractDetailModal() {
             <View
               style={{
                 padding: 14,
-                backgroundColor: Colors.surface,
+                backgroundColor: colors.surface,
                 borderRadius: 12,
                 borderWidth: 1,
-                borderColor: Colors.border,
+                borderColor: colors.border,
               }}
             >
-              <Text style={{ fontSize: 14, color: Colors.text.primary, lineHeight: 20 }}>
+              <Text style={{ fontSize: 14, color: colors.text.primary, lineHeight: 20 }}>
                 {data.description}
               </Text>
             </View>
           ) : null}
 
           <DetailRow
-            icon={<Euro size={18} color={Colors.text.secondary} />}
+            icon={<Euro size={18} color={colors.text.secondary} />}
             label={`${data.price.toFixed(2)} ${data.currency} · ${billingLabel}`}
           />
           <DetailRow
-            icon={<Calendar size={18} color={Colors.text.secondary} />}
+            icon={<Calendar size={18} color={colors.text.secondary} />}
             label={
               data.ends_at
                 ? `${format(parseISO(data.starts_at), "PP")} – ${format(
@@ -217,7 +218,7 @@ export default function ContractDetailModal() {
           />
           {data.status === "signed" && data.signed_at ? (
             <DetailRow
-              icon={<CheckCircle size={18} color={Colors.secondary.DEFAULT} />}
+              icon={<CheckCircle size={18} color={colors.strong.secondary} />}
               label={`${t("contracts.signed")} · ${format(parseISO(data.signed_at), "PPp")}`}
             />
           ) : null}
@@ -227,7 +228,7 @@ export default function ContractDetailModal() {
               <Text
                 style={{
                   fontSize: 12,
-                  color: Colors.text.secondary,
+                  color: colors.text.secondary,
                   lineHeight: 18,
                   marginTop: 8,
                 }}
@@ -248,6 +249,7 @@ export default function ContractDetailModal() {
 }
 
 function DetailRow({ icon, label }: { icon: React.ReactNode; label: string }) {
+  const { colors } = useTheme();
   return (
     <View
       style={{
@@ -256,13 +258,13 @@ function DetailRow({ icon, label }: { icon: React.ReactNode; label: string }) {
         gap: 12,
         padding: 14,
         borderRadius: 12,
-        backgroundColor: Colors.surface,
+        backgroundColor: colors.surface,
         borderWidth: 1,
-        borderColor: Colors.border,
+        borderColor: colors.border,
       }}
     >
       {icon}
-      <Text style={{ flex: 1, fontSize: 14, color: Colors.text.primary, fontWeight: "600" }}>
+      <Text style={{ flex: 1, fontSize: 14, color: colors.text.primary, fontWeight: "600" }}>
         {label}
       </Text>
     </View>

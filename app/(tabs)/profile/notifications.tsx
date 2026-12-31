@@ -7,9 +7,9 @@ import { useTranslation } from "react-i18next";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Card, Input } from "../../../src/components/ui";
 import { useToast } from "../../../src/components/ui/Toast";
-import { Colors } from "../../../src/constants/colors";
 import { useAuthStore } from "../../../src/stores/authStore";
 import { usePreferences } from "../../../src/hooks/usePreferences";
+import { useTheme } from "../../../src/hooks/useTheme";
 
 interface ToggleRowProps {
   icon?: React.ReactNode;
@@ -20,6 +20,7 @@ interface ToggleRowProps {
 }
 
 function ToggleRow({ icon, title, subtitle, value, onToggle }: ToggleRowProps) {
+  const { colors } = useTheme();
   return (
     <View
       style={{
@@ -35,7 +36,7 @@ function ToggleRow({ icon, title, subtitle, value, onToggle }: ToggleRowProps) {
             width: 36,
             height: 36,
             borderRadius: 10,
-            backgroundColor: Colors.primary.light + "15",
+            backgroundColor: colors.primary.light + "15",
             alignItems: "center",
             justifyContent: "center",
           }}
@@ -44,29 +45,32 @@ function ToggleRow({ icon, title, subtitle, value, onToggle }: ToggleRowProps) {
         </View>
       )}
       <View style={{ flex: 1 }}>
-        <Text style={{ fontSize: 16, fontWeight: "500", color: Colors.text.primary }}>
+        <Text style={{ fontSize: 16, fontWeight: "500", color: colors.text.primary }}>
           {title}
         </Text>
         {subtitle && (
-          <Text style={{ fontSize: 13, color: Colors.text.secondary, marginTop: 2 }}>
+          <Text style={{ fontSize: 13, color: colors.text.secondary, marginTop: 2 }}>
             {subtitle}
           </Text>
         )}
       </View>
       <Switch
+        accessibilityLabel={title}
+        accessibilityHint={subtitle}
         value={value}
         onValueChange={(v) => {
           Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
           onToggle(v);
         }}
-        trackColor={{ false: Colors.border, true: Colors.primary.DEFAULT + "60" }}
-        thumbColor={value ? Colors.primary.DEFAULT : Colors.surface}
+        trackColor={{ false: colors.border, true: colors.primary.DEFAULT + "60" }}
+        thumbColor={value ? colors.primary.DEFAULT : colors.surface}
       />
     </View>
   );
 }
 
 export default function NotificationSettingsScreen() {
+  const { colors } = useTheme();
   const router = useRouter();
   const { t } = useTranslation();
   const profile = useAuthStore((s) => s.profile);
@@ -86,7 +90,7 @@ export default function NotificationSettingsScreen() {
   };
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: Colors.background }} edges={["top"]}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }} edges={["top"]}>
       {/* Header */}
       <View
         style={{
@@ -97,10 +101,14 @@ export default function NotificationSettingsScreen() {
           gap: 14,
         }}
       >
-        <TouchableOpacity onPress={() => router.back()}>
-          <ArrowLeft size={24} color={Colors.text.primary} />
+        <TouchableOpacity
+          accessibilityRole="button"
+          accessibilityLabel={t("common.back")}
+          hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+          onPress={() => router.back()}>
+          <ArrowLeft size={24} color={colors.text.primary} />
         </TouchableOpacity>
-        <Text style={{ fontSize: 20, fontWeight: "700", color: Colors.text.primary }}>
+        <Text accessibilityRole="header" style={{ fontSize: 20, fontWeight: "700", color: colors.text.primary }}>
           {t("profile.notificationsScreen")}
         </Text>
       </View>
@@ -114,7 +122,7 @@ export default function NotificationSettingsScreen() {
           style={{
             fontSize: 13,
             fontWeight: "600",
-            color: Colors.text.secondary,
+            color: colors.text.secondary,
             textTransform: "uppercase",
             letterSpacing: 0.8,
             marginBottom: 8,
@@ -125,23 +133,23 @@ export default function NotificationSettingsScreen() {
         </Text>
         <Card style={{ marginBottom: 20 }}>
           <ToggleRow
-            icon={<Bell size={18} color={Colors.primary.DEFAULT} />}
+            icon={<Bell size={18} color={colors.strong.primary} />}
             title={t("profile.sessionReminders")}
             subtitle={t("profile.sessionRemindersSub")}
             value={notifications.session_reminders}
             onToggle={(v) => handleToggle("session_reminders", v)}
           />
-          <View style={{ height: 1, backgroundColor: Colors.border, marginVertical: 2 }} />
+          <View style={{ height: 1, backgroundColor: colors.border, marginVertical: 2 }} />
           <ToggleRow
-            icon={<Bell size={18} color={Colors.warning.dark} />}
+            icon={<Bell size={18} color={colors.strong.warning} />}
             title={t("profile.billingAlerts")}
             subtitle={t("profile.billingAlertsSub")}
             value={notifications.billing_alerts}
             onToggle={(v) => handleToggle("billing_alerts", v)}
           />
-          <View style={{ height: 1, backgroundColor: Colors.border, marginVertical: 2 }} />
+          <View style={{ height: 1, backgroundColor: colors.border, marginVertical: 2 }} />
           <ToggleRow
-            icon={<Bell size={18} color={Colors.secondary.DEFAULT} />}
+            icon={<Bell size={18} color={colors.strong.secondary} />}
             title={t("profile.coachAnnouncements")}
             subtitle={t("profile.coachAnnouncementsSub")}
             value={notifications.announcements}
@@ -154,7 +162,7 @@ export default function NotificationSettingsScreen() {
           style={{
             fontSize: 13,
             fontWeight: "600",
-            color: Colors.text.secondary,
+            color: colors.text.secondary,
             textTransform: "uppercase",
             letterSpacing: 0.8,
             marginBottom: 8,
@@ -165,15 +173,15 @@ export default function NotificationSettingsScreen() {
         </Text>
         <Card style={{ marginBottom: 20 }}>
           <ToggleRow
-            icon={<Mail size={18} color={Colors.primary.DEFAULT} />}
+            icon={<Mail size={18} color={colors.strong.primary} />}
             title={t("profile.emailNotifications")}
             subtitle={t("profile.emailNotificationsSub")}
             value={notifications.email_notifications}
             onToggle={(v) => handleToggle("email_notifications", v)}
           />
-          <View style={{ height: 1, backgroundColor: Colors.border, marginVertical: 2 }} />
+          <View style={{ height: 1, backgroundColor: colors.border, marginVertical: 2 }} />
           <ToggleRow
-            icon={<Smartphone size={18} color={Colors.primary.DEFAULT} />}
+            icon={<Smartphone size={18} color={colors.strong.primary} />}
             title={t("profile.pushNotifications")}
             subtitle={t("profile.pushNotificationsSub")}
             value={notifications.push_notifications}
@@ -186,7 +194,7 @@ export default function NotificationSettingsScreen() {
           style={{
             fontSize: 13,
             fontWeight: "600",
-            color: Colors.text.secondary,
+            color: colors.text.secondary,
             textTransform: "uppercase",
             letterSpacing: 0.8,
             marginBottom: 8,
@@ -197,7 +205,7 @@ export default function NotificationSettingsScreen() {
         </Text>
         <Card>
           <ToggleRow
-            icon={<Clock size={18} color={Colors.text.secondary} />}
+            icon={<Clock size={18} color={colors.text.secondary} />}
             title={t("profile.quietHours")}
             subtitle={t("profile.quietHoursSub")}
             value={notifications.quiet_hours_enabled}

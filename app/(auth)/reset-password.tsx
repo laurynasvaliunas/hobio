@@ -12,12 +12,12 @@ import {
 import { useRouter, useLocalSearchParams } from "expo-router";
 import { Lock, ShieldCheck, ArrowLeft, CheckCircle } from "lucide-react-native";
 import { ScreenWrapper, Button, Input } from "../../src/components/ui";
-import { Colors, Shadows } from "../../src/constants/colors";
 import { supabase } from "../../src/lib/supabase";
 import { useToast } from "../../src/components/ui/Toast";
 import { createLogger } from "../../src/lib/logger";
 import { useTranslation } from "react-i18next";
 import { z } from "zod";
+import { useTheme } from "../../src/hooks/useTheme";
 
 const log = createLogger("ResetPassword");
 
@@ -39,6 +39,7 @@ const STRONG_PASSWORD = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{12,}
  * we assume the session is already active and proceed to the password form.
  */
 export default function ResetPasswordScreen() {
+  const { colors, shadows } = useTheme();
   const { t } = useTranslation();
   const router = useRouter();
   const toast = useToast();
@@ -179,7 +180,7 @@ export default function ResetPasswordScreen() {
     return (
       <ScreenWrapper>
         <View style={{ flex: 1, justifyContent: "center", alignItems: "center", padding: 32 }}>
-          <Text style={{ fontSize: 16, color: Colors.text.secondary }}>
+          <Text style={{ fontSize: 16, color: colors.text.secondary }}>
             {t("auth.verifyingResetLink")}
           </Text>
         </View>
@@ -192,10 +193,10 @@ export default function ResetPasswordScreen() {
     return (
       <ScreenWrapper>
         <View style={{ flex: 1, justifyContent: "center", alignItems: "center", padding: 32, gap: 16 }}>
-          <Text style={{ fontSize: 22, fontWeight: "800", color: Colors.text.primary, textAlign: "center" }}>
+          <Text accessibilityRole="header" style={{ fontSize: 22, fontWeight: "800", color: colors.text.primary, textAlign: "center" }}>
             {t("auth.resetLinkExpired")}
           </Text>
-          <Text style={{ fontSize: 15, color: Colors.text.secondary, textAlign: "center", lineHeight: 22 }}>
+          <Text style={{ fontSize: 15, color: colors.text.secondary, textAlign: "center", lineHeight: 22 }}>
             {verifyError}
           </Text>
           <Button
@@ -203,8 +204,10 @@ export default function ResetPasswordScreen() {
             onPress={() => router.replace("/(auth)/forgot-password")}
             style={{ marginTop: 16, width: 220 }}
           />
-          <TouchableOpacity onPress={() => router.replace("/(auth)/sign-in")} style={{ marginTop: 8 }}>
-            <Text style={{ fontSize: 14, fontWeight: "600", color: Colors.primary.DEFAULT }}>
+          <TouchableOpacity
+            accessibilityRole="button"
+            onPress={() => router.replace("/(auth)/sign-in")} style={{ marginTop: 8 }}>
+            <Text style={{ fontSize: 14, fontWeight: "600", color: colors.strong.primary }}>
               {t("auth.backToSignIn")}
             </Text>
           </TouchableOpacity>
@@ -223,18 +226,18 @@ export default function ResetPasswordScreen() {
               width: 88,
               height: 88,
               borderRadius: 44,
-              backgroundColor: Colors.secondary.DEFAULT + "15",
+              backgroundColor: colors.secondary.DEFAULT + "15",
               alignItems: "center",
               justifyContent: "center",
-              ...Shadows.card,
+              ...shadows.card,
             }}
           >
-            <CheckCircle size={44} color={Colors.secondary.DEFAULT} />
+            <CheckCircle size={44} color={colors.strong.secondary} />
           </View>
-          <Text style={{ fontSize: 24, fontWeight: "800", color: Colors.text.primary, textAlign: "center" }}>
+          <Text accessibilityRole="header" style={{ fontSize: 24, fontWeight: "800", color: colors.text.primary, textAlign: "center" }}>
             {t("auth.passwordResetSuccess")}
           </Text>
-          <Text style={{ fontSize: 15, color: Colors.text.secondary, textAlign: "center", lineHeight: 22, maxWidth: 300 }}>
+          <Text style={{ fontSize: 15, color: colors.text.secondary, textAlign: "center", lineHeight: 22, maxWidth: 300 }}>
             {t("auth.passwordResetSuccessBody")}
           </Text>
           <Button
@@ -260,12 +263,13 @@ export default function ResetPasswordScreen() {
         >
           <View style={{ marginBottom: 32 }}>
             <TouchableOpacity
+              accessibilityRole="button"
               onPress={() => router.replace("/(auth)/sign-in")}
               hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
               style={{ flexDirection: "row", alignItems: "center", gap: 6 }}
             >
-              <ArrowLeft size={20} color={Colors.primary.DEFAULT} strokeWidth={2.5} />
-              <Text style={{ fontSize: 15, fontWeight: "600", color: Colors.primary.DEFAULT }}>
+              <ArrowLeft size={20} color={colors.strong.primary} strokeWidth={2.5} />
+              <Text style={{ fontSize: 15, fontWeight: "600", color: colors.strong.primary }}>
                 {t("common.back")}
               </Text>
             </TouchableOpacity>
@@ -277,18 +281,18 @@ export default function ResetPasswordScreen() {
               style={{ width: 160, height: 64, marginBottom: 20 }}
               resizeMode="contain"
             />
-            <Text
+            <Text accessibilityRole="header"
               style={{
                 fontSize: 30,
                 fontWeight: "800",
-                color: Colors.text.primary,
+                color: colors.text.primary,
                 marginBottom: 8,
                 letterSpacing: -0.5,
               }}
             >
               {t("auth.setNewPasswordTitle")}
             </Text>
-            <Text style={{ fontSize: 16, color: Colors.text.secondary, lineHeight: 24 }}>
+            <Text style={{ fontSize: 16, color: colors.text.secondary, lineHeight: 24 }}>
               {t("auth.setNewPasswordSubtitle")}
             </Text>
           </View>
@@ -310,7 +314,7 @@ export default function ResetPasswordScreen() {
               textContentType="newPassword"
               autoComplete="password-new"
               error={touched.password ? errors.password : undefined}
-              icon={<Lock size={20} color={Colors.text.secondary} />}
+              icon={<Lock size={20} color={colors.text.secondary} />}
             />
             <Input
               label={t("auth.confirmPassword")}
@@ -328,7 +332,7 @@ export default function ResetPasswordScreen() {
               textContentType="newPassword"
               autoComplete="password-new"
               error={touched.confirmPassword ? errors.confirmPassword : undefined}
-              icon={<ShieldCheck size={20} color={Colors.text.secondary} />}
+              icon={<ShieldCheck size={20} color={colors.text.secondary} />}
             />
           </View>
 

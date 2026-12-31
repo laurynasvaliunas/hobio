@@ -22,9 +22,9 @@ import {
   Clock,
 } from "lucide-react-native";
 import * as Haptics from "expo-haptics";
-import { Colors, Shadows } from "../../constants/colors";
 import { Fonts } from "../../constants/fonts";
 import { SPORT_CATEGORIES } from "../../constants/categories";
+import { useTheme } from "../../hooks/useTheme";
 
 const { height: SCREEN_HEIGHT } = Dimensions.get("window");
 const DRAWER_HEIGHT = SCREEN_HEIGHT * 0.72;
@@ -69,6 +69,7 @@ export function FilterDrawer({
   onClose,
   onReset,
 }: FilterDrawerProps) {
+  const { colors, shadows } = useTheme();
   const { t } = useTranslation();
   const slideAnim = useRef(new Animated.Value(0)).current;
   const bubbleScale = useRef(new Animated.Value(0.8)).current;
@@ -151,9 +152,9 @@ export function FilterDrawer({
 
   // Audience colors
   const audienceConfig = {
-    all: { color: Colors.primary.DEFAULT, bg: Colors.primary.DEFAULT, icon: Users },
-    kids: { color: Colors.secondary.DEFAULT, bg: Colors.secondary.DEFAULT, icon: Baby },
-    adults: { color: Colors.accent.DEFAULT, bg: Colors.accent.DEFAULT, icon: UserRound },
+    all: { color: colors.strong.primary, bg: colors.strong.primary, icon: Users },
+    kids: { color: colors.strong.secondary, bg: colors.strong.secondary, icon: Baby },
+    adults: { color: colors.strong.accent, bg: colors.strong.accent, icon: UserRound },
   };
 
   const count = resultCount ?? 0;
@@ -162,51 +163,57 @@ export function FilterDrawer({
     <View style={StyleSheet.absoluteFill}>
       {/* Backdrop */}
       <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: "#000", opacity: backdropOpacity }]}>
-        <TouchableOpacity style={{ flex: 1 }} onPress={onClose} activeOpacity={1} />
+        <TouchableOpacity
+          accessibilityRole="button"
+          accessibilityLabel={t("common.close")}
+          style={{ flex: 1 }} onPress={onClose} activeOpacity={1} />
       </Animated.View>
 
       {/* Drawer */}
       <Animated.View
+        accessibilityViewIsModal
         style={{
           position: "absolute",
           bottom: 0,
           left: 0,
           right: 0,
           height: DRAWER_HEIGHT,
-          backgroundColor: Colors.surface,
+          backgroundColor: colors.surface,
           borderTopLeftRadius: 32,
           borderTopRightRadius: 32,
           transform: [{ translateY }],
-          ...Shadows.card,
+          ...shadows.card,
           shadowOpacity: 0.15,
           elevation: 16,
         }}
       >
         {/* Handle */}
         <View style={{ alignItems: "center", paddingTop: 12, paddingBottom: 4 }}>
-          <View style={{ width: 40, height: 4, borderRadius: 2, backgroundColor: Colors.border }} />
+          <View style={{ width: 40, height: 4, borderRadius: 2, backgroundColor: colors.border }} />
         </View>
 
         {/* Header */}
         <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", paddingHorizontal: 24, paddingBottom: 14 }}>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
-            <Sparkles size={22} color={Colors.accent.DEFAULT} />
-            <Text style={{ fontSize: 22, fontFamily: Fonts.extraBold, color: Colors.text.primary }}>
+            <Sparkles size={22} color={colors.strong.accent} />
+            <Text accessibilityRole="header" style={{ fontSize: 22, fontFamily: Fonts.extraBold, color: colors.text.primary }}>
               {t("discover.searchFun")}
             </Text>
           </View>
           <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityLabel={t("common.close")}
             onPress={onClose}
             style={{
               width: 34,
               height: 34,
               borderRadius: 17,
-              backgroundColor: Colors.background,
+              backgroundColor: colors.background,
               alignItems: "center",
               justifyContent: "center",
             }}
           >
-            <X size={18} color={Colors.text.secondary} />
+            <X size={18} color={colors.text.secondary} />
           </TouchableOpacity>
         </View>
 
@@ -221,7 +228,7 @@ export function FilterDrawer({
               flexDirection: "row",
               gap: 10,
               marginBottom: 24,
-              backgroundColor: Colors.background,
+              backgroundColor: colors.background,
               borderRadius: 20,
               padding: 4,
             }}
@@ -233,6 +240,8 @@ export function FilterDrawer({
               const IconComp = cfg.icon;
               return (
                 <TouchableOpacity
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: active }}
                   key={option}
                   onPress={() => {
                     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -249,12 +258,12 @@ export function FilterDrawer({
                     backgroundColor: active ? cfg.bg : "transparent",
                   }}
                 >
-                  <IconComp size={16} color={active ? "#FFF" : Colors.text.secondary} />
+                  <IconComp size={16} color={active ? colors.onStrong : colors.text.secondary} />
                   <Text
                     style={{
                       fontSize: 13,
                       fontFamily: active ? Fonts.bold : Fonts.medium,
-                      color: active ? "#FFF" : Colors.text.secondary,
+                      color: active ? colors.onStrong : colors.text.secondary,
                     }}
                   >
                     {labels[option]}
@@ -272,6 +281,8 @@ export function FilterDrawer({
                 local.ageRange[0] === item.range[0] && local.ageRange[1] === item.range[1];
               return (
                 <TouchableOpacity
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: active }}
                   key={item.range.join("-")}
                   onPress={() => {
                     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -283,21 +294,21 @@ export function FilterDrawer({
                     paddingVertical: 10,
                     paddingHorizontal: 10,
                     borderRadius: 16,
-                    backgroundColor: active ? Colors.secondary.DEFAULT + "15" : "transparent",
+                    backgroundColor: active ? colors.secondary.DEFAULT + "15" : "transparent",
                     borderWidth: active ? 1.5 : 0,
-                    borderColor: active ? Colors.secondary.DEFAULT : "transparent",
+                    borderColor: active ? colors.secondary.DEFAULT : "transparent",
                   }}
                 >
                   <Sprout
                     size={item.sproutSize}
-                    color={active ? Colors.secondary.DEFAULT : Colors.text.secondary + "80"}
+                    color={active ? colors.strong.secondary : colors.text.secondary + "80"}
                     strokeWidth={active ? 2.5 : 2}
                   />
                   <Text
                     style={{
                       fontSize: 12,
                       fontFamily: active ? Fonts.bold : Fonts.medium,
-                      color: active ? Colors.secondary.DEFAULT : Colors.text.secondary,
+                      color: active ? colors.strong.secondary : colors.text.secondary,
                     }}
                   >
                     {item.label ?? t("common.all")}
@@ -314,6 +325,8 @@ export function FilterDrawer({
               const active = local.sportCategories.includes(cat.key);
               return (
                 <TouchableOpacity
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: active }}
                   key={cat.key}
                   onPress={() => toggleCategory(cat.key)}
                   style={{
@@ -323,17 +336,17 @@ export function FilterDrawer({
                     paddingHorizontal: 14,
                     paddingVertical: 9,
                     borderRadius: 24,
-                    backgroundColor: active ? Colors.primary.DEFAULT : Colors.background,
+                    backgroundColor: active ? colors.strong.primary : colors.background,
                     borderWidth: active ? 0 : 1,
-                    borderColor: Colors.border,
+                    borderColor: colors.border,
                   }}
                 >
-                  {active && <Check size={14} color="#FFF" strokeWidth={3} />}
+                  {active && <Check size={14} color={colors.onStrong} strokeWidth={3} />}
                   <Text
                     style={{
                       fontSize: 13,
                       fontFamily: active ? Fonts.semiBold : Fonts.medium,
-                      color: active ? "#FFF" : Colors.text.primary,
+                      color: active ? colors.onStrong : colors.text.primary,
                     }}
                   >
                     {t(`sports.${cat.key}`)}
@@ -355,6 +368,8 @@ export function FilterDrawer({
               const IconComp = option.icon;
               return (
                 <TouchableOpacity
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: active }}
                   key={option.key}
                   onPress={() => {
                     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -368,17 +383,17 @@ export function FilterDrawer({
                     gap: 6,
                     paddingVertical: 12,
                     borderRadius: 16,
-                    backgroundColor: active ? Colors.primary.DEFAULT : Colors.background,
+                    backgroundColor: active ? colors.strong.primary : colors.background,
                     borderWidth: active ? 0 : 1,
-                    borderColor: Colors.border,
+                    borderColor: colors.border,
                   }}
                 >
-                  <IconComp size={14} color={active ? "#FFF" : Colors.text.secondary} />
+                  <IconComp size={14} color={active ? colors.onStrong : colors.text.secondary} />
                   <Text
                     style={{
                       fontSize: 12,
                       fontFamily: active ? Fonts.semiBold : Fonts.medium,
-                      color: active ? "#FFF" : Colors.text.primary,
+                      color: active ? colors.onStrong : colors.text.primary,
                     }}
                   >
                     {option.label}
@@ -401,45 +416,47 @@ export function FilterDrawer({
             paddingHorizontal: 24,
             paddingTop: 16,
             paddingBottom: Platform.OS === "ios" ? 40 : 24,
-            backgroundColor: Colors.surface,
+            backgroundColor: colors.surface,
             borderTopWidth: 1,
-            borderTopColor: Colors.border + "60",
+            borderTopColor: colors.border + "60",
           }}
         >
           <TouchableOpacity
+            accessibilityRole="button"
             onPress={handleReset}
             style={{
               paddingVertical: 14,
               paddingHorizontal: 20,
               borderRadius: 20,
               borderWidth: 1.5,
-              borderColor: Colors.border,
+              borderColor: colors.border,
               alignItems: "center",
               justifyContent: "center",
             }}
           >
-            <Text style={{ fontSize: 14, fontFamily: Fonts.semiBold, color: Colors.text.secondary }}>
+            <Text style={{ fontSize: 14, fontFamily: Fonts.semiBold, color: colors.text.secondary }}>
               {t("common.reset")}
             </Text>
           </TouchableOpacity>
 
           <Animated.View style={{ flex: 1, transform: [{ scale: bubbleScale }] }}>
             <TouchableOpacity
+              accessibilityRole="button"
               onPress={handleApply}
               style={{
                 paddingVertical: 14,
                 borderRadius: 20,
-                backgroundColor: Colors.accent.DEFAULT,
+                backgroundColor: colors.strong.accent,
                 alignItems: "center",
                 flexDirection: "row",
                 justifyContent: "center",
                 gap: 8,
-                ...Shadows.button,
-                shadowColor: Colors.accent.DEFAULT,
+                ...shadows.button,
+                shadowColor: colors.accent.DEFAULT,
               }}
             >
-              <Sparkles size={18} color="#FFF" />
-              <Text style={{ fontSize: 15, fontFamily: Fonts.extraBold, color: "#FFF" }}>
+              <Sparkles size={18} color={colors.onStrong} />
+              <Text style={{ fontSize: 15, fontFamily: Fonts.extraBold, color: colors.onStrong }}>
                 {count > 0
                   ? t("discover.found", { count })
                   : activeFilterCount > 0
@@ -456,12 +473,13 @@ export function FilterDrawer({
 
 // ── Small helper ──
 function SectionLabel({ label }: { label: string }) {
+  const { colors } = useTheme();
   return (
     <Text
       style={{
         fontSize: 13,
         fontFamily: Fonts.extraBold,
-        color: Colors.text.secondary,
+        color: colors.text.secondary,
         textTransform: "uppercase",
         letterSpacing: 1,
         marginBottom: 10,

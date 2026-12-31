@@ -1,8 +1,8 @@
 import React from "react";
 import { View, Text } from "react-native";
 import { Image } from "expo-image";
-import { Colors } from "../../constants/colors";
 import { Fonts } from "../../constants/fonts";
+import { useTheme } from "../../hooks/useTheme";
 import { getInitials } from "../../lib/helpers";
 
 interface Props {
@@ -16,8 +16,9 @@ export function Avatar({
   name,
   imageUrl,
   size = 48,
-  color = Colors.primary.DEFAULT,
+  color,
 }: Props) {
+  const { colors } = useTheme();
   if (imageUrl) {
     return (
       <Image
@@ -26,7 +27,7 @@ export function Avatar({
           width: size,
           height: size,
           borderRadius: size / 2,
-          backgroundColor: Colors.border,
+          backgroundColor: colors.border,
         }}
         contentFit="cover"
         transition={200}
@@ -40,7 +41,7 @@ export function Avatar({
         width: size,
         height: size,
         borderRadius: size / 2,
-        backgroundColor: color + "20",
+        backgroundColor: (color ?? colors.primary.DEFAULT) + "20",
         alignItems: "center",
         justifyContent: "center",
       }}
@@ -49,7 +50,7 @@ export function Avatar({
         style={{
           fontSize: size * 0.38,
           fontFamily: Fonts.bold,
-          color,
+          color: color ?? colors.strong.primary,
         }}
       >
         {getInitials(name)}

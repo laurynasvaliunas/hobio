@@ -38,6 +38,7 @@ function MenuItem({ icon, title, subtitle, onPress, danger, rightElement, iconBg
 
   return (
     <TouchableOpacity
+      accessibilityRole="button"
       onPress={onPress}
       activeOpacity={0.6}
       style={{
@@ -66,7 +67,7 @@ function MenuItem({ icon, title, subtitle, onPress, danger, rightElement, iconBg
           style={{
             fontSize: 16,
             fontFamily: Fonts.medium,
-            color: danger ? colors.danger.DEFAULT : colors.text.primary,
+            color: danger ? colors.strong.danger : colors.text.primary,
           }}
         >
           {title}
@@ -137,7 +138,7 @@ export default function ProfileScreen() {
         contentContainerStyle={{ paddingBottom: 40, paddingTop: 8 }}
       >
         {/* Header */}
-        <Text
+        <Text accessibilityRole="header"
           style={{
             fontSize: 26,
             fontFamily: Fonts.extraBold,
@@ -150,6 +151,7 @@ export default function ProfileScreen() {
 
         {/* Profile card */}
         <TouchableOpacity
+          accessibilityRole="button"
           onPress={() => router.push("/(tabs)/profile/account" as never)}
           activeOpacity={0.7}
         >
@@ -159,6 +161,8 @@ export default function ProfileScreen() {
                 responder system, the inner touchable claims the touch so the
                 parent card's onPress won't fire for presses on the avatar. */}
             <TouchableOpacity
+              accessibilityRole="button"
+              accessibilityLabel={t("profile.tapChangePhoto")}
               onPress={pickAndUpload}
               disabled={uploadingAvatar}
               activeOpacity={0.7}
@@ -177,14 +181,14 @@ export default function ProfileScreen() {
                   width: 28,
                   height: 28,
                   borderRadius: 14,
-                  backgroundColor: colors.primary.DEFAULT,
+                  backgroundColor: colors.strong.primary,
                   alignItems: "center",
                   justifyContent: "center",
                   borderWidth: 2,
                   borderColor: colors.surface,
                 }}
               >
-                <Camera size={14} color="#FFF" />
+                <Camera size={14} color={colors.onStrong} />
               </View>
             </TouchableOpacity>
             <Text
@@ -216,7 +220,7 @@ export default function ProfileScreen() {
             <Text
               style={{
                 fontSize: 13,
-                color: colors.primary.DEFAULT,
+                color: colors.strong.primary,
                 fontFamily: Fonts.semiBold,
                 marginTop: 10,
               }}
@@ -231,6 +235,7 @@ export default function ProfileScreen() {
         {isParent && children.length > 0 && (
           <Card style={{ marginBottom: 16 }}>
             <TouchableOpacity
+              accessibilityRole="button"
               onPress={() => router.push("/(tabs)/profile/family" as never)}
               style={{
                 flexDirection: "row",
@@ -239,7 +244,7 @@ export default function ProfileScreen() {
               }}
             >
               <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-                <Baby size={18} color={colors.accent.DEFAULT} />
+                <Baby size={18} color={colors.strong.accent} />
                 <Text
                   style={{
                     fontSize: 16,
@@ -258,14 +263,14 @@ export default function ProfileScreen() {
         {/* Quick actions */}
         <Card style={{ marginBottom: 16 }}>
           <MenuItem
-            icon={<Settings size={20} color={colors.primary.DEFAULT} />}
+            icon={<Settings size={20} color={colors.strong.primary} />}
             title={t("common.settings")}
             subtitle={t("profile.settingsSubtitle")}
             onPress={() => router.push("/(tabs)/profile/settings" as never)}
           />
           {isOrganizer && (
             <MenuItem
-              icon={<Building2 size={20} color={colors.secondary.DEFAULT} />}
+              icon={<Building2 size={20} color={colors.strong.secondary} />}
               iconBg={colors.secondary.DEFAULT + "15"}
               title={t("profile.myOrganizations")}
               subtitle={t("profile.myOrganizationsSubtitle")}
@@ -274,20 +279,20 @@ export default function ProfileScreen() {
           )}
           {(isOrganizer || isParent) && (
             <MenuItem
-              icon={<RefreshCw size={20} color={colors.primary.DEFAULT} />}
+              icon={<RefreshCw size={20} color={colors.strong.primary} />}
               title={t("profile.switchWorkspace")}
               subtitle={activeWorkspace ?? t("profile.switchWorkspaceSubtitle")}
               onPress={() => router.push("/(tabs)/profile/switch-role" as never)}
             />
           )}
           <MenuItem
-            icon={<Shield size={20} color={colors.primary.DEFAULT} />}
+            icon={<Shield size={20} color={colors.strong.primary} />}
             title={t("profile.privacyData")}
             subtitle={t("profile.privacyDataSubtitle")}
             onPress={() => router.push("/(tabs)/profile/data-export" as never)}
           />
           <MenuItem
-            icon={<HelpCircle size={20} color={colors.primary.DEFAULT} />}
+            icon={<HelpCircle size={20} color={colors.strong.primary} />}
             title={t("profile.helpSupport")}
             subtitle={t("profile.helpSupportSubtitle")}
             onPress={() => {}}
@@ -297,14 +302,14 @@ export default function ProfileScreen() {
         {/* Legal */}
         <Card>
           <MenuItem
-            icon={<FileText size={20} color={colors.primary.DEFAULT} />}
+            icon={<FileText size={20} color={colors.strong.primary} />}
             title={t("profile.termsTitle")}
             subtitle={t("profile.termsSubtitle")}
             onPress={() => router.push("/(legal)/terms" as never)}
           />
           <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: colors.border, marginLeft: 54 }} />
           <MenuItem
-            icon={<Lock size={20} color={colors.primary.DEFAULT} />}
+            icon={<Lock size={20} color={colors.strong.primary} />}
             title={t("profile.privacyPolicyTitle")}
             subtitle={t("profile.privacyPolicySubtitle")}
             onPress={() => router.push("/(legal)/privacy" as never)}
@@ -313,7 +318,7 @@ export default function ProfileScreen() {
 
         <Card>
           <MenuItem
-            icon={<LogOut size={20} color={colors.danger.DEFAULT} />}
+            icon={<LogOut size={20} color={colors.strong.danger} />}
             title={t("common.signOut")}
             onPress={handleSignOut}
             danger

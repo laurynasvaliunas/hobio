@@ -118,7 +118,7 @@ export function ExceptionsCard({
   if (unpaidCount > 0) {
     items.push({
       type: "red",
-      icon: <DollarSign size={18} color={colors.danger.DEFAULT} />,
+      icon: <DollarSign size={18} color={colors.strong.danger} />,
       label: t("dashboard.unpaidInvoices", { count: unpaidCount }),
       count: unpaidCount,
       onPress: onPressInvoices,
@@ -128,7 +128,7 @@ export function ExceptionsCard({
   if (pendingJoins > 0) {
     items.push({
       type: "yellow",
-      icon: <UserPlus size={18} color={colors.warning.dark} />,
+      icon: <UserPlus size={18} color={colors.strong.warning} />,
       label: t("dashboard.pendingJoins", { count: pendingJoins }),
       count: pendingJoins,
       onPress: onPressJoinRequests,
@@ -138,7 +138,7 @@ export function ExceptionsCard({
   if (confirmedToday.total > 0) {
     items.push({
       type: "green",
-      icon: <Users size={18} color={colors.secondary.DEFAULT} />,
+      icon: <Users size={18} color={colors.strong.secondary} />,
       label: t("dashboard.confirmedToday", confirmedToday),
       count: confirmedToday.confirmed,
       onPress: onPressTodaySession,
@@ -149,7 +149,7 @@ export function ExceptionsCard({
   if (items.length === 0 && groups.length > 0) {
     items.push({
       type: "green",
-      icon: <CheckCircle size={18} color={colors.secondary.DEFAULT} />,
+      icon: <CheckCircle size={18} color={colors.strong.secondary} />,
       label: t("dashboard.allClear"),
       count: 0,
     });
@@ -170,8 +170,6 @@ export function ExceptionsCard({
         backgroundColor: colors.surface,
         borderRadius: 20,
         padding: 16,
-        marginHorizontal: 20,
-        marginBottom: 20,
         borderLeftWidth: 4,
         borderLeftColor: borderColor,
         ...shadows.card,
@@ -189,10 +187,10 @@ export function ExceptionsCard({
           size={16}
           color={
             items[0]?.type === "red"
-              ? colors.danger.DEFAULT
+              ? colors.strong.danger
               : items[0]?.type === "yellow"
-              ? colors.warning.dark
-              : colors.secondary.DEFAULT
+              ? colors.strong.warning
+              : colors.strong.secondary
           }
         />
         <Text
@@ -216,6 +214,7 @@ export function ExceptionsCard({
 
         return (
           <TouchableOpacity
+            accessibilityRole="button"
             key={index}
             onPress={item.onPress}
             activeOpacity={item.onPress ? 0.6 : 1}

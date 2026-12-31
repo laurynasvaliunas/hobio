@@ -16,10 +16,10 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useRouter } from "expo-router";
 import { Mail, Lock, ArrowLeft } from "lucide-react-native";
 import { ScreenWrapper, Button, Input } from "../../src/components/ui";
-import { Colors } from "../../src/constants/colors";
 import { useAuthStore } from "../../src/stores/authStore";
 import { getSignInSchema } from "../../src/lib/validations";
 import { useTranslation } from "react-i18next";
+import { useTheme } from "../../src/hooks/useTheme";
 
 // Client-side brute-force protection. Backend-side Supabase rate limits exist
 // too, but they kick in much later and the UX is worse (generic 429). After
@@ -48,6 +48,7 @@ function isCredentialError(message: string): boolean {
 }
 
 export default function SignInScreen() {
+  const { colors } = useTheme();
   const { t } = useTranslation();
   const router = useRouter();
   const signIn = useAuthStore((s) => s.signIn);
@@ -233,12 +234,13 @@ export default function SignInScreen() {
           {/* Back — slides in from left */}
           <Animated.View style={{ opacity: backAnim, transform: [{ translateX: backX }], marginBottom: 32 }}>
             <TouchableOpacity
+              accessibilityRole="button"
               onPress={() => router.back()}
               hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
               style={{ flexDirection: "row", alignItems: "center", gap: 6 }}
             >
-              <ArrowLeft size={20} color={Colors.primary.DEFAULT} strokeWidth={2.5} />
-              <Text style={{ fontSize: 15, fontWeight: "600", color: Colors.primary.DEFAULT }}>{t("common.back")}</Text>
+              <ArrowLeft size={20} color={colors.strong.primary} strokeWidth={2.5} />
+              <Text style={{ fontSize: 15, fontWeight: "600", color: colors.strong.primary }}>{t("common.back")}</Text>
             </TouchableOpacity>
           </Animated.View>
 
@@ -249,10 +251,10 @@ export default function SignInScreen() {
               style={{ width: 160, height: 64, marginBottom: 20 }}
               resizeMode="contain"
             />
-            <Text style={{ fontSize: 30, fontWeight: "800", color: Colors.text.primary, marginBottom: 8, letterSpacing: -0.5 }}>
+            <Text accessibilityRole="header" style={{ fontSize: 30, fontWeight: "800", color: colors.text.primary, marginBottom: 8, letterSpacing: -0.5 }}>
               {t("auth.signInTitle")}
             </Text>
-            <Text style={{ fontSize: 16, color: Colors.text.secondary, lineHeight: 24 }}>
+            <Text style={{ fontSize: 16, color: colors.text.secondary, lineHeight: 24 }}>
               {t("auth.signInSubtitle")}
             </Text>
           </Animated.View>
@@ -270,7 +272,7 @@ export default function SignInScreen() {
               autoComplete="email"
               error={touched.email ? errors.email : undefined}
               success={emailSuccess}
-              icon={<Mail size={20} color={Colors.text.secondary} />}
+              icon={<Mail size={20} color={colors.text.secondary} />}
             />
           </Animated.View>
 
@@ -286,13 +288,14 @@ export default function SignInScreen() {
               autoComplete="password"
               error={touched.password ? errors.password : undefined}
               success={passwordSuccess}
-              icon={<Lock size={20} color={Colors.text.secondary} />}
+              icon={<Lock size={20} color={colors.text.secondary} />}
             />
             <TouchableOpacity
+              accessibilityRole="button"
               onPress={() => router.push("/(auth)/forgot-password")}
               style={{ alignSelf: "flex-end", marginTop: 10, marginBottom: 28 }}
             >
-              <Text style={{ fontSize: 14, fontWeight: "600", color: Colors.primary.DEFAULT }}>
+              <Text style={{ fontSize: 14, fontWeight: "600", color: colors.strong.primary }}>
                 {t("auth.forgotPassword")}
               </Text>
             </TouchableOpacity>
@@ -336,9 +339,11 @@ export default function SignInScreen() {
 
           {/* Footer */}
           <Animated.View style={{ flexDirection: "row", justifyContent: "center", marginTop: 24, gap: 4, opacity: footerAnim }}>
-            <Text style={{ fontSize: 14, color: Colors.text.secondary }}>{t("auth.noAccount")}</Text>
-            <TouchableOpacity onPress={() => router.replace("/(auth)/sign-up")}>
-              <Text style={{ fontSize: 14, fontWeight: "700", color: Colors.primary.DEFAULT }}>{t("common.signUp")}</Text>
+            <Text style={{ fontSize: 14, color: colors.text.secondary }}>{t("auth.noAccount")}</Text>
+            <TouchableOpacity
+              accessibilityRole="button"
+              onPress={() => router.replace("/(auth)/sign-up")}>
+              <Text style={{ fontSize: 14, fontWeight: "700", color: colors.strong.primary }}>{t("common.signUp")}</Text>
             </TouchableOpacity>
           </Animated.View>
         </ScrollView>

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   View,
@@ -23,21 +23,22 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Card, Button, Badge, EmptyState } from "../../../../src/components/ui";
 import { useToast } from "../../../../src/components/ui/Toast";
-import { Colors, Shadows } from "../../../../src/constants/colors";
+import type { ThemeColors } from "../../../../src/constants/colors";
 import { useGroupStore } from "../../../../src/stores/groupStore";
 import { useAuthStore } from "../../../../src/stores/authStore";
 import { useDocuments, type DocumentWithStatus } from "../../../../src/hooks/useDocuments";
 import { pickDocument } from "../../../../src/lib/storage";
 import type { DocumentCategory } from "../../../../src/types/database.types";
+import { useTheme } from "../../../../src/hooks/useTheme";
 
-const CATEGORY_COLORS: Record<DocumentCategory, string> = {
-  general: Colors.primary.DEFAULT,
-  waiver: Colors.danger.DEFAULT,
-  rules: Colors.warning.dark,
-  contract: Colors.secondary.DEFAULT,
-  medical: Colors.accent.DEFAULT,
-  other: Colors.text.secondary,
-};
+const makeCategoryColors = (colors: ThemeColors): Record<DocumentCategory, string> => ({
+  general: colors.primary.DEFAULT,
+  waiver: colors.danger.DEFAULT,
+  rules: colors.warning.dark,
+  contract: colors.secondary.DEFAULT,
+  medical: colors.accent.DEFAULT,
+  other: colors.text.secondary,
+});
 
 function DocumentRow({
   doc,
@@ -52,6 +53,8 @@ function DocumentRow({
   onAcknowledge: () => void;
   onDelete: () => void;
 }) {
+  const { colors } = useTheme();
+  const CATEGORY_COLORS = useMemo(() => makeCategoryColors(colors), [colors]);
   const { t } = useTranslation();
   const catColor = CATEGORY_COLORS[doc.category];
 
@@ -73,7 +76,7 @@ function DocumentRow({
           </View>
           <View style={{ flex: 1 }}>
             <Text
-              style={{ fontSize: 16, fontWeight: "600", color: Colors.text.primary }}
+              style={{ fontSize: 16, fontWeight: "600", color: colors.text.primary }}
             >
               {doc.title}
             </Text>
@@ -83,18 +86,19 @@ function DocumentRow({
             </View>
           </View>
           {doc.acknowledged && (
-            <CheckCircle size={20} color={Colors.secondary.DEFAULT} />
+            <CheckCircle size={20} color={colors.strong.secondary} />
           )}
         </View>
 
         {doc.description && (
-          <Text style={{ fontSize: 13, color: Colors.text.secondary }}>
+          <Text style={{ fontSize: 13, color: colors.text.secondary }}>
             {doc.description}
           </Text>
         )}
 
         <View style={{ flexDirection: "row", gap: 8 }}>
           <TouchableOpacity
+            accessibilityRole="button"
             onPress={onView}
             style={{
               flexDirection: "row",
@@ -103,17 +107,18 @@ function DocumentRow({
               paddingHorizontal: 14,
               paddingVertical: 8,
               borderRadius: 8,
-              backgroundColor: Colors.primary.light + "20",
+              backgroundColor: colors.primary.light + "20",
             }}
           >
-            <Download size={14} color={Colors.primary.DEFAULT} />
-            <Text style={{ fontSize: 13, fontWeight: "600", color: Colors.primary.DEFAULT }}>
+            <Download size={14} color={colors.strong.primary} />
+            <Text style={{ fontSize: 13, fontWeight: "600", color: colors.strong.primary }}>
               {t("documents.view")}
             </Text>
           </TouchableOpacity>
 
           {!doc.acknowledged && !isOrganizer && (
             <TouchableOpacity
+              accessibilityRole="button"
               onPress={onAcknowledge}
               style={{
                 flexDirection: "row",
@@ -122,11 +127,11 @@ function DocumentRow({
                 paddingHorizontal: 14,
                 paddingVertical: 8,
                 borderRadius: 8,
-                backgroundColor: Colors.secondary.DEFAULT + "20",
+                backgroundColor: colors.secondary.DEFAULT + "20",
               }}
             >
-              <CheckCircle size={14} color={Colors.secondary.DEFAULT} />
-              <Text style={{ fontSize: 13, fontWeight: "600", color: Colors.secondary.DEFAULT }}>
+              <CheckCircle size={14} color={colors.strong.secondary} />
+              <Text style={{ fontSize: 13, fontWeight: "600", color: colors.strong.secondary }}>
                 {t("documents.acknowledge")}
               </Text>
             </TouchableOpacity>
@@ -134,6 +139,7 @@ function DocumentRow({
 
           {isOrganizer && (
             <TouchableOpacity
+              accessibilityRole="button"
               onPress={onDelete}
               style={{
                 flexDirection: "row",
@@ -142,11 +148,11 @@ function DocumentRow({
                 paddingHorizontal: 14,
                 paddingVertical: 8,
                 borderRadius: 8,
-                backgroundColor: Colors.danger.DEFAULT + "15",
+                backgroundColor: colors.danger.DEFAULT + "15",
               }}
             >
-              <Trash2 size={14} color={Colors.danger.DEFAULT} />
-              <Text style={{ fontSize: 13, fontWeight: "600", color: Colors.danger.DEFAULT }}>
+              <Trash2 size={14} color={colors.strong.danger} />
+              <Text style={{ fontSize: 13, fontWeight: "600", color: colors.strong.danger }}>
                 {t("common.delete")}
               </Text>
             </TouchableOpacity>
@@ -158,6 +164,7 @@ function DocumentRow({
 }
 
 export default function DocumentsScreen() {
+  const { colors, shadows } = useTheme();
   const { groupId } = useLocalSearchParams<{ groupId: string }>();
   const router = useRouter();
   const { t } = useTranslation();
@@ -245,7 +252,7 @@ export default function DocumentsScreen() {
 
   return (
     <SafeAreaView
-      style={{ flex: 1, backgroundColor: Colors.background }}
+      style={{ flex: 1, backgroundColor: colors.background }}
       edges={["top"]}
     >
       {/* Header */}
@@ -258,33 +265,39 @@ export default function DocumentsScreen() {
           gap: 14,
         }}
       >
-        <TouchableOpacity onPress={() => router.back()}>
-          <ArrowLeft size={24} color={Colors.text.primary} />
+        <TouchableOpacity
+          accessibilityRole="button"
+          accessibilityLabel={t("common.back")}
+          hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+          onPress={() => router.back()}>
+          <ArrowLeft size={24} color={colors.text.primary} />
         </TouchableOpacity>
         <View style={{ flex: 1 }}>
-          <Text style={{ fontSize: 20, fontWeight: "700", color: Colors.text.primary }}>
+          <Text accessibilityRole="header" style={{ fontSize: 20, fontWeight: "700", color: colors.text.primary }}>
             {t("groups.documents")}
           </Text>
-          <Text style={{ fontSize: 13, color: Colors.text.secondary }}>
+          <Text style={{ fontSize: 13, color: colors.text.secondary }}>
             {group?.name}
           </Text>
         </View>
         {isOrganizer && (
           <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityLabel={t("documents.upload")}
             onPress={handleUpload}
             disabled={uploading}
             style={{
               width: 40,
               height: 40,
               borderRadius: 12,
-              backgroundColor: Colors.primary.DEFAULT,
+              backgroundColor: colors.strong.primary,
               alignItems: "center",
               justifyContent: "center",
               opacity: uploading ? 0.5 : 1,
-              ...Shadows.button,
+              ...shadows.button,
             }}
           >
-            <Upload size={18} color="#FFF" />
+            <Upload size={18} color={colors.onStrong} />
           </TouchableOpacity>
         )}
       </View>
@@ -310,7 +323,7 @@ export default function DocumentsScreen() {
         ListEmptyComponent={
           isLoading ? null : (
             <EmptyState
-              icon={<File size={36} color={Colors.primary.DEFAULT} strokeWidth={1.5} />}
+              icon={<File size={36} color={colors.strong.primary} strokeWidth={1.5} />}
               title={t("groups.noDocumentsTitle")}
               description={
                 isOrganizer

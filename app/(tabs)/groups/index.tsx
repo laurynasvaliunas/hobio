@@ -105,19 +105,21 @@ export default function GroupsScreen() {
 
         {isOrganizer && (
           <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityLabel={t("groups.createGroup")}
             onPress={() => router.push("/modals/create-group")}
             style={{
               width: 40,
               height: 40,
               borderRadius: 12,
-              backgroundColor: colors.primary.DEFAULT,
+              backgroundColor: colors.strong.primary,
               alignItems: "center",
               justifyContent: "center",
               ...shadows.button,
             }}
             activeOpacity={0.8}
           >
-            <Plus size={20} color="#FFF" strokeWidth={2.5} />
+            <Plus size={20} color={colors.onStrong} strokeWidth={2.5} />
           </TouchableOpacity>
         )}
       </Animated.View>
@@ -144,7 +146,7 @@ export default function GroupsScreen() {
             value={searchQuery}
             onChangeText={setSearchQuery}
             placeholder={t("groups.searchPh")}
-            placeholderTextColor={colors.text.secondary + "80"}
+            placeholderTextColor={colors.text.secondary}
             autoCorrect={false}
             autoCapitalize="none"
             style={{ flex: 1, fontSize: 15, fontFamily: Fonts.regular, color: colors.text.primary }}
@@ -162,7 +164,7 @@ export default function GroupsScreen() {
           }}
         >
           <LinearGradient
-            colors={[colors.primary.DEFAULT, colors.secondary.DEFAULT]}
+            colors={[colors.strong.primary, colors.strong.secondary]}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}
             style={{
@@ -203,35 +205,35 @@ export default function GroupsScreen() {
 
             <View style={{ flexDirection: "row", justifyContent: "space-between", marginBottom: 16 }}>
               <View>
-                <Text style={{ color: "rgba(255,255,255,0.8)", fontSize: 13, fontFamily: Fonts.medium, marginBottom: 4 }}>
+                <Text style={{ color: colors.onStrong, fontSize: 13, fontFamily: Fonts.medium, marginBottom: 4 }}>
                   {t("groups.totalGroups")}
                 </Text>
-                <Text style={{ color: "#FFF", fontSize: 36, fontFamily: Fonts.extraBold }}>
+                <Text style={{ color: colors.onStrong, fontSize: 36, fontFamily: Fonts.extraBold }}>
                   {groups.length}
                 </Text>
               </View>
               <View style={{ alignItems: "flex-end" }}>
-                <Text style={{ color: "rgba(255,255,255,0.8)", fontSize: 13, fontFamily: Fonts.medium, marginBottom: 4 }}>
+                <Text style={{ color: colors.onStrong, fontSize: 13, fontFamily: Fonts.medium, marginBottom: 4 }}>
                   {t("groups.totalMembers")}
                 </Text>
-                <Text style={{ color: "#FFF", fontSize: 36, fontFamily: Fonts.extraBold }}>
+                <Text style={{ color: colors.onStrong, fontSize: 36, fontFamily: Fonts.extraBold }}>
                   {totalMembers}
                 </Text>
               </View>
             </View>
 
             {/* Animated capacity bar */}
-            <View style={{ height: 6, backgroundColor: "rgba(255,255,255,0.2)", borderRadius: 3, overflow: "hidden", marginBottom: 6 }}>
+            <View style={{ height: 6, backgroundColor: colors.onStrong + "33", borderRadius: 3, overflow: "hidden", marginBottom: 6 }}>
               <Animated.View
                 style={{
                   height: "100%",
-                  backgroundColor: "#FFF",
+                  backgroundColor: colors.onStrong,
                   borderRadius: 3,
                   width: barWidth.interpolate({ inputRange: [0, 1], outputRange: ["0%", "100%"] }),
                 }}
               />
             </View>
-            <Text style={{ color: "rgba(255,255,255,0.9)", fontSize: 13, fontFamily: Fonts.medium }}>
+            <Text style={{ color: colors.onStrong, fontSize: 13, fontFamily: Fonts.medium }}>
               {t("groups.capacity")}
             </Text>
           </LinearGradient>
@@ -248,7 +250,7 @@ export default function GroupsScreen() {
               <GroupCard
                 name={item.name}
                 icon={<Text style={{ fontSize: 22 }}>{getSportEmoji("other")}</Text>}
-                color={item.color ?? colors.primary.DEFAULT}
+                color={item.color ?? colors.strong.primary}
                 ageGroup={item.age_group ?? undefined}
                 price={item.price_per_month ?? undefined}
                 currency={item.currency ?? "EUR"}
@@ -261,7 +263,7 @@ export default function GroupsScreen() {
           contentContainerStyle={{ paddingBottom: 32, ...(filteredGroups.length === 0 ? { flex: 1 } : {}) }}
           ListEmptyComponent={
             <EmptyState
-              icon={<UsersIcon size={36} color={colors.primary.DEFAULT} strokeWidth={1.5} />}
+              icon={<UsersIcon size={36} color={colors.strong.primary} strokeWidth={1.5} />}
               title={isOrganizer ? t("groups.noGroupsOrganizer") : t("groups.noGroupsParticipant")}
               description={
                 isOrganizer

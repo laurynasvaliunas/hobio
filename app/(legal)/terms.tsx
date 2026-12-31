@@ -18,7 +18,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   const { colors } = useTheme();
   return (
     <View style={styles.section}>
-      <Text style={[styles.sectionTitle, { color: colors.primary.DEFAULT }]}>{title}</Text>
+      <Text style={[styles.sectionTitle, { color: colors.strong.primary }]}>{title}</Text>
       {children}
     </View>
   );
@@ -33,7 +33,7 @@ function Bullet({ children }: { children: React.ReactNode }) {
   const { colors } = useTheme();
   return (
     <View style={styles.bulletRow}>
-      <Text style={[styles.bulletDot, { color: colors.primary.DEFAULT }]}>•</Text>
+      <Text style={[styles.bulletDot, { color: colors.strong.primary }]}>•</Text>
       <Text style={[styles.bulletText, { color: colors.text.secondary }]}>{children}</Text>
     </View>
   );
@@ -48,12 +48,13 @@ export default function TermsScreen() {
     <SafeAreaView style={[styles.safe, { backgroundColor: colors.background }]} edges={["top", "bottom"]}>
       <View style={[styles.header, { borderBottomColor: colors.border }]}>
         <TouchableOpacity
+          accessibilityRole="button"
           onPress={() => router.back()}
           hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
           style={styles.backBtn}
         >
-          <ArrowLeft size={20} color={colors.primary.DEFAULT} strokeWidth={2.5} />
-          <Text style={[styles.backText, { color: colors.primary.DEFAULT }]}>{t("common.back")}</Text>
+          <ArrowLeft size={20} color={colors.strong.primary} strokeWidth={2.5} />
+          <Text style={[styles.backText, { color: colors.strong.primary }]}>{t("common.back")}</Text>
         </TouchableOpacity>
         <Text style={[styles.headerTitle, { color: colors.text.primary }]}>{t("legal.termsTitle")}</Text>
         <View style={{ width: 60 }} />
@@ -145,7 +146,7 @@ export default function TermsScreen() {
             <Text style={{ color: colors.text.secondary }}>
               {t("legal.terms.contactEmailLabel")}{" "}
               <Text
-                style={{ color: colors.primary.DEFAULT, textDecorationLine: "underline" }}
+                style={{ color: colors.strong.primary, textDecorationLine: "underline" }}
                 onPress={() => Linking.openURL(`mailto:${EMAIL}`)}
               >
                 {EMAIL}

@@ -12,6 +12,14 @@ export interface ThemeColors {
   accent: { DEFAULT: string; light: string; dark: string };
   warning: { DEFAULT: string; dark: string };
   danger: { DEFAULT: string; dark: string };
+  /**
+   * Accessible variants of the brand colours: readable as text on background,
+   * surface and tinted chips, and as a fill behind `onStrong` text (WCAG AA, 4.5:1).
+   * Use DEFAULT for decoration, tints and borders; use these for text, icons and buttons.
+   */
+  strong: { primary: string; secondary: string; accent: string; warning: string; danger: string };
+  /** Text and icons placed on a `strong` fill. */
+  onStrong: string;
   background: string;
   surface: string;
   surfaceElevated: string;
@@ -68,6 +76,14 @@ export const LightColors: ThemeColors = {
     DEFAULT: "#D45B5B",
     dark: "#B03030",
   },
+  strong: {
+    primary: "#9F4829",
+    secondary: "#426B52",
+    accent: "#8A5A10",
+    warning: "#7F5A00",
+    danger: "#B03030",
+  },
+  onStrong: "#FFFFFF",
   background: "#FBF6F3",        // Warm cream — very subtle terracotta tint
   surface: "#FFFFFF",
   surfaceElevated: "#FFFFFF",
@@ -104,6 +120,14 @@ export const DarkColors: ThemeColors = {
     DEFAULT: "#E89090",   // Softer red
     dark: "#D45B5B",
   },
+  strong: {
+    primary: "#E8907A",
+    secondary: "#9ECBAD",
+    accent: "#F2CF99",
+    warning: "#F5D485",
+    danger: "#E89090",
+  },
+  onStrong: "#1A110D",
   background: "#1A110D",        // Deep espresso — warm dark
   surface: "#261610",           // Elevated surface
   surfaceElevated: "#32201A",   // Cards on dark
@@ -162,10 +186,3 @@ export const DarkShadows: ThemeShadows = {
     elevation: 10,
   },
 };
-
-/**
- * Default exports for backward-compatibility.
- * Components that haven't migrated to useTheme() yet will use light colors.
- */
-export const Colors = LightColors;
-export const Shadows = LightShadows;

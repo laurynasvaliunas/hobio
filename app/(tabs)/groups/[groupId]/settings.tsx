@@ -13,16 +13,17 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { ArrowLeft, Trash2, Save, Power } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 import { Button, Input, Card } from "../../../../src/components/ui";
-import { Colors } from "../../../../src/constants/colors";
 import { GROUP_COLORS, SKILL_LEVELS } from "../../../../src/constants/categories";
 import { useGroupStore } from "../../../../src/stores/groupStore";
 import { useAuthStore } from "../../../../src/stores/authStore";
 import { getGroupSchema } from "../../../../src/lib/validations";
 import { createLogger } from "../../../../src/lib/logger";
+import { useTheme } from "../../../../src/hooks/useTheme";
 
 const log = createLogger("GroupSettings");
 
 export default function GroupSettingsScreen() {
+  const { colors } = useTheme();
   const router = useRouter();
   const { t } = useTranslation();
   const { groupId } = useLocalSearchParams<{ groupId: string }>();
@@ -71,11 +72,11 @@ export default function GroupSettingsScreen() {
   if (!group) {
     return (
       <SafeAreaView
-        style={{ flex: 1, backgroundColor: Colors.background }}
+        style={{ flex: 1, backgroundColor: colors.background }}
         edges={["top"]}
       >
         <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
-          <Text style={{ color: Colors.text.secondary }}>
+          <Text style={{ color: colors.text.secondary }}>
             {t("groups.notFound")}
           </Text>
         </View>
@@ -86,18 +87,19 @@ export default function GroupSettingsScreen() {
   if (!isOwner) {
     return (
       <SafeAreaView
-        style={{ flex: 1, backgroundColor: Colors.background }}
+        style={{ flex: 1, backgroundColor: colors.background }}
         edges={["top"]}
       >
         <View style={{ flex: 1, alignItems: "center", justifyContent: "center", padding: 20 }}>
-          <Text style={{ fontSize: 16, color: Colors.text.secondary, textAlign: "center" }}>
+          <Text style={{ fontSize: 16, color: colors.text.secondary, textAlign: "center" }}>
             {t("groups.settingsOwnerOnly")}
           </Text>
           <TouchableOpacity
+            accessibilityRole="button"
             onPress={() => router.back()}
             style={{ marginTop: 20, paddingHorizontal: 18, paddingVertical: 10 }}
           >
-            <Text style={{ color: Colors.primary.DEFAULT, fontWeight: "600" }}>
+            <Text style={{ color: colors.strong.primary, fontWeight: "600" }}>
               {t("common.back")}
             </Text>
           </TouchableOpacity>
@@ -180,7 +182,7 @@ export default function GroupSettingsScreen() {
 
   return (
     <SafeAreaView
-      style={{ flex: 1, backgroundColor: Colors.background }}
+      style={{ flex: 1, backgroundColor: colors.background }}
       edges={["top"]}
     >
       <KeyboardAvoidingView
@@ -195,7 +197,7 @@ export default function GroupSettingsScreen() {
             paddingHorizontal: 20,
             paddingVertical: 14,
             borderBottomWidth: 1,
-            borderBottomColor: Colors.border,
+            borderBottomColor: colors.border,
           }}
         >
           <TouchableOpacity
@@ -203,9 +205,9 @@ export default function GroupSettingsScreen() {
             accessibilityLabel={t("common.back")}
             onPress={() => router.back()}
           >
-            <ArrowLeft size={24} color={Colors.text.primary} />
+            <ArrowLeft size={24} color={colors.text.primary} />
           </TouchableOpacity>
-          <Text style={{ fontSize: 18, fontWeight: "700", color: Colors.text.primary }}>
+          <Text accessibilityRole="header" style={{ fontSize: 18, fontWeight: "700", color: colors.text.primary }}>
             {t("groups.settingsTitle")}
           </Text>
           <View style={{ width: 24 }} />
@@ -237,7 +239,7 @@ export default function GroupSettingsScreen() {
               style={{
                 fontSize: 13,
                 fontWeight: "700",
-                color: Colors.text.secondary,
+                color: colors.text.secondary,
                 marginBottom: 10,
               }}
             >
@@ -259,18 +261,18 @@ export default function GroupSettingsScreen() {
                       borderRadius: 999,
                       borderWidth: 1,
                       borderColor: active
-                        ? Colors.primary.DEFAULT
-                        : Colors.border,
+                        ? colors.primary.DEFAULT
+                        : colors.border,
                       backgroundColor: active
-                        ? Colors.primary.light + "20"
-                        : Colors.surface,
+                        ? colors.primary.light + "20"
+                        : colors.surface,
                     }}
                   >
                     <Text
                       style={{
                         color: active
-                          ? Colors.primary.DEFAULT
-                          : Colors.text.primary,
+                          ? colors.strong.primary
+                          : colors.text.primary,
                         fontWeight: active ? "700" : "500",
                         fontSize: 13,
                       }}
@@ -288,7 +290,7 @@ export default function GroupSettingsScreen() {
               style={{
                 fontSize: 13,
                 fontWeight: "700",
-                color: Colors.text.secondary,
+                color: colors.text.secondary,
                 marginBottom: 10,
               }}
             >
@@ -308,7 +310,7 @@ export default function GroupSettingsScreen() {
                     borderRadius: 18,
                     backgroundColor: c,
                     borderWidth: color === c ? 3 : 0,
-                    borderColor: Colors.text.primary,
+                    borderColor: colors.text.primary,
                   }}
                 />
               ))}
@@ -343,7 +345,7 @@ export default function GroupSettingsScreen() {
                   style={{
                     fontSize: 15,
                     fontWeight: "700",
-                    color: Colors.text.primary,
+                    color: colors.text.primary,
                   }}
                 >
                   {t("groups.activeLabel")}
@@ -351,7 +353,7 @@ export default function GroupSettingsScreen() {
                 <Text
                   style={{
                     fontSize: 12,
-                    color: Colors.text.secondary,
+                    color: colors.text.secondary,
                     marginTop: 2,
                   }}
                 >
@@ -359,6 +361,7 @@ export default function GroupSettingsScreen() {
                 </Text>
               </View>
               <TouchableOpacity
+                accessibilityLabel={t("groups.activeLabel")}
                 onPress={() => setIsActive((v) => !v)}
                 accessibilityRole="switch"
                 accessibilityState={{ checked: isActive }}
@@ -368,8 +371,8 @@ export default function GroupSettingsScreen() {
                   borderRadius: 15,
                   padding: 3,
                   backgroundColor: isActive
-                    ? Colors.primary.DEFAULT
-                    : Colors.border,
+                    ? colors.strong.primary
+                    : colors.border,
                 }}
               >
                 <View
@@ -389,7 +392,7 @@ export default function GroupSettingsScreen() {
             title={t("common.save")}
             loading={saving}
             onPress={handleSave}
-            icon={<Save size={18} color="#FFFFFF" />}
+            icon={<Save size={18} color={colors.onStrong} />}
           />
 
           <TouchableOpacity
@@ -402,7 +405,7 @@ export default function GroupSettingsScreen() {
               paddingVertical: 14,
               borderRadius: 12,
               borderWidth: 1,
-              borderColor: Colors.danger.DEFAULT,
+              borderColor: colors.danger.DEFAULT,
               alignItems: "center",
               flexDirection: "row",
               justifyContent: "center",
@@ -410,8 +413,8 @@ export default function GroupSettingsScreen() {
               opacity: deleting ? 0.6 : 1,
             }}
           >
-            <Trash2 size={18} color={Colors.danger.DEFAULT} />
-            <Text style={{ color: Colors.danger.DEFAULT, fontWeight: "700" }}>
+            <Trash2 size={18} color={colors.strong.danger} />
+            <Text style={{ color: colors.strong.danger, fontWeight: "700" }}>
               {t("groups.deleteGroup")}
             </Text>
           </TouchableOpacity>
