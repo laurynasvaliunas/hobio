@@ -64,6 +64,7 @@ jest.mock("../../src/lib/supabase", () => {
         }),
       },
       channel: jest.fn().mockReturnValue({ on: jest.fn().mockReturnThis(), subscribe: jest.fn(), unsubscribe: jest.fn() }),
+      removeChannel: jest.fn().mockResolvedValue("ok"),
     },
   };
 });
@@ -247,7 +248,14 @@ jest.mock("react-native-reanimated", () => {
     withDelay: (_, val) => val,
     withSequence: (...vals) => vals[vals.length - 1],
     withRepeat: (val) => val,
-    Easing: { linear: jest.fn(), ease: jest.fn(), bezier: jest.fn() },
+    Easing: {
+      linear: jest.fn(),
+      ease: jest.fn(),
+      bezier: jest.fn(),
+      in: (easing) => easing,
+      out: (easing) => easing,
+      inOut: (easing) => easing,
+    },
     FadeIn: { duration: jest.fn().mockReturnThis(), delay: jest.fn().mockReturnThis() },
     FadeOut: { duration: jest.fn().mockReturnThis() },
     FadeInDown: { duration: jest.fn().mockReturnThis(), delay: jest.fn().mockReturnThis(), springify: jest.fn().mockReturnThis() },
@@ -368,6 +376,7 @@ jest.mock("@react-native-async-storage/async-storage", () => ({
   getItem: jest.fn().mockResolvedValue(null),
   setItem: jest.fn().mockResolvedValue(undefined),
   removeItem: jest.fn().mockResolvedValue(undefined),
+  multiRemove: jest.fn().mockResolvedValue(undefined),
   clear: jest.fn().mockResolvedValue(undefined),
   getAllKeys: jest.fn().mockResolvedValue([]),
 }));
@@ -412,4 +421,5 @@ jest.spyOn(console, "warn").mockImplementation(() => {});
 jest.spyOn(console, "error").mockImplementation(() => {});
 
 // i18n (loads JSON resources; requires expo-localization mock above)
-require("../../src/i18n");
+// Tests query English copy, so pin the language instead of relying on the app's default.
+require("../../src/i18n").default.changeLanguage("en");
