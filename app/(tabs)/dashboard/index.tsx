@@ -38,7 +38,8 @@ import { formatCurrency, formatSessionTime } from "../../../src/lib/helpers";
 import { supabase } from "../../../src/lib/supabase";
 import { ExceptionsCard } from "../../../src/components/dashboard/ExceptionsCard";
 import { getSportEmoji } from "../../../src/constants/sports";
-import type { Group } from "../../../src/types/database.types";
+import type { Group, Invoice } from "../../../src/types/database.types";
+import { getEffectiveStatus } from "../../../src/lib/billing";
 import { useTranslation } from "react-i18next";
 import { createLogger } from "../../../src/lib/logger";
 
@@ -67,13 +68,13 @@ function useRevenueSummary(groups: Group[]) {
 
       const { data: invoices, error: invErr } = await supabase
         .from("invoices")
-        .select("status, amount")
+        .select("status, amount, period_end")
         .in("group_id", ids);
       if (invErr) throw invErr;
 
       if (invoices) {
         const paid    = invoices.filter((i) => i.status === "paid");
-        const overdue = invoices.filter((i) => i.status === "overdue");
+        const overdue = invoices.filter((i) => getEffectiveStatus(i as Pick<Invoice, "status" | "period_end">) === "overdue");
         setPaidCount(paid.length);
         setOverdueCount(overdue.length);
         setTotalRevenue(paid.reduce((s, i) => s + (i.amount ?? 0), 0));

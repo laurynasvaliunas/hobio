@@ -19,7 +19,7 @@ import {
   Receipt,
 } from "lucide-react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { Card, Avatar, Badge, Button, EmptyState } from "../../../../src/components/ui";
+import { Card, Avatar, Badge, Button, EmptyState, Input } from "../../../../src/components/ui";
 import { useToast } from "../../../../src/components/ui/Toast";
 import { Colors } from "../../../../src/constants/colors";
 import { useGroupStore } from "../../../../src/stores/groupStore";
@@ -106,7 +106,7 @@ function RevenueChart({ stats }: RevenueChartProps) {
           }}
         >
           <Text style={{ fontSize: 22, fontWeight: "800", color: Colors.warning.dark }}>
-            {stats.unpaidCount}
+            {stats.unpaidCount + stats.overdueCount}
           </Text>
           <Text style={{ fontSize: 11, color: Colors.text.secondary, marginTop: 2 }}>Unpaid</Text>
         </View>
@@ -136,6 +136,7 @@ interface InvoiceRowProps {
 }
 
 function InvoiceRow({ invoice, isOrganizer, onToggle }: InvoiceRowProps) {
+  const { t } = useTranslation();
   const isPaid = invoice.status === "paid";
   const isOverdue = invoice.status === "overdue";
 
@@ -150,6 +151,11 @@ function InvoiceRow({ invoice, isOrganizer, onToggle }: InvoiceRowProps) {
           <Text style={{ fontSize: 13, color: Colors.text.secondary }}>
             {formatCurrency(invoice.amount, invoice.currency)} · {invoice.period_start} → {invoice.period_end}
           </Text>
+          {!isOrganizer && !isPaid && invoice.notes ? (
+            <Text selectable style={{ fontSize: 13, color: Colors.text.primary, marginTop: 6 }}>
+              {t("groups.howToPay")}: {invoice.notes}
+            </Text>
+          ) : null}
         </View>
 
         {isOrganizer ? (
@@ -235,15 +241,30 @@ export default function InvoicesScreen() {
   } = useInvoices(groupId, members);
 
   const [generating, setGenerating] = useState(false);
+  // null = untouched, so the note from the latest invoice is offered again.
+  const [draftNote, setDraftNote] = useState<string | null>(null);
+  const paymentNote = draftNote ?? invoices.find((inv) => inv.notes)?.notes ?? "";
 
   const handleGenerate = async () => {
     if (!group) return;
+    const price = group.price_per_month ?? 0;
+    if (price <= 0) {
+      Alert.alert(t("groups.noPriceTitle"), t("groups.noPriceDesc"), [
+        { text: t("common.cancel"), style: "cancel" },
+        {
+          text: t("groups.openSettings"),
+          onPress: () => router.push(`/(tabs)/groups/${groupId}/settings` as never),
+        },
+      ]);
+      return;
+    }
     setGenerating(true);
     try {
       const count = await generateInvoices(
-        group.price_per_month ?? 0,
+        price,
         group.currency,
-        "monthly"
+        "monthly",
+        paymentNote.trim() || null
       );
       if (count > 0) {
         toast.show(`${count} invoice(s) generated`);
@@ -311,6 +332,15 @@ export default function InvoicesScreen() {
           isOrganizer ? (
             <View>
               <RevenueChart stats={stats} />
+              <Input
+                label={t("groups.howToPay")}
+                value={paymentNote}
+                onChangeText={setDraftNote}
+                placeholder={t("groups.howToPayPlaceholder")}
+                hint={t("groups.howToPayHint")}
+                maxLength={300}
+                containerStyle={{ marginBottom: 12 }}
+              />
               <Button
                 title={t("groups.generateInvoices")}
                 onPress={handleGenerate}
