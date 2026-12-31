@@ -135,6 +135,8 @@ export function ProfileDropdown({ visible, onClose }: Props) {
     >
       {/* Backdrop */}
       <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={t("common.close")}
         style={{ flex: 1 }}
         onPress={onClose}
       >
@@ -165,6 +167,8 @@ export function ProfileDropdown({ visible, onClose }: Props) {
       >
         {/* Close button */}
         <TouchableOpacity
+          accessibilityRole="button"
+          accessibilityLabel={t("common.close")}
           onPress={onClose}
           style={{ position: "absolute", top: 56, right: 16, zIndex: 10 }}
           hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
@@ -174,6 +178,7 @@ export function ProfileDropdown({ visible, onClose }: Props) {
 
         {/* ── Identity Block ── */}
         <TouchableOpacity
+          accessibilityRole="button"
           onPress={() => navigate("/(tabs)/profile/account")}
           activeOpacity={0.7}
           style={{
@@ -222,7 +227,7 @@ export function ProfileDropdown({ visible, onClose }: Props) {
               style={{
                 fontSize: 12,
                 fontFamily: Fonts.semiBold,
-                color: colors.primary.DEFAULT,
+                color: colors.strong.primary,
               }}
             >
               {roleLabel}
@@ -233,6 +238,7 @@ export function ProfileDropdown({ visible, onClose }: Props) {
         {/* ── Switch Profile (for parents with children) ── */}
         {isParent && children.length > 0 && (
           <TouchableOpacity
+            accessibilityRole="button"
             onPress={() => navigate("/(tabs)/profile/family")}
             activeOpacity={0.7}
             style={{
@@ -255,7 +261,7 @@ export function ProfileDropdown({ visible, onClose }: Props) {
                 justifyContent: "center",
               }}
             >
-              <Baby size={18} color={colors.accent.DEFAULT} />
+              <Baby size={18} color={colors.strong.accent} />
             </View>
             <View style={{ flex: 1 }}>
               <Text
@@ -284,19 +290,19 @@ export function ProfileDropdown({ visible, onClose }: Props) {
         {/* ── Quick Actions ── */}
         <View style={{ gap: 2, marginTop: 4 }}>
           <DropdownItem
-            icon={<CreditCard size={18} color={colors.primary.DEFAULT} />}
+            icon={<CreditCard size={18} color={colors.strong.primary} />}
             label={t("profile.mySubscriptions")}
             onPress={() => navigate("/(tabs)/profile")}
             colors={colors}
           />
           <DropdownItem
-            icon={<Bell size={18} color={colors.primary.DEFAULT} />}
+            icon={<Bell size={18} color={colors.strong.primary} />}
             label={t("profile.notificationSettings")}
             onPress={() => navigate("/(tabs)/profile/notifications")}
             colors={colors}
           />
           <DropdownItem
-            icon={<Settings size={18} color={colors.primary.DEFAULT} />}
+            icon={<Settings size={18} color={colors.strong.primary} />}
             label={t("profile.allSettings")}
             onPress={() => navigate("/(tabs)/profile")}
             colors={colors}
@@ -304,6 +310,7 @@ export function ProfileDropdown({ visible, onClose }: Props) {
 
           {/* Dark Mode Toggle */}
           <TouchableOpacity
+            accessibilityRole="button"
             onPress={handleDarkToggle}
             activeOpacity={0.6}
             style={{
@@ -314,9 +321,9 @@ export function ProfileDropdown({ visible, onClose }: Props) {
             }}
           >
             {isDark ? (
-              <Sun size={18} color={colors.warning.DEFAULT} />
+              <Sun size={18} color={colors.strong.warning} />
             ) : (
-              <Moon size={18} color={colors.primary.DEFAULT} />
+              <Moon size={18} color={colors.strong.primary} />
             )}
             <Text
               style={{
@@ -333,7 +340,7 @@ export function ProfileDropdown({ visible, onClose }: Props) {
                 width: 44,
                 height: 24,
                 borderRadius: 12,
-                backgroundColor: isDark ? colors.primary.DEFAULT : colors.border,
+                backgroundColor: isDark ? colors.strong.primary : colors.border,
                 justifyContent: "center",
                 paddingHorizontal: 2,
               }}
@@ -390,6 +397,7 @@ export function ProfileDropdown({ visible, onClose }: Props) {
           }}
         >
           <TouchableOpacity
+            accessibilityRole="button"
             onPress={handleSignOut}
             activeOpacity={0.6}
             style={{
@@ -399,12 +407,12 @@ export function ProfileDropdown({ visible, onClose }: Props) {
               gap: 12,
             }}
           >
-            <LogOut size={18} color={colors.danger.DEFAULT} />
+            <LogOut size={18} color={colors.strong.danger} />
             <Text
               style={{
                 fontSize: 15,
                 fontFamily: Fonts.semiBold,
-                color: colors.danger.DEFAULT,
+                color: colors.strong.danger,
               }}
             >
               {t("common.signOut")}
@@ -430,6 +438,7 @@ function DropdownItem({
 }) {
   return (
     <TouchableOpacity
+      accessibilityRole="button"
       onPress={onPress}
       activeOpacity={0.6}
       style={{

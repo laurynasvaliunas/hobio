@@ -24,9 +24,9 @@ import * as Haptics from "expo-haptics";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Card, Button, Input, Avatar, Badge, ProgressBar } from "../../src/components/ui";
 import { useToast } from "../../src/components/ui/Toast";
-import { Colors, Shadows } from "../../src/constants/colors";
 import { useAuthStore } from "../../src/stores/authStore";
 import { supabase } from "../../src/lib/supabase";
+import { useTheme } from "../../src/hooks/useTheme";
 
 interface ChildForm {
   id: string;
@@ -45,6 +45,7 @@ function createEmptyChild(): ChildForm {
 }
 
 export default function FamilySetupScreen() {
+  const { colors } = useTheme();
   const { t } = useTranslation();
   const router = useRouter();
   const profile = useAuthStore((s) => s.profile);
@@ -138,7 +139,7 @@ export default function FamilySetupScreen() {
 
   return (
     <SafeAreaView
-      style={{ flex: 1, backgroundColor: Colors.background }}
+      style={{ flex: 1, backgroundColor: colors.background }}
       edges={["top"]}
     >
       <KeyboardAvoidingView
@@ -162,11 +163,11 @@ export default function FamilySetupScreen() {
               style={{ width: 140, height: 56, marginBottom: 16 }}
               resizeMode="contain"
             />
-            <Text
+            <Text accessibilityRole="header"
               style={{
                 fontSize: 28,
                 fontWeight: "800",
-                color: Colors.text.primary,
+                color: colors.text.primary,
                 marginBottom: 8,
                 letterSpacing: -0.5,
               }}
@@ -176,7 +177,7 @@ export default function FamilySetupScreen() {
             <Text
               style={{
                 fontSize: 15,
-                color: Colors.text.secondary,
+                color: colors.text.secondary,
                 lineHeight: 22,
               }}
             >
@@ -203,7 +204,7 @@ export default function FamilySetupScreen() {
                           width: 28,
                           height: 28,
                           borderRadius: 8,
-                          backgroundColor: Colors.primary.light + "20",
+                          backgroundColor: colors.primary.light + "20",
                           alignItems: "center",
                           justifyContent: "center",
                         }}
@@ -212,7 +213,7 @@ export default function FamilySetupScreen() {
                           style={{
                             fontSize: 14,
                             fontWeight: "700",
-                            color: Colors.primary.DEFAULT,
+                            color: colors.strong.primary,
                           }}
                         >
                           {index + 1}
@@ -222,7 +223,7 @@ export default function FamilySetupScreen() {
                         style={{
                           fontSize: 16,
                           fontWeight: "700",
-                          color: Colors.text.primary,
+                          color: colors.text.primary,
                         }}
                       >
                         {child.fullName.trim() || t("onboarding.childN", { number: index + 1 })}
@@ -230,17 +231,19 @@ export default function FamilySetupScreen() {
                     </View>
                     {children.length > 1 && (
                       <TouchableOpacity
+                        accessibilityRole="button"
+                        accessibilityLabel={t("onboarding.removeChildN", { number: index + 1 })}
                         onPress={() => removeChild(child.id)}
                         style={{
                           width: 32,
                           height: 32,
                           borderRadius: 8,
-                          backgroundColor: Colors.danger.DEFAULT + "15",
+                          backgroundColor: colors.danger.DEFAULT + "15",
                           alignItems: "center",
                           justifyContent: "center",
                         }}
                       >
-                        <Trash2 size={16} color={Colors.danger.DEFAULT} />
+                        <Trash2 size={16} color={colors.strong.danger} />
                       </TouchableOpacity>
                     )}
                   </View>
@@ -258,7 +261,7 @@ export default function FamilySetupScreen() {
                     value={child.dateOfBirth}
                     onChangeText={(text) => updateChild(child.id, "dateOfBirth", text)}
                     keyboardType="numbers-and-punctuation"
-                    icon={<Calendar size={18} color={Colors.text.secondary} />}
+                    icon={<Calendar size={18} color={colors.text.secondary} />}
                   />
                   <Input
                     label={t("onboarding.medicalNotes")}
@@ -268,7 +271,7 @@ export default function FamilySetupScreen() {
                     autoCapitalize="sentences"
                     multiline
                     numberOfLines={2}
-                    icon={<FileText size={18} color={Colors.text.secondary} />}
+                    icon={<FileText size={18} color={colors.text.secondary} />}
                   />
                 </View>
               </Card>
@@ -276,6 +279,7 @@ export default function FamilySetupScreen() {
 
             {/* Add another */}
             <TouchableOpacity
+              accessibilityRole="button"
               onPress={addChild}
               activeOpacity={0.7}
               style={{
@@ -286,17 +290,17 @@ export default function FamilySetupScreen() {
                 paddingVertical: 16,
                 borderRadius: 16,
                 borderWidth: 2,
-                borderColor: Colors.primary.DEFAULT + "40",
+                borderColor: colors.primary.DEFAULT + "40",
                 borderStyle: "dashed",
-                backgroundColor: Colors.primary.light + "08",
+                backgroundColor: colors.primary.light + "08",
               }}
             >
-              <Plus size={18} color={Colors.primary.DEFAULT} strokeWidth={2.5} />
+              <Plus size={18} color={colors.strong.primary} strokeWidth={2.5} />
               <Text
                 style={{
                   fontSize: 15,
                   fontWeight: "700",
-                  color: Colors.primary.DEFAULT,
+                  color: colors.strong.primary,
                 }}
               >
                 {t("onboarding.addAnotherChild")}
@@ -309,7 +313,7 @@ export default function FamilySetupScreen() {
                 title={t("onboarding.saveContinueDashboard")}
                 onPress={handleSave}
                 loading={saving}
-                icon={<ArrowRight size={18} color="#FFF" />}
+                icon={<ArrowRight size={18} color={colors.onStrong} />}
               />
               <Button
                 title={t("common.skipForNow")}

@@ -16,13 +16,14 @@ import DateTimePicker from "@react-native-community/datetimepicker";
 import { useTranslation } from "react-i18next";
 import { addHours, format } from "date-fns";
 import { Button } from "../../src/components/ui";
-import { Colors } from "../../src/constants/colors";
 import { getSessionSchema } from "../../src/lib/validations";
 import { useSessions } from "../../src/hooks/useSessions";
+import { useTheme } from "../../src/hooks/useTheme";
 
 export default function CreateSessionModal() {
+  const { colors, isDark } = useTheme();
   const router = useRouter();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { groupId } = useLocalSearchParams<{ groupId?: string }>();
   const { createSession } = useSessions({ groupId });
 
@@ -82,7 +83,7 @@ export default function CreateSessionModal() {
   };
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: Colors.background }} edges={["top"]}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }} edges={["top"]}>
       <KeyboardAvoidingView
         style={{ flex: 1 }}
         behavior={Platform.OS === "ios" ? "padding" : undefined}
@@ -95,10 +96,10 @@ export default function CreateSessionModal() {
             paddingHorizontal: 20,
             paddingVertical: 14,
             borderBottomWidth: 1,
-            borderBottomColor: Colors.border,
+            borderBottomColor: colors.border,
           }}
         >
-          <Text style={{ fontSize: 20, fontWeight: "700", color: Colors.text.primary }}>
+          <Text accessibilityRole="header" style={{ fontSize: 20, fontWeight: "700", color: colors.text.primary }}>
             {t("sessions.newSession")}
           </Text>
           <TouchableOpacity
@@ -106,7 +107,7 @@ export default function CreateSessionModal() {
             accessibilityLabel={t("common.close")}
             onPress={() => router.back()}
           >
-            <X size={24} color={Colors.text.primary} />
+            <X size={24} color={colors.text.primary} />
           </TouchableOpacity>
         </View>
 
@@ -125,6 +126,8 @@ export default function CreateSessionModal() {
           />
           {showStartPicker ? (
             <DateTimePicker
+              themeVariant={isDark ? "dark" : "light"}
+              locale={i18n.language}
               value={starts}
               mode="datetime"
               onChange={(_, d) => {
@@ -146,6 +149,8 @@ export default function CreateSessionModal() {
           />
           {showEndPicker ? (
             <DateTimePicker
+              themeVariant={isDark ? "dark" : "light"}
+              locale={i18n.language}
               value={ends}
               mode="datetime"
               onChange={(_, d) => {
@@ -155,7 +160,7 @@ export default function CreateSessionModal() {
             />
           ) : null}
           {errors.ends_at ? (
-            <Text style={{ fontSize: 12, color: Colors.danger.DEFAULT }}>
+            <Text style={{ fontSize: 12, color: colors.strong.danger }}>
               {errors.ends_at}
             </Text>
           ) : null}
@@ -193,13 +198,14 @@ function LabeledInput({
   placeholder?: string;
   multiline?: boolean;
 }) {
+  const { colors } = useTheme();
   return (
     <View>
       <Text
         style={{
           fontSize: 13,
           fontWeight: "600",
-          color: Colors.text.secondary,
+          color: colors.text.secondary,
           marginBottom: 6,
         }}
       >
@@ -209,17 +215,17 @@ function LabeledInput({
         value={value}
         onChangeText={onChangeText}
         placeholder={placeholder}
-        placeholderTextColor={Colors.text.secondary}
+        placeholderTextColor={colors.text.secondary}
         multiline={multiline}
         style={{
           borderWidth: 1,
-          borderColor: Colors.border,
+          borderColor: colors.border,
           borderRadius: 10,
           paddingHorizontal: 14,
           paddingVertical: 12,
           fontSize: 15,
-          color: Colors.text.primary,
-          backgroundColor: Colors.surface,
+          color: colors.text.primary,
+          backgroundColor: colors.surface,
           minHeight: multiline ? 100 : undefined,
           textAlignVertical: multiline ? "top" : "auto",
         }}
@@ -237,6 +243,7 @@ function DateRow({
   value: Date;
   onPress: () => void;
 }) {
+  const { colors } = useTheme();
   return (
     <TouchableOpacity
       onPress={onPress}
@@ -244,17 +251,17 @@ function DateRow({
       accessibilityLabel={label}
       style={{
         borderWidth: 1,
-        borderColor: Colors.border,
+        borderColor: colors.border,
         borderRadius: 10,
         paddingHorizontal: 14,
         paddingVertical: 14,
-        backgroundColor: Colors.surface,
+        backgroundColor: colors.surface,
       }}
     >
-      <Text style={{ fontSize: 12, color: Colors.text.secondary, marginBottom: 2 }}>
+      <Text style={{ fontSize: 12, color: colors.text.secondary, marginBottom: 2 }}>
         {label}
       </Text>
-      <Text style={{ fontSize: 15, color: Colors.text.primary, fontWeight: "600" }}>
+      <Text style={{ fontSize: 15, color: colors.text.primary, fontWeight: "600" }}>
         {format(value, "PPp")}
       </Text>
     </TouchableOpacity>

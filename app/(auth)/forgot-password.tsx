@@ -3,12 +3,13 @@ import { View, Text, Image, TouchableOpacity, Alert, Animated } from "react-nati
 import { useRouter } from "expo-router";
 import { Mail, ArrowLeft, CheckCircle } from "lucide-react-native";
 import { ScreenWrapper, Button, Input } from "../../src/components/ui";
-import { Colors, Shadows } from "../../src/constants/colors";
 import { supabase } from "../../src/lib/supabase";
 import { z } from "zod";
 import { useTranslation } from "react-i18next";
+import { useTheme } from "../../src/hooks/useTheme";
 
 export default function ForgotPasswordScreen() {
+  const { colors, shadows } = useTheme();
   const { t } = useTranslation();
   const router = useRouter();
   const [email, setEmail] = useState("");
@@ -112,13 +113,13 @@ export default function ForgotPasswordScreen() {
                 width: 88,
                 height: 88,
                 borderRadius: 44,
-                backgroundColor: Colors.secondary.DEFAULT + "15",
+                backgroundColor: colors.secondary.DEFAULT + "15",
                 alignItems: "center",
                 justifyContent: "center",
-                ...Shadows.card,
+                ...shadows.card,
               }}
             >
-              <CheckCircle size={44} color={Colors.secondary.DEFAULT} />
+              <CheckCircle size={44} color={colors.strong.secondary} />
             </View>
           </Animated.View>
           <Animated.View
@@ -128,11 +129,11 @@ export default function ForgotPasswordScreen() {
               gap: 8,
             }}
           >
-            <Text
+            <Text accessibilityRole="header"
               style={{
                 fontSize: 24,
                 fontWeight: "800",
-                color: Colors.text.primary,
+                color: colors.text.primary,
                 textAlign: "center",
                 letterSpacing: -0.3,
               }}
@@ -142,7 +143,7 @@ export default function ForgotPasswordScreen() {
             <Text
               style={{
                 fontSize: 15,
-                color: Colors.text.secondary,
+                color: colors.text.secondary,
                 textAlign: "center",
                 lineHeight: 22,
                 maxWidth: 280,
@@ -173,11 +174,13 @@ export default function ForgotPasswordScreen() {
       >
         {/* Back */}
         <TouchableOpacity
+          accessibilityRole="button"
+          accessibilityLabel={t("common.back")}
           onPress={() => router.back()}
           style={{ marginBottom: 32 }}
           hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
         >
-          <ArrowLeft size={24} color={Colors.text.primary} />
+          <ArrowLeft size={24} color={colors.text.primary} />
         </TouchableOpacity>
 
         {/* Header */}
@@ -187,11 +190,11 @@ export default function ForgotPasswordScreen() {
             style={{ width: 160, height: 64, marginBottom: 20 }}
             resizeMode="contain"
           />
-          <Text
+          <Text accessibilityRole="header"
             style={{
               fontSize: 28,
               fontWeight: "800",
-              color: Colors.text.primary,
+              color: colors.text.primary,
               marginBottom: 8,
               letterSpacing: -0.3,
             }}
@@ -201,7 +204,7 @@ export default function ForgotPasswordScreen() {
           <Text
             style={{
               fontSize: 15,
-              color: Colors.text.secondary,
+              color: colors.text.secondary,
               lineHeight: 22,
             }}
           >
@@ -232,7 +235,7 @@ export default function ForgotPasswordScreen() {
             autoComplete="email"
             error={touched ? error : undefined}
             success={emailSuccess}
-            icon={<Mail size={20} color={Colors.text.secondary} />}
+            icon={<Mail size={20} color={colors.text.secondary} />}
           />
         </View>
 

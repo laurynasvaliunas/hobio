@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useMemo, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { View, Text, FlatList, TouchableOpacity } from "react-native";
 import { useRouter } from "expo-router";
@@ -15,23 +15,24 @@ import {
   CheckCheck,
 } from "lucide-react-native";
 import { ScreenWrapper, Card, Badge, EmptyState } from "../../../src/components/ui";
-import { Colors } from "../../../src/constants/colors";
+import type { ThemeColors } from "../../../src/constants/colors";
 import { useNotificationStore } from "../../../src/stores/notificationStore";
 import type { AppNotification, NotificationType } from "../../../src/types/database.types";
 import { formatDate } from "../../../src/lib/helpers";
+import { useTheme } from "../../../src/hooks/useTheme";
 
-const TYPE_CONFIG: Record<
+const makeTypeConfig = (colors: ThemeColors): Record<
   NotificationType,
   { color: string; Icon: React.ComponentType<{ size: number; color: string; strokeWidth?: number }> }
-> = {
-  announcement: { color: Colors.primary.DEFAULT, Icon: Megaphone },
-  join_request: { color: Colors.warning.dark, Icon: UserPlus },
-  join_approved: { color: Colors.secondary.DEFAULT, Icon: CheckCircle },
-  invoice: { color: Colors.accent.DEFAULT, Icon: Receipt },
-  document: { color: Colors.primary.light, Icon: FileText },
-  session_cancelled: { color: Colors.danger.DEFAULT, Icon: XCircle },
-  general: { color: Colors.text.secondary, Icon: Info },
-};
+> => ({
+  announcement: { color: colors.strong.primary, Icon: Megaphone },
+  join_request: { color: colors.strong.warning, Icon: UserPlus },
+  join_approved: { color: colors.strong.secondary, Icon: CheckCircle },
+  invoice: { color: colors.strong.accent, Icon: Receipt },
+  document: { color: colors.primary.light, Icon: FileText },
+  session_cancelled: { color: colors.strong.danger, Icon: XCircle },
+  general: { color: colors.text.secondary, Icon: Info },
+});
 
 function NotificationItem({
   notification,
@@ -40,14 +41,18 @@ function NotificationItem({
   notification: AppNotification;
   onPress: () => void;
 }) {
-  const config = TYPE_CONFIG[notification.type];
+  const { colors } = useTheme();
+  const TYPE_CONFIG = useMemo(() => makeTypeConfig(colors), [colors]);
+  const config = TYPE_CONFIG[notification.type] ?? TYPE_CONFIG.general;
   const isUnread = !notification.is_read;
 
   return (
-    <TouchableOpacity onPress={onPress} activeOpacity={0.7} style={{ marginBottom: 8 }}>
+    <TouchableOpacity
+      accessibilityRole="button"
+      onPress={onPress} activeOpacity={0.7} style={{ marginBottom: 8 }}>
       <Card
         style={{
-          backgroundColor: isUnread ? Colors.primary.light + "08" : Colors.surface,
+          backgroundColor: isUnread ? colors.primary.light + "08" : colors.surface,
           borderLeftWidth: isUnread ? 3 : 0,
           borderLeftColor: config.color,
         }}
@@ -71,7 +76,7 @@ function NotificationItem({
                 style={{
                   fontSize: 15,
                   fontWeight: isUnread ? "700" : "500",
-                  color: Colors.text.primary,
+                  color: colors.text.primary,
                   flex: 1,
                 }}
                 numberOfLines={1}
@@ -84,7 +89,7 @@ function NotificationItem({
                     width: 8,
                     height: 8,
                     borderRadius: 4,
-                    backgroundColor: Colors.primary.DEFAULT,
+                    backgroundColor: colors.strong.primary,
                   }}
                 />
               )}
@@ -93,7 +98,7 @@ function NotificationItem({
               <Text
                 style={{
                   fontSize: 13,
-                  color: Colors.text.secondary,
+                  color: colors.text.secondary,
                   marginTop: 2,
                 }}
                 numberOfLines={2}
@@ -104,7 +109,7 @@ function NotificationItem({
             <Text
               style={{
                 fontSize: 11,
-                color: Colors.text.secondary,
+                color: colors.text.secondary,
                 marginTop: 4,
               }}
             >
@@ -118,6 +123,7 @@ function NotificationItem({
 }
 
 export default function NotificationsScreen() {
+  const { colors } = useTheme();
   const router = useRouter();
   const { t } = useTranslation();
   const {
@@ -180,19 +186,20 @@ export default function NotificationsScreen() {
         }}
       >
         <View>
-          <Text
-            style={{ fontSize: 26, fontWeight: "800", color: Colors.text.primary }}
+          <Text accessibilityRole="header"
+            style={{ fontSize: 26, fontWeight: "800", color: colors.text.primary }}
           >
             {t("notifications.title")}
           </Text>
           {unreadCount > 0 && (
-            <Text style={{ fontSize: 13, color: Colors.text.secondary, marginTop: 2 }}>
+            <Text style={{ fontSize: 13, color: colors.text.secondary, marginTop: 2 }}>
               {t("notifications.unread", { count: unreadCount })}
             </Text>
           )}
         </View>
         {unreadCount > 0 && (
           <TouchableOpacity
+            accessibilityRole="button"
             onPress={markAllRead}
             style={{
               flexDirection: "row",
@@ -201,11 +208,11 @@ export default function NotificationsScreen() {
               paddingHorizontal: 12,
               paddingVertical: 8,
               borderRadius: 10,
-              backgroundColor: Colors.primary.light + "15",
+              backgroundColor: colors.primary.light + "15",
             }}
           >
-            <CheckCheck size={16} color={Colors.primary.DEFAULT} />
-            <Text style={{ fontSize: 13, fontWeight: "600", color: Colors.primary.DEFAULT }}>
+            <CheckCheck size={16} color={colors.strong.primary} />
+            <Text style={{ fontSize: 13, fontWeight: "600", color: colors.strong.primary }}>
               {t("notifications.readAll")}
             </Text>
           </TouchableOpacity>
@@ -229,7 +236,7 @@ export default function NotificationsScreen() {
         ListEmptyComponent={
           isLoading ? null : (
             <EmptyState
-              icon={<BellOff size={36} color={Colors.primary.DEFAULT} strokeWidth={1.5} />}
+              icon={<BellOff size={36} color={colors.strong.primary} strokeWidth={1.5} />}
               title={t("groups.notificationsAllCaughtUp")}
               description={t("notifications.empty")}
             />

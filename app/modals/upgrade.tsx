@@ -11,13 +11,13 @@ import {
 import { useRouter } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { X, Check, Crown, Zap, BarChart3, Users, Sparkles } from "lucide-react-native";
-import { Colors, Shadows } from "../../src/constants/colors";
 import { Fonts } from "../../src/constants/fonts";
 import { Button } from "../../src/components/ui";
 import { useIAP, type HobioProPlan } from "../../src/hooks/useIAP";
 import { useSubscription } from "../../src/hooks/useSubscription";
 import { useToast } from "../../src/components/ui/Toast";
 import { useTranslation } from "react-i18next";
+import { useTheme } from "../../src/hooks/useTheme";
 
 /**
  * Paywall — the only entry-point for buying / restoring Hobio Pro.
@@ -31,6 +31,7 @@ import { useTranslation } from "react-i18next";
  * without paying again.
  */
 export default function UpgradeModal() {
+  const { colors, shadows } = useTheme();
   const router = useRouter();
   const { t } = useTranslation();
   const toast = useToast();
@@ -81,7 +82,7 @@ export default function UpgradeModal() {
   };
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: Colors.background }} edges={["top"]}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }} edges={["top"]}>
       {/* Close button */}
       <View
         style={{
@@ -92,10 +93,12 @@ export default function UpgradeModal() {
         }}
       >
         <TouchableOpacity
+          accessibilityRole="button"
+          accessibilityLabel={t("common.close")}
           onPress={() => router.back()}
           hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
         >
-          <X size={24} color={Colors.text.primary} />
+          <X size={24} color={colors.text.primary} />
         </TouchableOpacity>
       </View>
 
@@ -110,20 +113,20 @@ export default function UpgradeModal() {
               width: 72,
               height: 72,
               borderRadius: 20,
-              backgroundColor: Colors.primary.DEFAULT,
+              backgroundColor: colors.strong.primary,
               alignItems: "center",
               justifyContent: "center",
               marginBottom: 16,
-              ...Shadows.card,
+              ...shadows.card,
             }}
           >
-            <Crown size={36} color="#FFFFFF" strokeWidth={2.2} />
+            <Crown size={36} color={colors.onStrong} strokeWidth={2.2} />
           </View>
-          <Text
+          <Text accessibilityRole="header"
             style={{
               fontSize: 30,
               fontFamily: Fonts.extraBold,
-              color: Colors.text.primary,
+              color: colors.text.primary,
               textAlign: "center",
               letterSpacing: -0.5,
             }}
@@ -133,7 +136,7 @@ export default function UpgradeModal() {
           <Text
             style={{
               fontSize: 16,
-              color: Colors.text.secondary,
+              color: colors.text.secondary,
               textAlign: "center",
               marginTop: 8,
               lineHeight: 22,
@@ -146,10 +149,10 @@ export default function UpgradeModal() {
 
         {/* Feature list */}
         <View style={{ marginBottom: 28, gap: 14 }}>
-          <FeatureRow icon={<Users size={20} color={Colors.primary.DEFAULT} />} text={t("pro.featureUnlimitedGroups")} />
-          <FeatureRow icon={<Sparkles size={20} color={Colors.primary.DEFAULT} />} text={t("pro.featureUnlimitedMembers")} />
-          <FeatureRow icon={<BarChart3 size={20} color={Colors.primary.DEFAULT} />} text={t("pro.featureAdvancedAnalytics")} />
-          <FeatureRow icon={<Zap size={20} color={Colors.primary.DEFAULT} />} text={t("pro.featurePrioritySupport")} />
+          <FeatureRow icon={<Users size={20} color={colors.strong.primary} />} text={t("pro.featureUnlimitedGroups")} />
+          <FeatureRow icon={<Sparkles size={20} color={colors.strong.primary} />} text={t("pro.featureUnlimitedMembers")} />
+          <FeatureRow icon={<BarChart3 size={20} color={colors.strong.primary} />} text={t("pro.featureAdvancedAnalytics")} />
+          <FeatureRow icon={<Zap size={20} color={colors.strong.primary} />} text={t("pro.featurePrioritySupport")} />
         </View>
 
         {/* Plan selector */}
@@ -175,10 +178,10 @@ export default function UpgradeModal() {
         {/* CTA */}
         {iapLoading ? (
           <View style={{ alignItems: "center", padding: 20 }}>
-            <ActivityIndicator color={Colors.primary.DEFAULT} />
+            <ActivityIndicator color={colors.strong.primary} />
           </View>
         ) : !isAvailable ? (
-          <Text style={{ textAlign: "center", color: Colors.danger.DEFAULT, marginBottom: 12 }}>
+          <Text style={{ textAlign: "center", color: colors.strong.danger, marginBottom: 12 }}>
             {t("pro.notAvailableOnThisDevice")}
           </Text>
         ) : (
@@ -192,27 +195,35 @@ export default function UpgradeModal() {
 
         {/* Restore + legal links */}
         <View style={{ marginTop: 20, alignItems: "center", gap: 12 }}>
-          <TouchableOpacity onPress={handleRestore} disabled={submitting}>
-            <Text style={{ fontSize: 14, fontWeight: "600", color: Colors.primary.DEFAULT }}>
+          <TouchableOpacity
+            accessibilityRole="button"
+            onPress={handleRestore} disabled={submitting}>
+            <Text style={{ fontSize: 14, fontWeight: "600", color: colors.strong.primary }}>
               {t("pro.restorePurchases")}
             </Text>
           </TouchableOpacity>
-          <Text style={{ fontSize: 11, color: Colors.text.secondary, textAlign: "center", lineHeight: 16, paddingHorizontal: 8 }}>
+          <Text style={{ fontSize: 11, color: colors.text.secondary, textAlign: "center", lineHeight: 16, paddingHorizontal: 8 }}>
             {t("pro.legalDisclaimer")}
           </Text>
-          <View style={{ flexDirection: "row", gap: 16 }}>
-            <TouchableOpacity onPress={() => router.push("/(legal)/terms" as never)}>
-              <Text style={{ fontSize: 12, color: Colors.text.secondary, textDecorationLine: "underline" }}>
+          <View style={{ flexDirection: "row", flexWrap: "wrap", justifyContent: "center", columnGap: 16, rowGap: 8 }}>
+            <TouchableOpacity
+              accessibilityRole="button"
+              onPress={() => router.push("/(legal)/terms" as never)}>
+              <Text style={{ fontSize: 12, color: colors.text.secondary, textDecorationLine: "underline" }}>
                 {t("auth.termsLink")}
               </Text>
             </TouchableOpacity>
-            <TouchableOpacity onPress={() => router.push("/(legal)/privacy" as never)}>
-              <Text style={{ fontSize: 12, color: Colors.text.secondary, textDecorationLine: "underline" }}>
+            <TouchableOpacity
+              accessibilityRole="button"
+              onPress={() => router.push("/(legal)/privacy" as never)}>
+              <Text style={{ fontSize: 12, color: colors.text.secondary, textDecorationLine: "underline" }}>
                 {t("auth.privacyLink")}
               </Text>
             </TouchableOpacity>
-            <TouchableOpacity onPress={() => Linking.openURL("https://apps.apple.com/account/subscriptions")}>
-              <Text style={{ fontSize: 12, color: Colors.text.secondary, textDecorationLine: "underline" }}>
+            <TouchableOpacity
+              accessibilityRole="button"
+              onPress={() => Linking.openURL("https://apps.apple.com/account/subscriptions")}>
+              <Text style={{ fontSize: 12, color: colors.text.secondary, textDecorationLine: "underline" }}>
                 {t("pro.manageSubscription")}
               </Text>
             </TouchableOpacity>
@@ -224,6 +235,7 @@ export default function UpgradeModal() {
 }
 
 function FeatureRow({ icon, text }: { icon: React.ReactNode; text: string }) {
+  const { colors } = useTheme();
   return (
     <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
       <View
@@ -231,17 +243,17 @@ function FeatureRow({ icon, text }: { icon: React.ReactNode; text: string }) {
           width: 36,
           height: 36,
           borderRadius: 10,
-          backgroundColor: Colors.primary.light + "20",
+          backgroundColor: colors.primary.light + "20",
           alignItems: "center",
           justifyContent: "center",
         }}
       >
         {icon}
       </View>
-      <Text style={{ flex: 1, fontSize: 15, fontFamily: Fonts.medium, color: Colors.text.primary }}>
+      <Text style={{ flex: 1, fontSize: 15, fontFamily: Fonts.medium, color: colors.text.primary }}>
         {text}
       </Text>
-      <Check size={18} color={Colors.secondary.DEFAULT} strokeWidth={2.5} />
+      <Check size={18} color={colors.strong.secondary} strokeWidth={2.5} />
     </View>
   );
 }
@@ -257,16 +269,19 @@ interface PlanCardProps {
 }
 
 function PlanCard({ selected, onSelect, title, price, cadence, badge, secondaryNote }: PlanCardProps) {
+  const { colors } = useTheme();
   return (
     <TouchableOpacity
+      accessibilityRole="button"
+      accessibilityState={{ selected: selected }}
       onPress={onSelect}
       activeOpacity={0.7}
       style={{
         borderWidth: 2,
-        borderColor: selected ? Colors.primary.DEFAULT : Colors.border,
+        borderColor: selected ? colors.primary.DEFAULT : colors.border,
         borderRadius: 16,
         padding: 16,
-        backgroundColor: Colors.surface,
+        backgroundColor: colors.surface,
         position: "relative",
       }}
     >
@@ -276,33 +291,33 @@ function PlanCard({ selected, onSelect, title, price, cadence, badge, secondaryN
             position: "absolute",
             top: -10,
             right: 16,
-            backgroundColor: Colors.primary.DEFAULT,
+            backgroundColor: colors.strong.primary,
             paddingHorizontal: 10,
             paddingVertical: 4,
             borderRadius: 999,
           }}
         >
-          <Text style={{ color: "#FFFFFF", fontSize: 10, fontWeight: "800", letterSpacing: 0.5 }}>
+          <Text style={{ color: colors.onStrong, fontSize: 10, fontWeight: "800", letterSpacing: 0.5 }}>
             {badge.toUpperCase()}
           </Text>
         </View>
       )}
       <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
         <View style={{ flex: 1 }}>
-          <Text style={{ fontSize: 16, fontFamily: Fonts.bold, color: Colors.text.primary }}>
+          <Text style={{ fontSize: 16, fontFamily: Fonts.bold, color: colors.text.primary }}>
             {title}
           </Text>
           {secondaryNote && (
-            <Text style={{ fontSize: 13, color: Colors.secondary.DEFAULT, fontWeight: "600", marginTop: 2 }}>
+            <Text style={{ fontSize: 13, color: colors.strong.secondary, fontWeight: "600", marginTop: 2 }}>
               {secondaryNote}
             </Text>
           )}
         </View>
         <View style={{ alignItems: "flex-end" }}>
-          <Text style={{ fontSize: 20, fontFamily: Fonts.extraBold, color: Colors.text.primary }}>
+          <Text style={{ fontSize: 20, fontFamily: Fonts.extraBold, color: colors.text.primary }}>
             {price}
           </Text>
-          <Text style={{ fontSize: 12, color: Colors.text.secondary }}>{cadence}</Text>
+          <Text style={{ fontSize: 12, color: colors.text.secondary }}>{cadence}</Text>
         </View>
         <View
           style={{
@@ -310,14 +325,14 @@ function PlanCard({ selected, onSelect, title, price, cadence, badge, secondaryN
             height: 22,
             borderRadius: 11,
             borderWidth: 2,
-            borderColor: selected ? Colors.primary.DEFAULT : Colors.border,
-            backgroundColor: selected ? Colors.primary.DEFAULT : "transparent",
+            borderColor: selected ? colors.primary.DEFAULT : colors.border,
+            backgroundColor: selected ? colors.strong.primary : "transparent",
             alignItems: "center",
             justifyContent: "center",
             marginLeft: 12,
           }}
         >
-          {selected && <Check size={14} color="#FFFFFF" strokeWidth={3} />}
+          {selected && <Check size={14} color={colors.onStrong} strokeWidth={3} />}
         </View>
       </View>
     </TouchableOpacity>

@@ -9,7 +9,7 @@ import Animated, {
   Easing,
 } from "react-native-reanimated";
 import { Fonts } from "../../constants/fonts";
-import { Shadows } from "../../constants/colors";
+import { useTheme } from "../../hooks/useTheme";
 
 const { width: W } = Dimensions.get("window");
 
@@ -25,6 +25,7 @@ interface Props {
  * The shine is a white semi-transparent stripe that travels left→right endlessly.
  */
 export function QuickActionTile({ icon, label, color, onPress }: Props) {
+  const { colors, shadows } = useTheme();
   const shineX   = useSharedValue(-W);
   const tileScale = useSharedValue(1);
 
@@ -56,11 +57,13 @@ export function QuickActionTile({ icon, label, color, onPress }: Props) {
       onPress={onPress}
       onPressIn={handlePressIn}
       onPressOut={handlePressOut}
+      accessibilityRole="button"
+      accessibilityLabel={label}
     >
       <Animated.View
         style={[
           styles.tile,
-          { backgroundColor: color, ...Shadows.button },
+          { backgroundColor: color, ...shadows.button },
           tileStyle,
         ]}
       >
@@ -69,7 +72,7 @@ export function QuickActionTile({ icon, label, color, onPress }: Props) {
 
         <View style={styles.inner}>
           <View style={styles.iconWrapper}>{icon}</View>
-          <Text style={styles.label}>{label}</Text>
+          <Text style={[styles.label, { color: colors.onStrong }]}>{label}</Text>
         </View>
       </Animated.View>
     </TouchableWithoutFeedback>
@@ -105,6 +108,5 @@ const styles = StyleSheet.create({
   label: {
     fontSize: 13,
     fontFamily: Fonts.semiBold,
-    color: "#FFFFFF",
   },
 });

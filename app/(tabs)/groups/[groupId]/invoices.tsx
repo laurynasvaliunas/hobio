@@ -21,19 +21,20 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Card, Avatar, Badge, Button, EmptyState } from "../../../../src/components/ui";
 import { useToast } from "../../../../src/components/ui/Toast";
-import { Colors } from "../../../../src/constants/colors";
 import { useGroupStore } from "../../../../src/stores/groupStore";
 import { useAuthStore } from "../../../../src/stores/authStore";
 import { useMembers } from "../../../../src/hooks/useMembers";
 import type { Organization } from "../../../../src/types/database.types";
 import { useInvoices, type InvoiceWithMember } from "../../../../src/hooks/useInvoices";
 import { formatCurrency, formatDate } from "../../../../src/lib/helpers";
+import { useTheme } from "../../../../src/hooks/useTheme";
 
 interface RevenueChartProps {
   stats: ReturnType<typeof useInvoices>["stats"];
 }
 
 function RevenueChart({ stats }: RevenueChartProps) {
+  const { colors } = useTheme();
   const { t } = useTranslation();
   const paidPercent = stats.totalExpected > 0
     ? (stats.totalReceived / stats.totalExpected) * 100
@@ -41,7 +42,7 @@ function RevenueChart({ stats }: RevenueChartProps) {
 
   return (
     <Card style={{ marginBottom: 16 }}>
-      <Text style={{ fontSize: 15, fontWeight: "700", color: Colors.text.primary, marginBottom: 16 }}>
+      <Text style={{ fontSize: 15, fontWeight: "700", color: colors.text.primary, marginBottom: 16 }}>
         {t("payments.revenueOverview")}
       </Text>
 
@@ -51,7 +52,7 @@ function RevenueChart({ stats }: RevenueChartProps) {
           style={{
             height: 28,
             borderRadius: 14,
-            backgroundColor: Colors.border,
+            backgroundColor: colors.border,
             overflow: "hidden",
             flexDirection: "row",
           }}
@@ -60,7 +61,7 @@ function RevenueChart({ stats }: RevenueChartProps) {
             style={{
               width: `${Math.min(paidPercent, 100)}%`,
               height: "100%",
-              backgroundColor: Colors.secondary.DEFAULT,
+              backgroundColor: colors.strong.secondary,
               borderRadius: 14,
             }}
           />
@@ -72,10 +73,10 @@ function RevenueChart({ stats }: RevenueChartProps) {
             marginTop: 8,
           }}
         >
-          <Text style={{ fontSize: 12, color: Colors.text.secondary }}>
+          <Text style={{ fontSize: 12, color: colors.text.secondary }}>
             {t("payments.collected", { amount: formatCurrency(stats.totalReceived, "EUR") })}
           </Text>
-          <Text style={{ fontSize: 12, color: Colors.text.secondary }}>
+          <Text style={{ fontSize: 12, color: colors.text.secondary }}>
             {t("payments.expected", { amount: formatCurrency(stats.totalExpected, "EUR") })}
           </Text>
         </View>
@@ -86,44 +87,44 @@ function RevenueChart({ stats }: RevenueChartProps) {
         <View
           style={{
             flex: 1,
-            backgroundColor: Colors.secondary.DEFAULT + "15",
+            backgroundColor: colors.secondary.DEFAULT + "15",
             borderRadius: 12,
             padding: 12,
             alignItems: "center",
           }}
         >
-          <Text style={{ fontSize: 22, fontWeight: "800", color: Colors.secondary.DEFAULT }}>
+          <Text style={{ fontSize: 22, fontWeight: "800", color: colors.strong.secondary }}>
             {stats.paidCount}
           </Text>
-          <Text style={{ fontSize: 11, color: Colors.text.secondary, marginTop: 2 }}>{t("common.paid")}</Text>
+          <Text style={{ fontSize: 11, color: colors.text.secondary, marginTop: 2 }}>{t("common.paid")}</Text>
         </View>
         <View
           style={{
             flex: 1,
-            backgroundColor: Colors.warning.DEFAULT + "20",
+            backgroundColor: colors.warning.DEFAULT + "20",
             borderRadius: 12,
             padding: 12,
             alignItems: "center",
           }}
         >
-          <Text style={{ fontSize: 22, fontWeight: "800", color: Colors.warning.dark }}>
+          <Text style={{ fontSize: 22, fontWeight: "800", color: colors.strong.warning }}>
             {stats.unpaidCount}
           </Text>
-          <Text style={{ fontSize: 11, color: Colors.text.secondary, marginTop: 2 }}>{t("common.unpaid")}</Text>
+          <Text style={{ fontSize: 11, color: colors.text.secondary, marginTop: 2 }}>{t("common.unpaid")}</Text>
         </View>
         <View
           style={{
             flex: 1,
-            backgroundColor: Colors.primary.light + "15",
+            backgroundColor: colors.primary.light + "15",
             borderRadius: 12,
             padding: 12,
             alignItems: "center",
           }}
         >
-          <Text style={{ fontSize: 22, fontWeight: "800", color: Colors.primary.DEFAULT }}>
+          <Text style={{ fontSize: 22, fontWeight: "800", color: colors.strong.primary }}>
             {stats.collectionRate}%
           </Text>
-          <Text style={{ fontSize: 11, color: Colors.text.secondary, marginTop: 2 }}>{t("payments.rate")}</Text>
+          <Text style={{ fontSize: 11, color: colors.text.secondary, marginTop: 2 }}>{t("payments.rate")}</Text>
         </View>
       </View>
     </Card>
@@ -137,6 +138,7 @@ interface InvoiceRowProps {
 }
 
 function InvoiceRow({ invoice, isOrganizer, onToggle }: InvoiceRowProps) {
+  const { colors } = useTheme();
   const { t } = useTranslation();
   const isPaid = invoice.status === "paid";
   const isOverdue = invoice.status === "overdue";
@@ -146,16 +148,17 @@ function InvoiceRow({ invoice, isOrganizer, onToggle }: InvoiceRowProps) {
       <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
         <Avatar name={invoice.memberName ?? "?"} size={40} />
         <View style={{ flex: 1 }}>
-          <Text style={{ fontSize: 16, fontWeight: "600", color: Colors.text.primary }}>
+          <Text style={{ fontSize: 16, fontWeight: "600", color: colors.text.primary }}>
             {invoice.memberName}
           </Text>
-          <Text style={{ fontSize: 13, color: Colors.text.secondary }}>
+          <Text style={{ fontSize: 13, color: colors.text.secondary }}>
             {formatCurrency(invoice.amount, invoice.currency)} · {invoice.period_start} → {invoice.period_end}
           </Text>
         </View>
 
         {isOrganizer ? (
           <TouchableOpacity
+            accessibilityRole="button"
             onPress={onToggle}
             activeOpacity={0.7}
             style={{
@@ -166,34 +169,34 @@ function InvoiceRow({ invoice, isOrganizer, onToggle }: InvoiceRowProps) {
               paddingVertical: 8,
               borderRadius: 10,
               backgroundColor: isPaid
-                ? Colors.secondary.DEFAULT + "20"
+                ? colors.secondary.DEFAULT + "20"
                 : isOverdue
-                ? Colors.danger.DEFAULT + "15"
-                : Colors.warning.DEFAULT + "20",
+                ? colors.danger.DEFAULT + "15"
+                : colors.warning.DEFAULT + "20",
               borderWidth: 1.5,
               borderColor: isPaid
-                ? Colors.secondary.DEFAULT
+                ? colors.secondary.DEFAULT
                 : isOverdue
-                ? Colors.danger.DEFAULT + "40"
-                : Colors.warning.dark + "40",
+                ? colors.danger.DEFAULT + "40"
+                : colors.warning.dark + "40",
             }}
           >
             {isPaid ? (
-              <Check size={15} color={Colors.secondary.DEFAULT} strokeWidth={2.5} />
+              <Check size={15} color={colors.strong.secondary} strokeWidth={2.5} />
             ) : isOverdue ? (
-              <AlertTriangle size={15} color={Colors.danger.DEFAULT} />
+              <AlertTriangle size={15} color={colors.strong.danger} />
             ) : (
-              <Clock size={15} color={Colors.warning.dark} />
+              <Clock size={15} color={colors.strong.warning} />
             )}
             <Text
               style={{
                 fontSize: 13,
                 fontWeight: "700",
                 color: isPaid
-                  ? Colors.secondary.DEFAULT
+                  ? colors.strong.secondary
                   : isOverdue
-                  ? Colors.danger.DEFAULT
-                  : Colors.warning.dark,
+                  ? colors.strong.danger
+                  : colors.strong.warning,
               }}
             >
               {isPaid ? t("common.paid") : isOverdue ? t("groups.overdue") : t("common.unpaid")}
@@ -212,6 +215,7 @@ function InvoiceRow({ invoice, isOrganizer, onToggle }: InvoiceRowProps) {
 }
 
 export default function InvoicesScreen() {
+  const { colors } = useTheme();
   const { groupId } = useLocalSearchParams<{ groupId: string }>();
   const router = useRouter();
   const { t } = useTranslation();
@@ -276,7 +280,7 @@ export default function InvoicesScreen() {
   };
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: Colors.background }} edges={["top"]}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }} edges={["top"]}>
       {/* Header */}
       <View
         style={{
@@ -287,14 +291,18 @@ export default function InvoicesScreen() {
           gap: 14,
         }}
       >
-        <TouchableOpacity onPress={() => router.back()}>
-          <ArrowLeft size={24} color={Colors.text.primary} />
+        <TouchableOpacity
+          accessibilityRole="button"
+          accessibilityLabel={t("common.back")}
+          hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+          onPress={() => router.back()}>
+          <ArrowLeft size={24} color={colors.text.primary} />
         </TouchableOpacity>
         <View style={{ flex: 1 }}>
-          <Text style={{ fontSize: 20, fontWeight: "700", color: Colors.text.primary }}>
+          <Text accessibilityRole="header" style={{ fontSize: 20, fontWeight: "700", color: colors.text.primary }}>
             {t("groups.billing")}
           </Text>
-          <Text style={{ fontSize: 13, color: Colors.text.secondary }}>
+          <Text style={{ fontSize: 13, color: colors.text.secondary }}>
             {group?.name}
           </Text>
         </View>
@@ -318,7 +326,7 @@ export default function InvoicesScreen() {
                 onPress={handleGenerate}
                 loading={generating}
                 variant="secondary"
-                icon={<RefreshCw size={16} color="#FFF" />}
+                icon={<RefreshCw size={16} color={colors.onStrong} />}
                 size="sm"
                 style={{ marginBottom: 16 }}
               />
@@ -335,7 +343,7 @@ export default function InvoicesScreen() {
         ListEmptyComponent={
           isLoading ? null : (
             <EmptyState
-              icon={<Receipt size={36} color={Colors.primary.DEFAULT} strokeWidth={1.5} />}
+              icon={<Receipt size={36} color={colors.strong.primary} strokeWidth={1.5} />}
               title={t("groups.noInvoicesTitle")}
               description={
                 isOrganizer

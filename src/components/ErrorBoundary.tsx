@@ -2,6 +2,7 @@ import i18n from "../i18n";
 import React from "react";
 import { View, Text, Pressable } from "react-native";
 import { createLogger } from "../lib/logger";
+import { useTheme } from "../hooks/useTheme";
 
 const log = createLogger("ErrorBoundary");
 
@@ -59,6 +60,8 @@ export class ErrorBoundary extends React.Component<Props, State> {
 }
 
 function DefaultFallback({ error, reset }: { error: Error; reset: () => void }) {
+  // Safe here: the theme lives in a store, not in a provider that may have crashed.
+  const { colors } = useTheme();
   return (
     <View
       style={{
@@ -66,14 +69,14 @@ function DefaultFallback({ error, reset }: { error: Error; reset: () => void }) 
         alignItems: "center",
         justifyContent: "center",
         padding: 24,
-        backgroundColor: "#FBF6F3",
+        backgroundColor: colors.background,
       }}
     >
       <Text
         style={{
           fontSize: 20,
           fontWeight: "700",
-          color: "#2D3436",
+          color: colors.text.primary,
           marginBottom: 8,
           textAlign: "center",
         }}
@@ -83,7 +86,7 @@ function DefaultFallback({ error, reset }: { error: Error; reset: () => void }) 
       <Text
         style={{
           fontSize: 14,
-          color: "#636E72",
+          color: colors.text.secondary,
           marginBottom: 24,
           textAlign: "center",
         }}
@@ -95,13 +98,13 @@ function DefaultFallback({ error, reset }: { error: Error; reset: () => void }) 
         accessibilityLabel={i18n.t("common.tryAgain")}
         onPress={reset}
         style={{
-          backgroundColor: "#D97758",
+          backgroundColor: colors.strong.primary,
           paddingHorizontal: 24,
           paddingVertical: 14,
           borderRadius: 12,
         }}
       >
-        <Text style={{ color: "#FFFFFF", fontWeight: "700", fontSize: 16 }}>
+        <Text style={{ color: colors.onStrong, fontWeight: "700", fontSize: 16 }}>
           {i18n.t("common.tryAgain")}
         </Text>
       </Pressable>

@@ -5,12 +5,12 @@ import { Briefcase, User, Users, ChevronRight, Sparkles } from "lucide-react-nat
 import * as Haptics from "expo-haptics";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Button, ProgressBar } from "../../src/components/ui";
-import { Colors, Shadows } from "../../src/constants/colors";
 import { useAuthStore } from "../../src/stores/authStore";
 import { usePendingInviteStore } from "../../src/stores/pendingInviteStore";
 import { supabase } from "../../src/lib/supabase";
 import type { UserRole } from "../../src/types/database.types";
 import { useTranslation } from "react-i18next";
+import { useTheme } from "../../src/hooks/useTheme";
 
 const { width } = Dimensions.get("window");
 
@@ -24,6 +24,7 @@ interface RoleOption {
 }
 
 export default function SelectRoleScreen() {
+  const { colors, shadows } = useTheme();
   const { t } = useTranslation();
   const router = useRouter();
 
@@ -34,24 +35,24 @@ export default function SelectRoleScreen() {
         icon: Briefcase,
         title: t("onboarding.organizerTitle"),
         description: t("onboarding.organizerDesc"),
-        color: Colors.primary.DEFAULT,
-        gradient: Colors.primary.light,
+        color: colors.strong.primary,
+        gradient: colors.primary.light,
       },
       {
         role: "participant" as const,
         icon: User,
         title: t("onboarding.participantTitle"),
         description: t("onboarding.participantDesc"),
-        color: Colors.secondary.DEFAULT,
-        gradient: Colors.secondary.light,
+        color: colors.strong.secondary,
+        gradient: colors.secondary.light,
       },
       {
         role: "parent" as const,
         icon: Users,
         title: t("onboarding.parentTitle"),
         description: t("onboarding.parentDesc"),
-        color: Colors.accent.DEFAULT,
-        gradient: Colors.accent.light,
+        color: colors.strong.accent,
+        gradient: colors.accent.light,
       },
     ],
     [t]
@@ -192,7 +193,7 @@ export default function SelectRoleScreen() {
 
   return (
     <SafeAreaView
-      style={{ flex: 1, backgroundColor: Colors.background }}
+      style={{ flex: 1, backgroundColor: colors.background }}
       edges={["top", "bottom"]}
     >
       <View
@@ -227,12 +228,12 @@ export default function SelectRoleScreen() {
               marginBottom: 8,
             }}
           >
-            <Sparkles size={22} color={Colors.primary.DEFAULT} />
+            <Sparkles size={22} color={colors.strong.primary} />
             <Text
               style={{
                 fontSize: 14,
                 fontWeight: "600",
-                color: Colors.primary.DEFAULT,
+                color: colors.strong.primary,
                 textTransform: "uppercase",
                 letterSpacing: 1,
               }}
@@ -240,11 +241,11 @@ export default function SelectRoleScreen() {
               {t("onboarding.choosePath")}
             </Text>
           </View>
-          <Text
+          <Text accessibilityRole="header"
             style={{
               fontSize: 30,
               fontWeight: "800",
-              color: Colors.text.primary,
+              color: colors.text.primary,
               marginBottom: 6,
               letterSpacing: -0.5,
             }}
@@ -254,7 +255,7 @@ export default function SelectRoleScreen() {
           <Text
             style={{
               fontSize: 15,
-              color: Colors.text.secondary,
+              color: colors.text.secondary,
               lineHeight: 22,
             }}
           >
@@ -280,6 +281,8 @@ export default function SelectRoleScreen() {
                 }}
               >
                 <TouchableOpacity
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: isSelected }}
                   onPress={() => handleSelect(option.role)}
                   activeOpacity={0.8}
                   style={{
@@ -289,7 +292,7 @@ export default function SelectRoleScreen() {
                     borderRadius: 20,
                     backgroundColor: isSelected
                       ? option.color + "10"
-                      : Colors.surface,
+                      : colors.surface,
                     borderWidth: 2.5,
                     borderColor: isSelected ? option.color : "transparent",
                     gap: 16,
@@ -301,7 +304,7 @@ export default function SelectRoleScreen() {
                           shadowRadius: 12,
                           elevation: 6,
                         }
-                      : Shadows.card),
+                      : shadows.card),
                   }}
                 >
                   <View
@@ -318,7 +321,7 @@ export default function SelectRoleScreen() {
                   >
                     <option.icon
                       size={26}
-                      color={isSelected ? "#FFFFFF" : option.color}
+                      color={isSelected ? colors.onStrong : option.color}
                       strokeWidth={2}
                     />
                   </View>
@@ -327,7 +330,7 @@ export default function SelectRoleScreen() {
                       style={{
                         fontSize: 18,
                         fontWeight: "700",
-                        color: Colors.text.primary,
+                        color: colors.text.primary,
                         marginBottom: 4,
                       }}
                     >
@@ -336,7 +339,7 @@ export default function SelectRoleScreen() {
                     <Text
                       style={{
                         fontSize: 13,
-                        color: Colors.text.secondary,
+                        color: colors.text.secondary,
                         lineHeight: 18,
                       }}
                     >
@@ -354,7 +357,7 @@ export default function SelectRoleScreen() {
                         justifyContent: "center",
                       }}
                     >
-                      <ChevronRight size={16} color="#FFF" strokeWidth={2.5} />
+                      <ChevronRight size={16} color={colors.onStrong} strokeWidth={2.5} />
                     </View>
                   )}
                 </TouchableOpacity>

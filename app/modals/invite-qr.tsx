@@ -7,15 +7,16 @@ import * as Clipboard from "expo-clipboard";
 import QRCode from "react-native-qrcode-svg";
 import { useTranslation } from "react-i18next";
 import { Card } from "../../src/components/ui";
-import { Colors } from "../../src/constants/colors";
 import { supabase } from "../../src/lib/supabase";
 import { createLogger } from "../../src/lib/logger";
+import { useTheme } from "../../src/hooks/useTheme";
 
 const log = createLogger("InviteQR");
 
 type InviteType = "participant" | "parent_with_child" | "assistant";
 
 export default function InviteQrModal() {
+  const { colors } = useTheme();
   const router = useRouter();
   const { t } = useTranslation();
   const { code, name, groupId } = useLocalSearchParams<{
@@ -84,7 +85,7 @@ export default function InviteQrModal() {
 
   return (
     <SafeAreaView
-      style={{ flex: 1, backgroundColor: Colors.background }}
+      style={{ flex: 1, backgroundColor: colors.background }}
       edges={["top"]}
     >
       <View
@@ -95,12 +96,12 @@ export default function InviteQrModal() {
           paddingHorizontal: 20,
           paddingVertical: 14,
           borderBottomWidth: 1,
-          borderBottomColor: Colors.border,
+          borderBottomColor: colors.border,
         }}
       >
         <View style={{ width: 24 }} />
-        <Text
-          style={{ fontSize: 18, fontWeight: "700", color: Colors.text.primary }}
+        <Text accessibilityRole="header"
+          style={{ fontSize: 18, fontWeight: "700", color: colors.text.primary }}
         >
           {t("groups.inviteQrTitle")}
         </Text>
@@ -109,7 +110,7 @@ export default function InviteQrModal() {
           accessibilityLabel={t("common.close")}
           onPress={() => router.back()}
         >
-          <X size={24} color={Colors.text.primary} />
+          <X size={24} color={colors.text.primary} />
         </TouchableOpacity>
       </View>
 
@@ -127,7 +128,7 @@ export default function InviteQrModal() {
             style={{
               fontSize: 20,
               fontWeight: "800",
-              color: Colors.text.primary,
+              color: colors.text.primary,
               textAlign: "center",
             }}
           >
@@ -137,7 +138,7 @@ export default function InviteQrModal() {
         <Text
           style={{
             fontSize: 14,
-            color: Colors.text.secondary,
+            color: colors.text.secondary,
             textAlign: "center",
             paddingHorizontal: 16,
           }}
@@ -149,10 +150,10 @@ export default function InviteQrModal() {
         {/* the legacy callers without groupId just see the default code. */}
         {groupId && (
           <View style={{ width: "100%", paddingHorizontal: 4 }}>
-            <Text style={{ fontSize: 12, fontWeight: "600", color: Colors.text.secondary, marginBottom: 6, textAlign: "center" }}>
+            <Text style={{ fontSize: 12, fontWeight: "600", color: colors.text.secondary, marginBottom: 6, textAlign: "center" }}>
               {t("groups.inviteCodeKind")}
             </Text>
-            <View style={{ flexDirection: "row", backgroundColor: Colors.border, borderRadius: 10, padding: 3 }}>
+            <View style={{ flexDirection: "row", backgroundColor: colors.border, borderRadius: 10, padding: 3 }}>
               {(
                 [
                   { key: "participant" as InviteType, label: t("groups.inviteCodeKindParticipant") },
@@ -163,6 +164,8 @@ export default function InviteQrModal() {
                 const isActive = activeType === opt.key;
                 return (
                   <TouchableOpacity
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: isActive }}
                     key={opt.key}
                     onPress={() => handleGenerate(opt.key)}
                     disabled={generating}
@@ -170,11 +173,11 @@ export default function InviteQrModal() {
                       flex: 1,
                       paddingVertical: 8,
                       borderRadius: 8,
-                      backgroundColor: isActive ? Colors.surface : "transparent",
+                      backgroundColor: isActive ? colors.surface : "transparent",
                       alignItems: "center",
                     }}
                   >
-                    <Text style={{ fontSize: 12, fontWeight: "700", color: isActive ? Colors.primary.DEFAULT : Colors.text.secondary }}>
+                    <Text style={{ fontSize: 12, fontWeight: "700", color: isActive ? colors.strong.primary : colors.text.secondary }}>
                       {opt.label}
                     </Text>
                   </TouchableOpacity>
@@ -183,8 +186,8 @@ export default function InviteQrModal() {
             </View>
             {generating && (
               <View style={{ flexDirection: "row", justifyContent: "center", marginTop: 8, gap: 6, alignItems: "center" }}>
-                <ActivityIndicator size="small" color={Colors.primary.DEFAULT} />
-                <Text style={{ fontSize: 12, color: Colors.text.secondary }}>{t("groups.generating")}</Text>
+                <ActivityIndicator size="small" color={colors.strong.primary} />
+                <Text style={{ fontSize: 12, color: colors.text.secondary }}>{t("groups.generating")}</Text>
               </View>
             )}
           </View>
@@ -195,11 +198,11 @@ export default function InviteQrModal() {
             <QRCode
               value={deepLink}
               size={220}
-              color={Colors.text.primary}
-              backgroundColor={Colors.surface}
+              color={colors.text.primary}
+              backgroundColor={colors.surface}
             />
           ) : (
-            <Text style={{ color: Colors.text.secondary }}>
+            <Text style={{ color: colors.text.secondary }}>
               {t("groups.invalidCode")}
             </Text>
           )}
@@ -210,7 +213,7 @@ export default function InviteQrModal() {
                 fontSize: 28,
                 fontWeight: "800",
                 letterSpacing: 6,
-                color: Colors.primary.DEFAULT,
+                color: colors.strong.primary,
               }}
               accessibilityLabel={inviteCode.split("").join(" ")}
             >
@@ -231,11 +234,11 @@ export default function InviteQrModal() {
               paddingHorizontal: 18,
               paddingVertical: 12,
               borderRadius: 12,
-              backgroundColor: Colors.primary.light + "20",
+              backgroundColor: colors.primary.light + "20",
             }}
           >
-            <Copy size={18} color={Colors.primary.DEFAULT} />
-            <Text style={{ color: Colors.primary.DEFAULT, fontWeight: "700" }}>
+            <Copy size={18} color={colors.strong.primary} />
+            <Text style={{ color: colors.strong.primary, fontWeight: "700" }}>
               {t("common.copy")}
             </Text>
           </TouchableOpacity>
@@ -251,11 +254,11 @@ export default function InviteQrModal() {
               paddingHorizontal: 18,
               paddingVertical: 12,
               borderRadius: 12,
-              backgroundColor: Colors.primary.DEFAULT,
+              backgroundColor: colors.strong.primary,
             }}
           >
-            <Share2 size={18} color="#FFFFFF" />
-            <Text style={{ color: "#FFFFFF", fontWeight: "700" }}>
+            <Share2 size={18} color={colors.onStrong} />
+            <Text style={{ color: colors.onStrong, fontWeight: "700" }}>
               {t("groups.shareInviteCta")}
             </Text>
           </TouchableOpacity>

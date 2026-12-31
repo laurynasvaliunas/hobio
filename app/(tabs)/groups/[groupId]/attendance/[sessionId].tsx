@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { View, Text, TouchableOpacity, FlatList, ActivityIndicator } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
@@ -13,23 +13,24 @@ import {
 import * as Haptics from "expo-haptics";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Card, Avatar, Badge } from "../../../../../src/components/ui";
-import { Colors } from "../../../../../src/constants/colors";
+import type { ThemeColors } from "../../../../../src/constants/colors";
 import { useAuthStore } from "../../../../../src/stores/authStore";
 import { useMembers } from "../../../../../src/hooks/useMembers";
 import { useAttendance, type AttendanceRecord } from "../../../../../src/hooks/useAttendance";
 import { useSessions } from "../../../../../src/hooks/useSessions";
 import { formatDate, formatSessionTime } from "../../../../../src/lib/helpers";
 import type { AttendanceStatus } from "../../../../../src/types/database.types";
+import { useTheme } from "../../../../../src/hooks/useTheme";
 
-const STATUS_CONFIG: Record<
+const makeStatusConfig = (colors: ThemeColors): Record<
   AttendanceStatus,
   { color: string; bg: string; icon: React.ComponentType<{ size: number; color: string; strokeWidth: number }> }
-> = {
-  present: { color: Colors.secondary.DEFAULT, bg: Colors.secondary.DEFAULT + "20", icon: Check },
-  absent: { color: Colors.danger.DEFAULT, bg: Colors.danger.DEFAULT + "15", icon: X },
-  late: { color: Colors.warning.dark, bg: Colors.warning.DEFAULT + "25", icon: Clock },
-  excused: { color: Colors.primary.DEFAULT, bg: Colors.primary.light + "20", icon: FileText },
-};
+> => ({
+  present: { color: colors.strong.secondary, bg: colors.secondary.DEFAULT + "20", icon: Check },
+  absent: { color: colors.strong.danger, bg: colors.danger.DEFAULT + "15", icon: X },
+  late: { color: colors.strong.warning, bg: colors.warning.DEFAULT + "25", icon: Clock },
+  excused: { color: colors.strong.primary, bg: colors.primary.light + "20", icon: FileText },
+});
 
 const STATUSES: AttendanceStatus[] = ["present", "absent", "late", "excused"];
 
@@ -40,6 +41,8 @@ function AttendanceRow({
   record: AttendanceRecord;
   onToggle: (status: AttendanceStatus) => void;
 }) {
+  const { colors } = useTheme();
+  const STATUS_CONFIG = useMemo(() => makeStatusConfig(colors), [colors]);
   const { t } = useTranslation();
   const name =
     record.member.profile?.full_name ??
@@ -62,13 +65,13 @@ function AttendanceRow({
               style={{
                 fontSize: 16,
                 fontWeight: "600",
-                color: Colors.text.primary,
+                color: colors.text.primary,
               }}
             >
               {name}
             </Text>
             {record.member.child && (
-              <Text style={{ fontSize: 12, color: Colors.text.secondary }}>
+              <Text style={{ fontSize: 12, color: colors.text.secondary }}>
                 {t("common.child")}
               </Text>
             )}
@@ -98,6 +101,8 @@ function AttendanceRow({
 
             return (
               <TouchableOpacity
+                accessibilityRole="button"
+                accessibilityState={{ selected: isActive }}
                 key={status}
                 onPress={() => onToggle(status)}
                 activeOpacity={0.7}
@@ -109,21 +114,21 @@ function AttendanceRow({
                   gap: 4,
                   paddingVertical: 10,
                   borderRadius: 10,
-                  backgroundColor: isActive ? config.bg : Colors.border + "80",
+                  backgroundColor: isActive ? config.bg : colors.border + "80",
                   borderWidth: isActive ? 1.5 : 0,
                   borderColor: isActive ? config.color : "transparent",
                 }}
               >
                 <config.icon
                   size={14}
-                  color={isActive ? config.color : Colors.text.secondary}
+                  color={isActive ? config.color : colors.text.secondary}
                   strokeWidth={2.5}
                 />
                 <Text
                   style={{
                     fontSize: 11,
                     fontWeight: "600",
-                    color: isActive ? config.color : Colors.text.secondary,
+                    color: isActive ? config.color : colors.text.secondary,
                   }}
                 >
                   {t(`attendance.${status}`)}
@@ -138,6 +143,7 @@ function AttendanceRow({
 }
 
 export default function AttendanceScreen() {
+  const { colors } = useTheme();
   const { t } = useTranslation();
   const { groupId, sessionId } = useLocalSearchParams<{
     groupId: string;
@@ -182,7 +188,7 @@ export default function AttendanceScreen() {
 
   return (
     <SafeAreaView
-      style={{ flex: 1, backgroundColor: Colors.background }}
+      style={{ flex: 1, backgroundColor: colors.background }}
       edges={["top"]}
     >
       {/* Header */}
@@ -191,21 +197,25 @@ export default function AttendanceScreen() {
           paddingHorizontal: 20,
           paddingVertical: 14,
           borderBottomWidth: 1,
-          borderBottomColor: Colors.border,
+          borderBottomColor: colors.border,
         }}
       >
         <View style={{ flexDirection: "row", alignItems: "center", gap: 14 }}>
-          <TouchableOpacity onPress={() => router.back()}>
-            <ArrowLeft size={24} color={Colors.text.primary} />
+          <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityLabel={t("common.back")}
+            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+            onPress={() => router.back()}>
+            <ArrowLeft size={24} color={colors.text.primary} />
           </TouchableOpacity>
           <View style={{ flex: 1 }}>
-            <Text
-              style={{ fontSize: 20, fontWeight: "700", color: Colors.text.primary }}
+            <Text accessibilityRole="header"
+              style={{ fontSize: 20, fontWeight: "700", color: colors.text.primary }}
             >
               {t("attendance.title")}
             </Text>
             {session && (
-              <Text style={{ fontSize: 13, color: Colors.text.secondary }}>
+              <Text style={{ fontSize: 13, color: colors.text.secondary }}>
                 {formatDate(session.starts_at)}{" "}
                 {formatSessionTime(session.starts_at, session.ends_at)}
               </Text>
@@ -216,18 +226,18 @@ export default function AttendanceScreen() {
               flexDirection: "row",
               alignItems: "center",
               gap: 4,
-              backgroundColor: Colors.secondary.DEFAULT + "20",
+              backgroundColor: colors.secondary.DEFAULT + "20",
               paddingHorizontal: 10,
               paddingVertical: 4,
               borderRadius: 12,
             }}
           >
-            <UserCheck size={14} color={Colors.secondary.DEFAULT} />
+            <UserCheck size={14} color={colors.strong.secondary} />
             <Text
               style={{
                 fontSize: 13,
                 fontWeight: "700",
-                color: Colors.secondary.DEFAULT,
+                color: colors.strong.secondary,
               }}
             >
               {stats.present + stats.late}/{stats.total}
@@ -244,10 +254,10 @@ export default function AttendanceScreen() {
                   width: 8,
                   height: 8,
                   borderRadius: 4,
-                  backgroundColor: Colors.secondary.DEFAULT,
+                  backgroundColor: colors.strong.secondary,
                 }}
               />
-              <Text style={{ fontSize: 12, color: Colors.text.secondary }}>
+              <Text style={{ fontSize: 12, color: colors.text.secondary }}>
                 {t("attendance.presentCount", { count: stats.present })}
               </Text>
             </View>
@@ -257,10 +267,10 @@ export default function AttendanceScreen() {
                   width: 8,
                   height: 8,
                   borderRadius: 4,
-                  backgroundColor: Colors.danger.DEFAULT,
+                  backgroundColor: colors.strong.danger,
                 }}
               />
-              <Text style={{ fontSize: 12, color: Colors.text.secondary }}>
+              <Text style={{ fontSize: 12, color: colors.text.secondary }}>
                 {t("attendance.absentCount", { count: stats.absent })}
               </Text>
             </View>
@@ -270,10 +280,10 @@ export default function AttendanceScreen() {
                   width: 8,
                   height: 8,
                   borderRadius: 4,
-                  backgroundColor: Colors.warning.DEFAULT,
+                  backgroundColor: colors.strong.warning,
                 }}
               />
-              <Text style={{ fontSize: 12, color: Colors.text.secondary }}>
+              <Text style={{ fontSize: 12, color: colors.text.secondary }}>
                 {t("attendance.lateCount", { count: stats.late })}
               </Text>
             </View>
@@ -283,10 +293,10 @@ export default function AttendanceScreen() {
                   width: 8,
                   height: 8,
                   borderRadius: 4,
-                  backgroundColor: Colors.border,
+                  backgroundColor: colors.border,
                 }}
               />
-              <Text style={{ fontSize: 12, color: Colors.text.secondary }}>
+              <Text style={{ fontSize: 12, color: colors.text.secondary }}>
                 {t("attendance.unmarkedCount", { count: stats.unmarked })}
               </Text>
             </View>
@@ -297,7 +307,7 @@ export default function AttendanceScreen() {
       {/* Attendance list */}
       {isLoading ? (
         <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
-          <ActivityIndicator size="large" color={Colors.primary.DEFAULT} />
+          <ActivityIndicator size="large" color={colors.strong.primary} />
         </View>
       ) : (
         <FlatList

@@ -14,12 +14,13 @@ import * as AppleAuthentication from "expo-apple-authentication";
 import { useRouter } from "expo-router";
 import { Mail, Lock, UserIcon, ArrowLeft, ShieldCheck, CheckCircle, Check } from "lucide-react-native";
 import { ScreenWrapper, Button, Input } from "../../src/components/ui";
-import { Colors, Shadows } from "../../src/constants/colors";
 import { useAuthStore } from "../../src/stores/authStore";
 import { getSignUpSchema } from "../../src/lib/validations";
 import { useTranslation } from "react-i18next";
+import { useTheme } from "../../src/hooks/useTheme";
 
 export default function SignUpScreen() {
+  const { colors, shadows } = useTheme();
   const { t } = useTranslation();
   const router = useRouter();
   const signUp = useAuthStore((s) => s.signUp);
@@ -165,19 +166,19 @@ export default function SignUpScreen() {
               width: 88,
               height: 88,
               borderRadius: 44,
-              backgroundColor: Colors.secondary.DEFAULT + "15",
+              backgroundColor: colors.secondary.DEFAULT + "15",
               alignItems: "center",
               justifyContent: "center",
-              ...Shadows.card,
+              ...shadows.card,
             }}
           >
-            <CheckCircle size={44} color={Colors.secondary.DEFAULT} />
+            <CheckCircle size={44} color={colors.strong.secondary} />
           </View>
-          <Text
+          <Text accessibilityRole="header"
             style={{
               fontSize: 24,
               fontWeight: "800",
-              color: Colors.text.primary,
+              color: colors.text.primary,
               textAlign: "center",
               letterSpacing: -0.3,
             }}
@@ -187,7 +188,7 @@ export default function SignUpScreen() {
           <Text
             style={{
               fontSize: 15,
-              color: Colors.text.secondary,
+              color: colors.text.secondary,
               textAlign: "center",
               lineHeight: 22,
               maxWidth: 300,
@@ -223,12 +224,13 @@ export default function SignUpScreen() {
           {/* Back — slides in */}
           <Animated.View style={{ opacity: backAnim, transform: [{ translateX: backX }], marginBottom: 32 }}>
             <TouchableOpacity
+              accessibilityRole="button"
               onPress={() => router.back()}
               hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
               style={{ flexDirection: "row", alignItems: "center", gap: 6 }}
             >
-              <ArrowLeft size={20} color={Colors.primary.DEFAULT} strokeWidth={2.5} />
-              <Text style={{ fontSize: 15, fontWeight: "600", color: Colors.primary.DEFAULT }}>{t("common.back")}</Text>
+              <ArrowLeft size={20} color={colors.strong.primary} strokeWidth={2.5} />
+              <Text style={{ fontSize: 15, fontWeight: "600", color: colors.strong.primary }}>{t("common.back")}</Text>
             </TouchableOpacity>
           </Animated.View>
 
@@ -239,10 +241,10 @@ export default function SignUpScreen() {
               style={{ width: 160, height: 64, marginBottom: 20 }}
               resizeMode="contain"
             />
-            <Text style={{ fontSize: 30, fontWeight: "800", color: Colors.text.primary, marginBottom: 8, letterSpacing: -0.5 }}>
+            <Text accessibilityRole="header" style={{ fontSize: 30, fontWeight: "800", color: colors.text.primary, marginBottom: 8, letterSpacing: -0.5 }}>
               {t("auth.signUpTitle")}
             </Text>
-            <Text style={{ fontSize: 16, color: Colors.text.secondary, lineHeight: 24 }}>
+            <Text style={{ fontSize: 16, color: colors.text.secondary, lineHeight: 24 }}>
               {t("auth.signUpSubtitle")}
             </Text>
           </Animated.View>
@@ -260,7 +262,7 @@ export default function SignUpScreen() {
                 autoComplete="name"
                 error={touched.fullName ? errors.fullName : undefined}
                 success={getSuccess("fullName", fullName, 2)}
-                icon={<UserIcon size={20} color={Colors.text.secondary} />}
+                icon={<UserIcon size={20} color={colors.text.secondary} />}
               />
             </Animated.View>
             <Animated.View style={{ opacity: f2Anim, transform: [{ translateX: f2X }] }}>
@@ -275,7 +277,7 @@ export default function SignUpScreen() {
                 autoComplete="email"
                 error={touched.email ? errors.email : undefined}
                 success={getSuccess("email", email)}
-                icon={<Mail size={20} color={Colors.text.secondary} />}
+                icon={<Mail size={20} color={colors.text.secondary} />}
               />
             </Animated.View>
             <Animated.View style={{ opacity: f3Anim, transform: [{ translateX: f3X }] }}>
@@ -294,7 +296,7 @@ export default function SignUpScreen() {
                 passwordRules={Platform.OS === "ios" ? "minlength: 12; required: lower; required: upper; required: digit; required: special;" : undefined}
                 error={touched.password ? errors.password : undefined}
                 success={getSuccess("password", password, 6)}
-                icon={<Lock size={20} color={Colors.text.secondary} />}
+                icon={<Lock size={20} color={colors.text.secondary} />}
               />
             </Animated.View>
             <Animated.View style={{ opacity: f4Anim, transform: [{ translateX: f4X }] }}>
@@ -313,7 +315,7 @@ export default function SignUpScreen() {
                 passwordRules={Platform.OS === "ios" ? "minlength: 12; required: lower; required: upper; required: digit; required: special;" : undefined}
                 error={touched.confirmPassword ? errors.confirmPassword : undefined}
                 success={getSuccess("confirmPassword", confirmPassword, 6)}
-                icon={<ShieldCheck size={20} color={Colors.text.secondary} />}
+                icon={<ShieldCheck size={20} color={colors.text.secondary} />}
               />
             </Animated.View>
           </View>
@@ -321,6 +323,7 @@ export default function SignUpScreen() {
           {/* Terms & Conditions checkbox */}
           <Animated.View style={{ opacity: ctaAnim, transform: [{ translateY: ctaY }] }}>
             <TouchableOpacity
+              accessibilityRole="button"
               activeOpacity={0.7}
               onPress={() => {
                 setAgreedToTerms((v) => !v);
@@ -334,26 +337,26 @@ export default function SignUpScreen() {
                   height: 22,
                   borderRadius: 6,
                   borderWidth: 1.5,
-                  borderColor: termsError ? Colors.danger.DEFAULT : agreedToTerms ? Colors.primary.DEFAULT : Colors.text.secondary,
-                  backgroundColor: agreedToTerms ? Colors.primary.DEFAULT : "transparent",
+                  borderColor: termsError ? colors.danger.DEFAULT : agreedToTerms ? colors.primary.DEFAULT : colors.text.secondary,
+                  backgroundColor: agreedToTerms ? colors.strong.primary : "transparent",
                   alignItems: "center",
                   justifyContent: "center",
                   marginTop: 1,
                 }}
               >
-                {agreedToTerms && <Check size={14} color="#fff" strokeWidth={3} />}
+                {agreedToTerms && <Check size={14} color={colors.onStrong} strokeWidth={3} />}
               </View>
-              <Text style={{ flex: 1, fontSize: 13, color: termsError ? Colors.danger.DEFAULT : Colors.text.secondary, lineHeight: 20 }}>
+              <Text style={{ flex: 1, fontSize: 13, color: termsError ? colors.strong.danger : colors.text.secondary, lineHeight: 20 }}>
                 {t("auth.termsPrefix")}{" "}
                 <Text
-                  style={{ color: Colors.primary.DEFAULT, fontWeight: "600", textDecorationLine: "underline" }}
+                  style={{ color: colors.strong.primary, fontWeight: "600", textDecorationLine: "underline" }}
                   onPress={() => router.push("/(legal)/terms" as never)}
                 >
                   {t("auth.termsLink")}
                 </Text>
                 {" "}{t("auth.termsAnd")}{" "}
                 <Text
-                  style={{ color: Colors.primary.DEFAULT, fontWeight: "600", textDecorationLine: "underline" }}
+                  style={{ color: colors.strong.primary, fontWeight: "600", textDecorationLine: "underline" }}
                   onPress={() => router.push("/(legal)/privacy" as never)}
                 >
                   {t("auth.privacyLink")}
@@ -385,9 +388,11 @@ export default function SignUpScreen() {
 
           {/* Footer */}
           <Animated.View style={{ flexDirection: "row", justifyContent: "center", marginTop: 24, gap: 4, opacity: footAnim }}>
-            <Text style={{ fontSize: 14, color: Colors.text.secondary }}>{t("auth.hasAccount")}</Text>
-            <TouchableOpacity onPress={() => router.replace("/(auth)/sign-in")}>
-              <Text style={{ fontSize: 14, fontWeight: "700", color: Colors.primary.DEFAULT }}>{t("common.signIn")}</Text>
+            <Text style={{ fontSize: 14, color: colors.text.secondary }}>{t("auth.hasAccount")}</Text>
+            <TouchableOpacity
+              accessibilityRole="button"
+              onPress={() => router.replace("/(auth)/sign-in")}>
+              <Text style={{ fontSize: 14, fontWeight: "700", color: colors.strong.primary }}>{t("common.signIn")}</Text>
             </TouchableOpacity>
           </Animated.View>
         </ScrollView>

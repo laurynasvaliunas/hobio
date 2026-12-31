@@ -13,7 +13,6 @@ import { ArrowLeft, LogIn, CheckCircle, Clock, UserPlus } from "lucide-react-nat
 import * as Haptics from "expo-haptics";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Button, Input, Card, PaperPlaneAnimation } from "../../src/components/ui";
-import { Colors } from "../../src/constants/colors";
 import { Fonts } from "../../src/constants/fonts";
 import { useAuthStore } from "../../src/stores/authStore";
 import { usePendingInviteStore } from "../../src/stores/pendingInviteStore";
@@ -21,6 +20,7 @@ import { supabase } from "../../src/lib/supabase";
 import { normalizeInviteCode } from "../../src/lib/authGuards";
 import { createLogger } from "../../src/lib/logger";
 import type { Group } from "../../src/types/database.types";
+import { useTheme } from "../../src/hooks/useTheme";
 
 const log = createLogger("Join");
 
@@ -37,6 +37,7 @@ interface InviteMeta {
 }
 
 export default function JoinGroupScreen() {
+  const { colors } = useTheme();
   const { code } = useLocalSearchParams<{ code: string }>();
   const router = useRouter();
   const { t } = useTranslation();
@@ -154,7 +155,7 @@ export default function JoinGroupScreen() {
 
     return (
       <SafeAreaView
-        style={{ flex: 1, backgroundColor: Colors.background }}
+        style={{ flex: 1, backgroundColor: colors.background }}
         edges={["top", "bottom"]}
       >
         {/* Paper-plane celebration animation */}
@@ -178,24 +179,24 @@ export default function JoinGroupScreen() {
               height: 80,
               borderRadius: 40,
               backgroundColor: isPending
-                ? Colors.warning.DEFAULT + "20"
-                : Colors.secondary.DEFAULT + "20",
+                ? colors.warning.DEFAULT + "20"
+                : colors.secondary.DEFAULT + "20",
               alignItems: "center",
               justifyContent: "center",
               marginBottom: 8,
             }}
           >
             {isPending ? (
-              <Clock size={40} color={Colors.warning.dark} />
+              <Clock size={40} color={colors.strong.warning} />
             ) : (
-              <CheckCircle size={40} color={Colors.secondary.DEFAULT} />
+              <CheckCircle size={40} color={colors.strong.secondary} />
             )}
           </View>
           <Text
             style={{
               fontSize: 24,
               fontFamily: Fonts.extraBold,
-              color: Colors.text.primary,
+              color: colors.text.primary,
               textAlign: "center",
             }}
           >
@@ -205,7 +206,7 @@ export default function JoinGroupScreen() {
             style={{
               fontSize: 16,
               fontFamily: Fonts.regular,
-              color: Colors.text.secondary,
+              color: colors.text.secondary,
               textAlign: "center",
               lineHeight: 24,
             }}
@@ -229,7 +230,7 @@ export default function JoinGroupScreen() {
 
   return (
     <SafeAreaView
-      style={{ flex: 1, backgroundColor: Colors.background }}
+      style={{ flex: 1, backgroundColor: colors.background }}
       edges={["top"]}
     >
       <KeyboardAvoidingView
@@ -247,16 +248,18 @@ export default function JoinGroupScreen() {
             }}
           >
             <TouchableOpacity
+              accessibilityRole="button"
+              accessibilityLabel={t("common.back")}
               onPress={() => router.back()}
               hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
             >
-              <ArrowLeft size={24} color={Colors.text.primary} />
+              <ArrowLeft size={24} color={colors.text.primary} />
             </TouchableOpacity>
-            <Text
+            <Text accessibilityRole="header"
               style={{
                 fontSize: 20,
                 fontWeight: "700",
-                color: Colors.text.primary,
+                color: colors.text.primary,
               }}
             >
               {t("groups.joinAGroup")}
@@ -269,21 +272,21 @@ export default function JoinGroupScreen() {
                 width: 64,
                 height: 64,
                 borderRadius: 18,
-                backgroundColor: Colors.secondary.DEFAULT + "20",
+                backgroundColor: colors.secondary.DEFAULT + "20",
                 alignItems: "center",
                 justifyContent: "center",
                 alignSelf: "center",
                 marginBottom: 24,
               }}
             >
-              <LogIn size={30} color={Colors.secondary.DEFAULT} />
+              <LogIn size={30} color={colors.strong.secondary} />
             </View>
 
-            <Text
+            <Text accessibilityRole="header"
               style={{
                 fontSize: 22,
                 fontWeight: "700",
-                color: Colors.text.primary,
+                color: colors.text.primary,
                 textAlign: "center",
                 marginBottom: 8,
               }}
@@ -293,7 +296,7 @@ export default function JoinGroupScreen() {
             <Text
               style={{
                 fontSize: 15,
-                color: Colors.text.secondary,
+                color: colors.text.secondary,
                 textAlign: "center",
                 marginBottom: 8,
                 lineHeight: 22,
@@ -304,7 +307,7 @@ export default function JoinGroupScreen() {
             <Text
               style={{
                 fontSize: 13,
-                color: Colors.text.secondary,
+                color: colors.text.secondary,
                 textAlign: "center",
                 marginBottom: 32,
               }}
@@ -330,7 +333,7 @@ export default function JoinGroupScreen() {
             {/* Preview card — shows when the code resolves to a real group. */}
             {meta && !meta.is_revoked && !meta.is_expired && !meta.is_full && (
               <Card style={{ marginBottom: 16, padding: 14 }}>
-                <Text style={{ fontSize: 13, color: Colors.text.secondary, marginBottom: 4 }}>
+                <Text style={{ fontSize: 13, color: colors.text.secondary, marginBottom: 4 }}>
                   {t("groups.joiningAs", {
                     role: meta.invite_type === "parent_with_child"
                       ? t("groups.roleParent")
@@ -339,23 +342,23 @@ export default function JoinGroupScreen() {
                       : t("groups.roleParticipant"),
                   })}
                 </Text>
-                <Text style={{ fontSize: 17, fontWeight: "700", color: Colors.text.primary }}>
+                <Text style={{ fontSize: 17, fontWeight: "700", color: colors.text.primary }}>
                   {meta.group_name}
                 </Text>
               </Card>
             )}
             {meta && meta.is_revoked && (
-              <Text style={{ color: Colors.danger.DEFAULT, textAlign: "center", marginBottom: 12 }}>
+              <Text style={{ color: colors.strong.danger, textAlign: "center", marginBottom: 12 }}>
                 {t("groups.codeRevoked")}
               </Text>
             )}
             {meta && meta.is_expired && (
-              <Text style={{ color: Colors.danger.DEFAULT, textAlign: "center", marginBottom: 12 }}>
+              <Text style={{ color: colors.strong.danger, textAlign: "center", marginBottom: 12 }}>
                 {t("groups.codeExpired")}
               </Text>
             )}
             {meta && meta.is_full && (
-              <Text style={{ color: Colors.danger.DEFAULT, textAlign: "center", marginBottom: 12 }}>
+              <Text style={{ color: colors.strong.danger, textAlign: "center", marginBottom: 12 }}>
                 {t("groups.groupFull")}
               </Text>
             )}
@@ -373,6 +376,7 @@ export default function JoinGroupScreen() {
             />
             {!session && (
               <TouchableOpacity
+                accessibilityRole="button"
                 onPress={async () => {
                   const c = normalizeInviteCode(inviteCode);
                   if (c) await setPendingCode(c);
@@ -380,7 +384,7 @@ export default function JoinGroupScreen() {
                 }}
                 style={{ marginTop: 16, alignItems: "center" }}
               >
-                <Text style={{ fontSize: 14, color: Colors.primary.DEFAULT, fontWeight: "600" }}>
+                <Text style={{ fontSize: 14, color: colors.strong.primary, fontWeight: "600" }}>
                   {t("groups.alreadyHaveAccountSignIn")}
                 </Text>
               </TouchableOpacity>

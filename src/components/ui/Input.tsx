@@ -8,6 +8,7 @@ import {
   type ViewStyle,
 } from "react-native";
 import { Eye, EyeOff, Check, AlertCircle } from "lucide-react-native";
+import { useTranslation } from "react-i18next";
 import { useTheme } from "../../hooks/useTheme";
 import { Fonts } from "../../constants/fonts";
 
@@ -32,6 +33,7 @@ export function Input({
   ...rest
 }: Props) {
   const { colors } = useTheme();
+  const { t } = useTranslation();
   const [focused, setFocused] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
@@ -45,9 +47,9 @@ export function Input({
 
   const feedbackMessage = error || success || hint;
   const feedbackColor = error
-    ? colors.danger.DEFAULT
+    ? colors.strong.danger
     : success
-    ? colors.secondary.DEFAULT
+    ? colors.strong.secondary
     : colors.text.secondary;
 
   return (
@@ -67,8 +69,8 @@ export function Input({
       <View
         style={{
           flexDirection: "row",
-          alignItems: "center",
-          height: 52,
+          alignItems: rest.multiline ? "flex-start" : "center",
+          ...(rest.multiline ? { minHeight: 96, paddingVertical: 14 } : { height: 52 }),
           borderWidth: 1.5,
           borderColor,
           borderRadius: 16,
@@ -77,8 +79,10 @@ export function Input({
           gap: 12,
         }}
       >
-        {icon && <View style={{ opacity: 0.5 }}>{icon}</View>}
+        {icon && <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>{icon}</View>}
         <TextInput
+          accessibilityLabel={label}
+          accessibilityHint={error ?? hint}
           {...rest}
           autoCorrect={autoCorrect}
           secureTextEntry={secureTextEntry && !showPassword}
@@ -90,7 +94,7 @@ export function Input({
             setFocused(false);
             rest.onBlur?.(e);
           }}
-          placeholderTextColor={colors.text.secondary + "80"}
+          placeholderTextColor={colors.text.secondary}
           style={[
             {
               flex: 1,
@@ -99,7 +103,7 @@ export function Input({
               fontSize: 16,
               fontFamily: Fonts.regular,
               color: colors.text.primary,
-              height: "100%",
+              ...(rest.multiline ? { minHeight: 64, textAlignVertical: "top" as const } : { height: "100%" as const }),
             },
             rest.style,
           ]}
@@ -108,6 +112,8 @@ export function Input({
           <TouchableOpacity
             style={{ flexShrink: 0 }}
             onPress={() => setShowPassword(!showPassword)}
+            accessibilityRole="button"
+            accessibilityLabel={showPassword ? t("common.hidePassword") : t("common.showPassword")}
             hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
           >
             {showPassword ? (
@@ -118,14 +124,15 @@ export function Input({
           </TouchableOpacity>
         )}
         {!secureTextEntry && error && (
-          <AlertCircle size={18} color={colors.danger.DEFAULT} />
+          <AlertCircle size={18} color={colors.strong.danger} />
         )}
         {!secureTextEntry && success && !error && (
-          <Check size={18} color={colors.secondary.DEFAULT} strokeWidth={2.5} />
+          <Check size={18} color={colors.strong.secondary} strokeWidth={2.5} />
         )}
       </View>
       {feedbackMessage && (
         <Text
+          accessibilityLiveRegion="polite"
           style={{
             fontSize: 12,
             color: feedbackColor,

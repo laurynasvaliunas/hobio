@@ -11,7 +11,6 @@ import {
   QuickActionTile,
   Card,
 } from "../../../src/components/ui";
-import { Colors, Shadows } from "../../../src/constants/colors";
 import { Fonts } from "../../../src/constants/fonts";
 import { useTheme } from "../../../src/hooks/useTheme";
 import { useAuthStore } from "../../../src/stores/authStore";
@@ -28,7 +27,7 @@ export default function HomeScreen() {
   const { groups, fetchMyGroups, fetchMyOrganizations } = useGroupStore();
   const { unreadCount, fetchNotifications } = useNotificationStore();
   const router = useRouter();
-  const { colors } = useTheme();
+  const { colors, shadows } = useTheme();
   const { t } = useTranslation();
 
   const isOrganizer = profile?.role === "organizer";
@@ -155,6 +154,8 @@ export default function HomeScreen() {
           <View style={{ flexDirection: "row", gap: 10, alignItems: "center" }}>
             {/* Circular bell button with wobble + badge */}
             <TouchableOpacity
+              accessibilityRole="button"
+              accessibilityLabel={unreadCount > 0 ? `${t("notifications.title")}, ${t("notifications.unread", { count: unreadCount })}` : t("notifications.title")}
               onPress={() => router.push("/(tabs)/notifications")}
               style={{
                 width: 40,
@@ -163,7 +164,7 @@ export default function HomeScreen() {
                 backgroundColor: colors.surface,
                 alignItems: "center",
                 justifyContent: "center",
-                ...Shadows.card,
+                ...shadows.card,
               }}
             >
               <Animated.View style={{ transform: [{ rotate: bellRotateDeg }] }}>
@@ -178,20 +179,23 @@ export default function HomeScreen() {
                     minWidth: 17,
                     height: 17,
                     borderRadius: 9,
-                    backgroundColor: colors.danger.DEFAULT,
+                    backgroundColor: colors.strong.danger,
                     alignItems: "center",
                     justifyContent: "center",
                     paddingHorizontal: 3,
                   }}
                 >
-                  <Text style={{ fontSize: 10, fontFamily: Fonts.extraBold, color: "#FFF" }}>
+                  <Text style={{ fontSize: 10, fontFamily: Fonts.extraBold, color: colors.onStrong }}>
                     {unreadCount > 9 ? "9+" : unreadCount}
                   </Text>
                 </View>
               )}
             </TouchableOpacity>
 
-            <TouchableOpacity onPress={() => setProfileOpen(true)} activeOpacity={0.7}>
+            <TouchableOpacity
+              accessibilityRole="button"
+              accessibilityLabel={t("common.menu")}
+              onPress={() => setProfileOpen(true)} activeOpacity={0.7}>
               <Avatar name={profile?.full_name ?? "U"} imageUrl={profile?.avatar_url} size={48} />
             </TouchableOpacity>
           </View>
@@ -223,7 +227,7 @@ export default function HomeScreen() {
               }}
             >
               <Text style={{ fontSize: 18 }}>🎯</Text>
-              <Text style={{ fontSize: 14, fontFamily: Fonts.bold, color: colors.secondary.dark }}>
+              <Text style={{ fontSize: 14, fontFamily: Fonts.bold, color: colors.strong.secondary }}>
                 {t("common.activeHobbiesCount", { count: groups.length })}
               </Text>
             </View>
@@ -242,23 +246,23 @@ export default function HomeScreen() {
         >
           {isOrganizer && (
             <QuickActionTile
-              icon={<Plus size={24} color="#FFF" strokeWidth={2.5} />}
+              icon={<Plus size={24} color={colors.onStrong} strokeWidth={2.5} />}
               label={t("groups.newGroup")}
-              color={colors.primary.DEFAULT}
+              color={colors.strong.primary}
               onPress={() => router.push("/modals/create-group")}
             />
           )}
           <QuickActionTile
-            icon={<LogIn size={24} color="#FFF" strokeWidth={2.5} />}
+            icon={<LogIn size={24} color={colors.onStrong} strokeWidth={2.5} />}
             label={t("groups.joinGroup")}
-            color={colors.secondary.DEFAULT}
+            color={colors.strong.secondary}
             onPress={() => router.push("/join/enter")}
           />
           {isParent && (
             <QuickActionTile
-              icon={<Baby size={24} color="#FFF" strokeWidth={2.5} />}
+              icon={<Baby size={24} color={colors.onStrong} strokeWidth={2.5} />}
               label={t("groups.addChild")}
-              color={colors.accent.DEFAULT}
+              color={colors.strong.accent}
               onPress={() => router.push("/modals/add-child")}
             />
           )}
@@ -267,15 +271,16 @@ export default function HomeScreen() {
         {/* ── Today's Schedule ── */}
         <Animated.View style={{ marginBottom: 28, opacity: schedAnim, transform: [{ translateY: schedY }] }}>
           <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 14 }}>
-            <Text style={{ fontSize: 20, fontFamily: Fonts.bold, color: colors.text.primary }}>
+            <Text accessibilityRole="header" style={{ fontSize: 20, fontFamily: Fonts.bold, color: colors.text.primary }}>
               {t("common.todaysSchedule")}
             </Text>
             <TouchableOpacity
+              accessibilityRole="button"
               onPress={() => router.push("/(tabs)/schedule")}
               style={{ flexDirection: "row", alignItems: "center", gap: 2 }}
             >
-              <Text style={{ fontSize: 14, fontFamily: Fonts.semiBold, color: colors.primary.DEFAULT }}>{t("common.seeAll")}</Text>
-              <ChevronRight size={16} color={colors.primary.DEFAULT} />
+              <Text style={{ fontSize: 14, fontFamily: Fonts.semiBold, color: colors.strong.primary }}>{t("common.seeAll")}</Text>
+              <ChevronRight size={16} color={colors.strong.primary} />
             </TouchableOpacity>
           </View>
 
@@ -297,7 +302,7 @@ export default function HomeScreen() {
                     key={session.id}
                     groupName={group?.name ?? t("common.session")}
                     time={formatSessionTime(session.starts_at, session.ends_at)}
-                    color={group?.color ?? colors.primary.DEFAULT}
+                    color={group?.color ?? colors.strong.primary}
                     onPress={() => router.push(`/(tabs)/groups/${session.group_id}` as never)}
                   />
                 );
@@ -309,15 +314,16 @@ export default function HomeScreen() {
         {/* ── My Groups ── */}
         <Animated.View style={{ marginBottom: 28, opacity: groupsAnim, transform: [{ translateY: groupsY }] }}>
           <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 14 }}>
-            <Text style={{ fontSize: 20, fontFamily: Fonts.bold, color: colors.text.primary }}>
+            <Text accessibilityRole="header" style={{ fontSize: 20, fontFamily: Fonts.bold, color: colors.text.primary }}>
               {t("groups.myGroups")}
             </Text>
             <TouchableOpacity
+              accessibilityRole="button"
               onPress={() => router.push("/(tabs)/groups")}
               style={{ flexDirection: "row", alignItems: "center", gap: 2 }}
             >
-              <Text style={{ fontSize: 14, fontFamily: Fonts.semiBold, color: colors.primary.DEFAULT }}>{t("common.seeAll")}</Text>
-              <ChevronRight size={16} color={colors.primary.DEFAULT} />
+              <Text style={{ fontSize: 14, fontFamily: Fonts.semiBold, color: colors.strong.primary }}>{t("common.seeAll")}</Text>
+              <ChevronRight size={16} color={colors.strong.primary} />
             </TouchableOpacity>
           </View>
 
@@ -341,7 +347,7 @@ export default function HomeScreen() {
                       {getSportEmoji("other")}
                     </Text>
                   }
-                  color={group.color ?? Colors.primary.DEFAULT}
+                  color={group.color ?? colors.strong.primary}
                   ageGroup={group.age_group ?? undefined}
                   currency={group.currency ?? "EUR"}
                   price={group.price_per_month ?? undefined}
@@ -355,20 +361,20 @@ export default function HomeScreen() {
         {/* ── Quick Stats (organizer only) ── */}
         {isOrganizer && (
           <Animated.View style={{ opacity: statsAnim, transform: [{ translateY: statsY }] }}>
-            <Text style={{ fontSize: 20, fontFamily: Fonts.bold, color: colors.text.primary, marginBottom: 14 }}>
+            <Text accessibilityRole="header" style={{ fontSize: 20, fontFamily: Fonts.bold, color: colors.text.primary, marginBottom: 14 }}>
               {t("common.quickStats")}
             </Text>
             <View style={{ flexDirection: "row", gap: 12 }}>
               <Card style={{ flex: 1, alignItems: "center" }}>
-                <Text style={{ fontSize: 28, fontFamily: Fonts.extraBold, color: colors.primary.DEFAULT }}>{groups.length}</Text>
+                <Text style={{ fontSize: 28, fontFamily: Fonts.extraBold, color: colors.strong.primary }}>{groups.length}</Text>
                 <Text style={{ fontSize: 13, color: colors.text.secondary, marginTop: 4 }}>{t("common.groups")}</Text>
               </Card>
               <Card style={{ flex: 1, alignItems: "center" }}>
-                <Text style={{ fontSize: 28, fontFamily: Fonts.extraBold, color: colors.secondary.DEFAULT }}>{todaySessions.length}</Text>
+                <Text style={{ fontSize: 28, fontFamily: Fonts.extraBold, color: colors.strong.secondary }}>{todaySessions.length}</Text>
                 <Text style={{ fontSize: 13, color: colors.text.secondary, marginTop: 4 }}>{t("common.today")}</Text>
               </Card>
               <Card style={{ flex: 1, alignItems: "center" }}>
-                <Text style={{ fontSize: 28, fontFamily: Fonts.extraBold, color: colors.warning.DEFAULT }}>{sessions.filter((s) => !s.is_cancelled).length}</Text>
+                <Text style={{ fontSize: 28, fontFamily: Fonts.extraBold, color: colors.strong.warning }}>{sessions.filter((s) => !s.is_cancelled).length}</Text>
                 <Text style={{ fontSize: 13, color: colors.text.secondary, marginTop: 4 }}>{t("groups.sessions")}</Text>
               </Card>
             </View>

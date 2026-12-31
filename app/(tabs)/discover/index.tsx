@@ -30,7 +30,6 @@ import * as Haptics from "expo-haptics";
 import { SafeAreaView } from "react-native-safe-area-context";
 import MapboxGL from "@rnmapbox/maps";
 import Constants from "expo-constants";
-import { Colors, Shadows } from "../../../src/constants/colors";
 import { Fonts } from "../../../src/constants/fonts";
 import { useAuthStore } from "../../../src/stores/authStore";
 import { useNotificationStore } from "../../../src/stores/notificationStore";
@@ -44,6 +43,8 @@ import {
 } from "../../../src/components/map/FilterDrawer";
 import { PulseMarker } from "../../../src/components/map/PulseMarker";
 import { Card, Badge } from "../../../src/components/ui";
+import { readableOn } from "../../../src/lib/contrast";
+import { useTheme } from "../../../src/hooks/useTheme";
 
 try {
   MapboxGL.setAccessToken(
@@ -71,6 +72,7 @@ const isMapboxAvailable = (() => {
 })();
 
 export default function DiscoverScreen() {
+  const { colors, shadows } = useTheme();
   const profile = useAuthStore((s) => s.profile);
   const { unreadCount } = useNotificationStore();
   const router = useRouter();
@@ -239,12 +241,12 @@ export default function DiscoverScreen() {
 
   if (!isMapboxAvailable) {
     return (
-      <SafeAreaView style={{ flex: 1, backgroundColor: "#FBF6F3", alignItems: "center", justifyContent: "center", padding: 32 }}>
-        <Map size={48} color="#D97758" strokeWidth={1.5} />
-        <Text style={{ fontSize: 20, fontFamily: Fonts.bold, color: "#2D1E17", marginTop: 20, marginBottom: 8, textAlign: "center" }}>
+      <SafeAreaView style={{ flex: 1, backgroundColor: colors.background, alignItems: "center", justifyContent: "center", padding: 32 }}>
+        <Map size={48} color={colors.strong.primary} strokeWidth={1.5} />
+        <Text accessibilityRole="header" style={{ fontSize: 20, fontFamily: Fonts.bold, color: colors.text.primary, marginTop: 20, marginBottom: 8, textAlign: "center" }}>
           {t("discover.mapTitle")}
         </Text>
-        <Text style={{ fontSize: 14, fontFamily: Fonts.regular, color: "#7A6158", textAlign: "center", lineHeight: 22 }}>
+        <Text style={{ fontSize: 14, fontFamily: Fonts.regular, color: colors.text.secondary, textAlign: "center", lineHeight: 22 }}>
           {t("discover.mapUnavailable")}
         </Text>
       </SafeAreaView>
@@ -281,9 +283,12 @@ export default function DiscoverScreen() {
               key={`my-${item.group.id}`}
               coordinate={[item.location.longitude, item.location.latitude]}
             >
-              <TouchableOpacity onPress={() => handleMarkerPress(item.group.id)} activeOpacity={0.8}>
+              <TouchableOpacity
+                accessibilityRole="button"
+                accessibilityLabel={item.group.name}
+                onPress={() => handleMarkerPress(item.group.id)} activeOpacity={0.8}>
                 <PulseMarker
-                  color={Colors.secondary.DEFAULT}
+                  color={colors.strong.secondary}
                   isSelected={selectedGroupId === item.group.id}
                   isMember
                 />
@@ -300,9 +305,12 @@ export default function DiscoverScreen() {
               key={`disc-${item.group.id}`}
               coordinate={[item.location.longitude, item.location.latitude]}
             >
-              <TouchableOpacity onPress={() => handleMarkerPress(item.group.id)} activeOpacity={0.8}>
+              <TouchableOpacity
+                accessibilityRole="button"
+                accessibilityLabel={item.group.name}
+                onPress={() => handleMarkerPress(item.group.id)} activeOpacity={0.8}>
                 <PulseMarker
-                  color={Colors.primary.DEFAULT}
+                  color={colors.strong.primary}
                   isSelected={selectedGroupId === item.group.id}
                   isMember={false}
                 />
@@ -326,18 +334,20 @@ export default function DiscoverScreen() {
         }}
       >
         <TouchableOpacity
+          accessibilityRole="button"
+          accessibilityLabel={unreadCount > 0 ? `${t("notifications.title")}, ${t("notifications.unread", { count: unreadCount })}` : t("notifications.title")}
           onPress={() => router.push("/(tabs)/notifications")}
           style={{
             width: 44,
             height: 44,
             borderRadius: 22,
-            backgroundColor: Colors.surface,
+            backgroundColor: colors.surface,
             alignItems: "center",
             justifyContent: "center",
-            ...Shadows.card,
+            ...shadows.card,
           }}
         >
-          <Bell size={20} color={Colors.text.primary} strokeWidth={2} />
+          <Bell size={20} color={colors.text.primary} strokeWidth={2} />
           {unreadCount > 0 && (
             <View
               style={{
@@ -347,15 +357,16 @@ export default function DiscoverScreen() {
                 width: 10,
                 height: 10,
                 borderRadius: 5,
-                backgroundColor: Colors.danger.DEFAULT,
+                backgroundColor: colors.strong.danger,
                 borderWidth: 2,
-                borderColor: Colors.surface,
+                borderColor: colors.surface,
               }}
             />
           )}
         </TouchableOpacity>
 
         <TouchableOpacity
+          accessibilityRole="button"
           onPress={() => {
             Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
             setShowFilters(true);
@@ -367,16 +378,16 @@ export default function DiscoverScreen() {
             paddingHorizontal: 16,
             paddingVertical: 10,
             borderRadius: 22,
-            backgroundColor: activeFilterCount > 0 ? Colors.primary.DEFAULT : Colors.surface,
-            ...Shadows.card,
+            backgroundColor: activeFilterCount > 0 ? colors.strong.primary : colors.surface,
+            ...shadows.card,
           }}
         >
-          <SlidersHorizontal size={18} color={activeFilterCount > 0 ? "#FFF" : Colors.text.primary} />
+          <SlidersHorizontal size={18} color={activeFilterCount > 0 ? colors.onStrong : colors.text.primary} />
           <Text
             style={{
               fontSize: 14,
               fontFamily: Fonts.semiBold,
-              color: activeFilterCount > 0 ? "#FFF" : Colors.text.primary,
+              color: activeFilterCount > 0 ? colors.onStrong : colors.text.primary,
             }}
           >
             {t("discover.filters")}{activeFilterCount > 0 ? ` (${activeFilterCount})` : ""}
@@ -388,6 +399,7 @@ export default function DiscoverScreen() {
       {hasMoved && (
         <View style={{ position: "absolute", top: Platform.OS === "ios" ? 115 : 95, alignSelf: "center", zIndex: 10 }}>
           <TouchableOpacity
+            accessibilityRole="button"
             onPress={() => {
               Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
               searchThisArea();
@@ -399,12 +411,12 @@ export default function DiscoverScreen() {
               paddingHorizontal: 18,
               paddingVertical: 10,
               borderRadius: 24,
-              backgroundColor: Colors.primary.DEFAULT,
-              ...Shadows.button,
+              backgroundColor: colors.strong.primary,
+              ...shadows.button,
             }}
           >
-            <Search size={16} color="#FFF" />
-            <Text style={{ fontSize: 14, fontFamily: Fonts.bold, color: "#FFF" }}>
+            <Search size={16} color={colors.onStrong} />
+            <Text style={{ fontSize: 14, fontFamily: Fonts.bold, color: colors.onStrong }}>
               {t("discover.searchArea")}
             </Text>
           </TouchableOpacity>
@@ -413,6 +425,8 @@ export default function DiscoverScreen() {
 
       {/* My location button */}
       <TouchableOpacity
+        accessibilityRole="button"
+        accessibilityLabel={t("discover.myLocation")}
         onPress={goToUserLocation}
         style={{
           position: "absolute",
@@ -421,13 +435,13 @@ export default function DiscoverScreen() {
           width: 48,
           height: 48,
           borderRadius: 24,
-          backgroundColor: Colors.surface,
+          backgroundColor: colors.surface,
           alignItems: "center",
           justifyContent: "center",
-          ...Shadows.card,
+          ...shadows.card,
         }}
       >
-        <Navigation size={22} color={Colors.primary.DEFAULT} />
+        <Navigation size={22} color={colors.strong.primary} />
       </TouchableOpacity>
 
       {/* Legend */}
@@ -441,18 +455,18 @@ export default function DiscoverScreen() {
           paddingHorizontal: 12,
           paddingVertical: 8,
           borderRadius: 12,
-          backgroundColor: Colors.surface + "E0",
+          backgroundColor: colors.surface + "E0",
         }}
       >
-        <LegendItem color={Colors.secondary.DEFAULT} icon={<Sprout size={12} color={Colors.secondary.DEFAULT} />} label={t("groups.myGroups")} />
-        <LegendItem color={Colors.primary.DEFAULT} icon={<Send size={12} color={Colors.primary.DEFAULT} />} label={t("groups.legendDiscover")} />
+        <LegendItem color={colors.strong.secondary} icon={<Sprout size={12} color={colors.strong.secondary} />} label={t("groups.myGroups")} />
+        <LegendItem color={colors.strong.primary} icon={<Send size={12} color={colors.strong.primary} />} label={t("groups.legendDiscover")} />
       </View>
 
       {/* Carousel */}
       <View style={{ position: "absolute", bottom: Platform.OS === "ios" ? 100 : 80, left: 0, right: 0 }}>
         {isLoading ? (
           <View style={{ alignItems: "center", paddingVertical: 40 }}>
-            <ActivityIndicator color={Colors.primary.DEFAULT} />
+            <ActivityIndicator color={colors.strong.primary} />
           </View>
         ) : filteredGroups.length === 0 ? (
           <EmptyCarousel />
@@ -508,10 +522,11 @@ export default function DiscoverScreen() {
 // ─── Shared sub-components ──────────────────────────────────
 
 function LegendItem({ color, icon, label }: { color: string; icon: React.ReactNode; label: string }) {
+  const { colors } = useTheme();
   return (
     <View style={{ flexDirection: "row", alignItems: "center", gap: 5 }}>
       {icon}
-      <Text style={{ fontSize: 11, fontFamily: Fonts.semiBold, color: Colors.text.secondary }}>
+      <Text style={{ fontSize: 11, fontFamily: Fonts.semiBold, color: colors.text.secondary }}>
         {label}
       </Text>
     </View>
@@ -519,6 +534,7 @@ function LegendItem({ color, icon, label }: { color: string; icon: React.ReactNo
 }
 
 function EmptyCarousel() {
+  const { colors, shadows } = useTheme();
   const { t } = useTranslation();
   return (
     <View
@@ -527,13 +543,13 @@ function EmptyCarousel() {
         paddingHorizontal: 24,
         paddingVertical: 16,
         borderRadius: 16,
-        backgroundColor: Colors.surface,
-        ...Shadows.card,
+        backgroundColor: colors.surface,
+        ...shadows.card,
       }}
     >
-      <Text style={{ fontSize: 14, fontFamily: Fonts.regular, color: Colors.text.secondary, textAlign: "center" }}>
+      <Text style={{ fontSize: 14, fontFamily: Fonts.regular, color: colors.text.secondary, textAlign: "center" }}>
         {t("discover.none")}{"\n"}
-        <Text style={{ fontFamily: Fonts.semiBold, color: Colors.primary.DEFAULT }}>
+        <Text style={{ fontFamily: Fonts.semiBold, color: colors.strong.primary }}>
           {t("discover.tryOther")}
         </Text>
       </Text>
@@ -542,10 +558,13 @@ function EmptyCarousel() {
 }
 
 function ListCard({ item, onPress }: { item: MapGroup; onPress: () => void }) {
+  const { colors } = useTheme();
   const { t } = useTranslation();
   const { group, location, distance, isMember } = item;
   return (
-    <TouchableOpacity onPress={onPress} activeOpacity={0.7} style={{ marginBottom: 10 }}>
+    <TouchableOpacity
+      accessibilityRole="button"
+      onPress={onPress} activeOpacity={0.7} style={{ marginBottom: 10 }}>
       <Card>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 14 }}>
           <View
@@ -553,18 +572,18 @@ function ListCard({ item, onPress }: { item: MapGroup; onPress: () => void }) {
               width: 48,
               height: 48,
               borderRadius: 14,
-              backgroundColor: group.color || Colors.primary.DEFAULT,
+              backgroundColor: group.color || colors.strong.primary,
               alignItems: "center",
               justifyContent: "center",
             }}
           >
-            {isMember ? <Sprout size={22} color="#FFF" /> : <MapPin size={22} color="#FFF" />}
+            {isMember ? <Sprout size={22} color={readableOn(group.color)} /> : <MapPin size={22} color={readableOn(group.color)} />}
           </View>
           <View style={{ flex: 1 }}>
-            <Text style={{ fontSize: 16, fontFamily: Fonts.bold, color: Colors.text.primary }} numberOfLines={1}>
+            <Text style={{ fontSize: 16, fontFamily: Fonts.bold, color: colors.text.primary }} numberOfLines={1}>
               {group.name}
             </Text>
-            <Text style={{ fontSize: 12, fontFamily: Fonts.regular, color: Colors.text.secondary, marginTop: 2 }} numberOfLines={1}>
+            <Text style={{ fontSize: 12, fontFamily: Fonts.regular, color: colors.text.secondary, marginTop: 2 }} numberOfLines={1}>
               {location.name} · {location.city}
             </Text>
             <View style={{ flexDirection: "row", gap: 6, marginTop: 6 }}>
@@ -580,14 +599,14 @@ function ListCard({ item, onPress }: { item: MapGroup; onPress: () => void }) {
           </View>
           <View style={{ alignItems: "flex-end", gap: 4 }}>
             {distance != null && (
-              <View style={{ paddingHorizontal: 10, paddingVertical: 4, borderRadius: 10, backgroundColor: Colors.primary.light + "20" }}>
-                <Text style={{ fontSize: 12, fontFamily: Fonts.bold, color: Colors.primary.DEFAULT }}>
+              <View style={{ paddingHorizontal: 10, paddingVertical: 4, borderRadius: 10, backgroundColor: colors.primary.light + "20" }}>
+                <Text style={{ fontSize: 12, fontFamily: Fonts.bold, color: colors.strong.primary }}>
                   {formatDistance(distance)}
                 </Text>
               </View>
             )}
             {group.price_per_month != null && (
-              <Text style={{ fontSize: 12, fontFamily: Fonts.semiBold, color: Colors.text.secondary }}>
+              <Text style={{ fontSize: 12, fontFamily: Fonts.semiBold, color: colors.text.secondary }}>
                 {group.currency === "EUR" ? "€" : "$"}{group.price_per_month}{t("common.perMonthShort")}
               </Text>
             )}
@@ -606,10 +625,13 @@ interface CarouselCardProps {
 }
 
 function CarouselCard({ item, isSelected, onPress, onDetail }: CarouselCardProps) {
+  const { colors, shadows } = useTheme();
   const { t } = useTranslation();
   const { group, location, distance, isMember } = item;
   return (
     <TouchableOpacity
+      accessibilityRole="button"
+      accessibilityState={{ selected: isSelected }}
       onPress={onPress}
       onLongPress={onDetail}
       activeOpacity={0.9}
@@ -617,31 +639,31 @@ function CarouselCard({ item, isSelected, onPress, onDetail }: CarouselCardProps
         width: CARD_WIDTH,
         marginRight: CARD_SPACING,
         borderRadius: 20,
-        backgroundColor: Colors.surface,
+        backgroundColor: colors.surface,
         padding: 16,
         borderWidth: isSelected ? 2.5 : 0,
         borderColor: isSelected
-          ? isMember ? Colors.secondary.DEFAULT : Colors.primary.DEFAULT
+          ? isMember ? colors.secondary.DEFAULT : colors.primary.DEFAULT
           : "transparent",
-        ...Shadows.card,
+        ...shadows.card,
         ...(isSelected ? { shadowOpacity: 0.15, elevation: 8 } : {}),
       }}
     >
       <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-          <View style={{ width: 4, height: 32, borderRadius: 2, backgroundColor: group.color || Colors.primary.DEFAULT }} />
+          <View style={{ width: 4, height: 32, borderRadius: 2, backgroundColor: group.color || colors.strong.primary }} />
           <View>
-            <Text style={{ fontSize: 16, fontFamily: Fonts.bold, color: Colors.text.primary }} numberOfLines={1}>
+            <Text style={{ fontSize: 16, fontFamily: Fonts.bold, color: colors.text.primary }} numberOfLines={1}>
               {group.name}
             </Text>
-            <Text style={{ fontSize: 12, fontFamily: Fonts.regular, color: Colors.text.secondary, marginTop: 1 }} numberOfLines={1}>
+            <Text style={{ fontSize: 12, fontFamily: Fonts.regular, color: colors.text.secondary, marginTop: 1 }} numberOfLines={1}>
               {location.name}
             </Text>
           </View>
         </View>
         {distance != null && (
-          <View style={{ paddingHorizontal: 10, paddingVertical: 4, borderRadius: 10, backgroundColor: Colors.primary.light + "20" }}>
-            <Text style={{ fontSize: 12, fontFamily: Fonts.bold, color: Colors.primary.DEFAULT }}>
+          <View style={{ paddingHorizontal: 10, paddingVertical: 4, borderRadius: 10, backgroundColor: colors.primary.light + "20" }}>
+            <Text style={{ fontSize: 12, fontFamily: Fonts.bold, color: colors.strong.primary }}>
               {formatDistance(distance)}
             </Text>
           </View>
@@ -649,26 +671,29 @@ function CarouselCard({ item, isSelected, onPress, onDetail }: CarouselCardProps
       </View>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
         {isMember && (
-          <View style={{ flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 8, backgroundColor: Colors.secondary.DEFAULT + "15" }}>
-            <Star size={12} color={Colors.secondary.DEFAULT} />
-            <Text style={{ fontSize: 11, fontFamily: Fonts.semiBold, color: Colors.secondary.DEFAULT }}>{t("common.joined")}</Text>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 8, backgroundColor: colors.secondary.DEFAULT + "15" }}>
+            <Star size={12} color={colors.strong.secondary} />
+            <Text style={{ fontSize: 11, fontFamily: Fonts.semiBold, color: colors.strong.secondary }}>{t("common.joined")}</Text>
           </View>
         )}
         {group.skill_level && group.skill_level !== "all" && (
-          <View style={{ paddingHorizontal: 8, paddingVertical: 3, borderRadius: 8, backgroundColor: Colors.border + "60" }}>
-            <Text style={{ fontSize: 11, fontFamily: Fonts.medium, color: Colors.text.secondary }}>
+          <View style={{ paddingHorizontal: 8, paddingVertical: 3, borderRadius: 8, backgroundColor: colors.border + "60" }}>
+            <Text style={{ fontSize: 11, fontFamily: Fonts.medium, color: colors.text.secondary }}>
               {t(`skill.${group.skill_level}`)}
             </Text>
           </View>
         )}
         {group.price_per_month != null && (
-          <Text style={{ fontSize: 12, fontFamily: Fonts.semiBold, color: Colors.text.secondary }}>
+          <Text style={{ fontSize: 12, fontFamily: Fonts.semiBold, color: colors.text.secondary }}>
             {group.currency === "EUR" ? "€" : "$"}{group.price_per_month}{t("common.perMonthShort")}
           </Text>
         )}
         <View style={{ flex: 1 }} />
-        <TouchableOpacity onPress={onDetail}>
-          <ChevronDown size={18} color={Colors.text.secondary} />
+        <TouchableOpacity
+          accessibilityRole="button"
+          accessibilityLabel={`${t("groups.details")}: ${group.name}`}
+          onPress={onDetail}>
+          <ChevronDown size={18} color={colors.text.secondary} />
         </TouchableOpacity>
       </View>
     </TouchableOpacity>

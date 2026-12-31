@@ -11,7 +11,6 @@ import {
   Bell,
 } from "lucide-react-native";
 import { ScreenWrapper, Card, EmptyState, Badge } from "../../../src/components/ui";
-import { Colors } from "../../../src/constants/colors";
 import { Fonts } from "../../../src/constants/fonts";
 import { useGroupStore } from "../../../src/stores/groupStore";
 import { useAuthStore } from "../../../src/stores/authStore";
@@ -33,8 +32,10 @@ import { formatSessionTime } from "../../../src/lib/helpers";
 import { getSessionsForDate } from "../../../src/lib/scheduling";
 import type { Session } from "../../../src/types/database.types";
 import { useTranslation } from "react-i18next";
+import { useTheme } from "../../../src/hooks/useTheme";
 
 export default function ScheduleScreen() {
+  const { colors } = useTheme();
   const router = useRouter();
   const { t } = useTranslation();
   const profile = useAuthStore((s) => s.profile);
@@ -66,8 +67,9 @@ export default function ScheduleScreen() {
   const monthStart = startOfMonth(currentMonth);
   const monthEnd = endOfMonth(currentMonth);
   const daysInMonth = eachDayOfInterval({ start: monthStart, end: monthEnd });
-  const startDayOfWeek = getDay(monthStart);
-  const dayNames = [t("schedule.sun"), t("schedule.mon"), t("schedule.tue"), t("schedule.wed"), t("schedule.thu"), t("schedule.fri"), t("schedule.sat")];
+  // Weeks start on Monday, as in the date locales the app uses (lt, en-GB).
+  const startDayOfWeek = (getDay(monthStart) + 6) % 7;
+  const dayNames = [t("schedule.mon"), t("schedule.tue"), t("schedule.wed"), t("schedule.thu"), t("schedule.fri"), t("schedule.sat"), t("schedule.sun")];
 
   // Get sessions for selected date
   const daySessions = getSessionsForDate(sessions, selectedDate);
@@ -91,27 +93,29 @@ export default function ScheduleScreen() {
           <RefreshControl
             refreshing={refreshing}
             onRefresh={onRefresh}
-            tintColor={Colors.primary.DEFAULT}
-            colors={[Colors.primary.DEFAULT]}
+            tintColor={colors.primary.DEFAULT}
+            colors={[colors.primary.DEFAULT]}
           />
         }
       >
         {/* Header with bell */}
         <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 24 }}>
-          <Text
+          <Text accessibilityRole="header"
             style={{
               fontSize: 26,
               fontFamily: Fonts.extraBold,
-              color: Colors.text.primary,
+              color: colors.text.primary,
             }}
           >
             {t("schedule.title")}
           </Text>
           <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityLabel={unreadCount > 0 ? `${t("notifications.title")}, ${t("notifications.unread", { count: unreadCount })}` : t("notifications.title")}
             onPress={() => router.push("/(tabs)/notifications")}
             style={{ position: "relative", padding: 4 }}
           >
-            <Bell size={24} color={Colors.text.primary} strokeWidth={2} />
+            <Bell size={24} color={colors.text.primary} strokeWidth={2} />
             {unreadCount > 0 && (
               <View
                 style={{
@@ -121,13 +125,13 @@ export default function ScheduleScreen() {
                   minWidth: 16,
                   height: 16,
                   borderRadius: 8,
-                  backgroundColor: Colors.danger.DEFAULT,
+                  backgroundColor: colors.strong.danger,
                   alignItems: "center",
                   justifyContent: "center",
                   paddingHorizontal: 3,
                 }}
               >
-                <Text style={{ fontSize: 10, fontFamily: Fonts.extraBold, color: "#FFFFFF" }}>
+                <Text style={{ fontSize: 10, fontFamily: Fonts.extraBold, color: colors.onStrong }}>
                   {unreadCount > 9 ? "9+" : unreadCount}
                 </Text>
               </View>
@@ -145,23 +149,29 @@ export default function ScheduleScreen() {
               marginBottom: 16,
             }}
           >
-            <TouchableOpacity onPress={() => setCurrentMonth(subMonths(currentMonth, 1))}>
-              <ChevronLeft size={24} color={Colors.text.primary} />
+            <TouchableOpacity
+              accessibilityRole="button"
+              accessibilityLabel={t("common.previousMonth")}
+              onPress={() => setCurrentMonth(subMonths(currentMonth, 1))}>
+              <ChevronLeft size={24} color={colors.text.primary} />
             </TouchableOpacity>
             <Text
-              style={{ fontSize: 18, fontWeight: "700", color: Colors.text.primary }}
+              style={{ fontSize: 18, fontWeight: "700", color: colors.text.primary }}
             >
               {format(currentMonth, "LLLL yyyy")}
             </Text>
-            <TouchableOpacity onPress={() => setCurrentMonth(addMonths(currentMonth, 1))}>
-              <ChevronRight size={24} color={Colors.text.primary} />
+            <TouchableOpacity
+              accessibilityRole="button"
+              accessibilityLabel={t("common.nextMonth")}
+              onPress={() => setCurrentMonth(addMonths(currentMonth, 1))}>
+              <ChevronRight size={24} color={colors.text.primary} />
             </TouchableOpacity>
           </View>
 
           <View style={{ flexDirection: "row", marginBottom: 8 }}>
             {dayNames.map((day) => (
               <View key={day} style={{ flex: 1, alignItems: "center" }}>
-                <Text style={{ fontSize: 12, fontWeight: "600", color: Colors.text.secondary }}>
+                <Text style={{ fontSize: 12, fontWeight: "600", color: colors.text.secondary }}>
                   {day}
                 </Text>
               </View>
@@ -179,6 +189,11 @@ export default function ScheduleScreen() {
 
               return (
                 <TouchableOpacity
+                  accessibilityRole="button"
+                  accessibilityLabel={
+                    format(day, "EEEE, PPP") + (hasSession ? `, ${t("schedule.hasSessions")}` : "")
+                  }
+                  accessibilityState={{ selected: isSelected }}
                   key={day.toISOString()}
                   onPress={() => setSelectedDate(day)}
                   style={{
@@ -196,9 +211,9 @@ export default function ScheduleScreen() {
                       alignItems: "center",
                       justifyContent: "center",
                       backgroundColor: isSelected
-                        ? Colors.primary.DEFAULT
+                        ? colors.strong.primary
                         : isCurrentDay
-                        ? Colors.primary.light + "20"
+                        ? colors.primary.light + "20"
                         : "transparent",
                     }}
                   >
@@ -207,10 +222,10 @@ export default function ScheduleScreen() {
                         fontSize: 15,
                         fontWeight: isSelected || isCurrentDay ? "700" : "400",
                         color: isSelected
-                          ? "#FFFFFF"
+                          ? colors.onStrong
                           : isCurrentDay
-                          ? Colors.primary.DEFAULT
-                          : Colors.text.primary,
+                          ? colors.strong.primary
+                          : colors.text.primary,
                       }}
                     >
                       {format(day, "d")}
@@ -223,7 +238,7 @@ export default function ScheduleScreen() {
                           width: 5,
                           height: 5,
                           borderRadius: 3,
-                          backgroundColor: Colors.primary.DEFAULT,
+                          backgroundColor: colors.strong.primary,
                         }}
                       />
                     )}
@@ -239,7 +254,7 @@ export default function ScheduleScreen() {
           style={{
             fontSize: 17,
             fontWeight: "700",
-            color: Colors.text.primary,
+            color: colors.text.primary,
             marginBottom: 14,
           }}
         >
@@ -251,8 +266,8 @@ export default function ScheduleScreen() {
         {daySessions.length === 0 ? (
           <Card>
             <View style={{ alignItems: "center", paddingVertical: 24, gap: 8 }}>
-              <CalendarIcon size={28} color={Colors.primary.light} strokeWidth={1.5} />
-              <Text style={{ fontSize: 14, color: Colors.text.secondary }}>
+              <CalendarIcon size={28} color={colors.primary.light} strokeWidth={1.5} />
+              <Text style={{ fontSize: 14, color: colors.text.secondary }}>
                 {t("schedule.noSessions")}
               </Text>
             </View>
@@ -265,6 +280,7 @@ export default function ScheduleScreen() {
 
               return (
                 <TouchableOpacity
+                  accessibilityRole="button"
                   key={session.id}
                   activeOpacity={0.7}
                   onPress={() =>
@@ -277,7 +293,7 @@ export default function ScheduleScreen() {
                         style={{
                           width: 4,
                           borderRadius: 2,
-                          backgroundColor: group?.color ?? Colors.primary.DEFAULT,
+                          backgroundColor: group?.color ?? colors.strong.primary,
                           alignSelf: "stretch",
                         }}
                       />
@@ -287,7 +303,7 @@ export default function ScheduleScreen() {
                             style={{
                               fontSize: 16,
                               fontWeight: "600",
-                              color: isCancelled ? Colors.text.secondary : Colors.text.primary,
+                              color: isCancelled ? colors.text.secondary : colors.text.primary,
                               textDecorationLine: isCancelled ? "line-through" : "none",
                               flex: 1,
                             }}
@@ -297,13 +313,13 @@ export default function ScheduleScreen() {
                           {isCancelled && <Badge label={t("schedule.cancelled")} variant="danger" />}
                         </View>
                         <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-                          <Clock size={13} color={Colors.text.secondary} />
-                          <Text style={{ fontSize: 14, color: Colors.text.secondary }}>
+                          <Clock size={13} color={colors.text.secondary} />
+                          <Text style={{ fontSize: 14, color: colors.text.secondary }}>
                             {formatSessionTime(session.starts_at, session.ends_at)}
                           </Text>
                         </View>
                         {session.title && (
-                          <Text style={{ fontSize: 13, color: Colors.text.secondary }}>
+                          <Text style={{ fontSize: 13, color: colors.text.secondary }}>
                             {session.title}
                           </Text>
                         )}

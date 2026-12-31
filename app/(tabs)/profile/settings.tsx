@@ -18,8 +18,8 @@ import {
 } from "lucide-react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Card } from "../../../src/components/ui";
-import { Colors, Shadows } from "../../../src/constants/colors";
 import { useAuthStore } from "../../../src/stores/authStore";
+import { useTheme } from "../../../src/hooks/useTheme";
 
 interface SettingsItemProps {
   icon: React.ReactNode;
@@ -31,8 +31,10 @@ interface SettingsItemProps {
 }
 
 function SettingsItem({ icon, title, subtitle, onPress, danger, iconBg }: SettingsItemProps) {
+  const { colors } = useTheme();
   return (
     <TouchableOpacity
+      accessibilityRole="button"
       onPress={onPress}
       activeOpacity={0.6}
       style={{
@@ -47,7 +49,7 @@ function SettingsItem({ icon, title, subtitle, onPress, danger, iconBg }: Settin
           width: 42,
           height: 42,
           borderRadius: 12,
-          backgroundColor: iconBg ?? (danger ? Colors.danger.DEFAULT + "15" : Colors.primary.light + "15"),
+          backgroundColor: iconBg ?? (danger ? colors.danger.DEFAULT + "15" : colors.primary.light + "15"),
           alignItems: "center",
           justifyContent: "center",
         }}
@@ -59,21 +61,22 @@ function SettingsItem({ icon, title, subtitle, onPress, danger, iconBg }: Settin
           style={{
             fontSize: 16,
             fontWeight: "600",
-            color: danger ? Colors.danger.DEFAULT : Colors.text.primary,
+            color: danger ? colors.strong.danger : colors.text.primary,
           }}
         >
           {title}
         </Text>
-        <Text style={{ fontSize: 13, color: Colors.text.secondary, marginTop: 2 }}>
+        <Text style={{ fontSize: 13, color: colors.text.secondary, marginTop: 2 }}>
           {subtitle}
         </Text>
       </View>
-      <ChevronRight size={18} color={Colors.text.secondary} />
+      <ChevronRight size={18} color={colors.text.secondary} />
     </TouchableOpacity>
   );
 }
 
 export default function SettingsScreen() {
+  const { colors } = useTheme();
   const router = useRouter();
   const { t } = useTranslation();
   const profile = useAuthStore((s) => s.profile);
@@ -81,7 +84,7 @@ export default function SettingsScreen() {
   const isParent = profile?.role === "parent";
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: Colors.background }} edges={["top"]}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }} edges={["top"]}>
       {/* Header */}
       <View
         style={{
@@ -92,10 +95,14 @@ export default function SettingsScreen() {
           gap: 14,
         }}
       >
-        <TouchableOpacity onPress={() => router.back()}>
-          <ArrowLeft size={24} color={Colors.text.primary} />
+        <TouchableOpacity
+          accessibilityRole="button"
+          accessibilityLabel={t("common.back")}
+          hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+          onPress={() => router.back()}>
+          <ArrowLeft size={24} color={colors.text.primary} />
         </TouchableOpacity>
-        <Text style={{ fontSize: 22, fontWeight: "700", color: Colors.text.primary }}>
+        <Text accessibilityRole="header" style={{ fontSize: 22, fontWeight: "700", color: colors.text.primary }}>
           {t("common.settings")}
         </Text>
       </View>
@@ -109,7 +116,7 @@ export default function SettingsScreen() {
           style={{
             fontSize: 13,
             fontWeight: "600",
-            color: Colors.text.secondary,
+            color: colors.text.secondary,
             textTransform: "uppercase",
             letterSpacing: 0.8,
             marginBottom: 8,
@@ -121,15 +128,15 @@ export default function SettingsScreen() {
         </Text>
         <Card style={{ marginBottom: 20 }}>
           <SettingsItem
-            icon={<User size={20} color={Colors.primary.DEFAULT} />}
+            icon={<User size={20} color={colors.strong.primary} />}
             title={t("profile.account")}
             subtitle={t("profile.accountSubtitle")}
             onPress={() => router.push("/(tabs)/profile/account" as never)}
           />
           {(isParent) && (
             <SettingsItem
-              icon={<Baby size={20} color={Colors.accent.DEFAULT} />}
-              iconBg={Colors.accent.DEFAULT + "15"}
+              icon={<Baby size={20} color={colors.strong.accent} />}
+              iconBg={colors.accent.DEFAULT + "15"}
               title={t("profile.familyDependents")}
               subtitle={t("profile.familyDependentsSubtitle")}
               onPress={() => router.push("/(tabs)/profile/family" as never)}
@@ -137,8 +144,8 @@ export default function SettingsScreen() {
           )}
           {isOrganizer && (
             <SettingsItem
-              icon={<Building2 size={20} color={Colors.secondary.DEFAULT} />}
-              iconBg={Colors.secondary.DEFAULT + "15"}
+              icon={<Building2 size={20} color={colors.strong.secondary} />}
+              iconBg={colors.secondary.DEFAULT + "15"}
               title={t("profile.organizerPrefs")}
               subtitle={t("profile.organizerPrefsSubtitle")}
               onPress={() => router.push("/(tabs)/profile/organizer-prefs" as never)}
@@ -151,7 +158,7 @@ export default function SettingsScreen() {
           style={{
             fontSize: 13,
             fontWeight: "600",
-            color: Colors.text.secondary,
+            color: colors.text.secondary,
             textTransform: "uppercase",
             letterSpacing: 0.8,
             marginBottom: 8,
@@ -162,8 +169,8 @@ export default function SettingsScreen() {
         </Text>
         <Card style={{ marginBottom: 20 }}>
           <SettingsItem
-            icon={<Bell size={20} color={Colors.warning.dark} />}
-            iconBg={Colors.warning.DEFAULT + "20"}
+            icon={<Bell size={20} color={colors.strong.warning} />}
+            iconBg={colors.warning.DEFAULT + "20"}
             title={t("profile.notifications")}
             subtitle={t("profile.notificationsSubtitle")}
             onPress={() => router.push("/(tabs)/profile/notifications" as never)}
@@ -175,7 +182,7 @@ export default function SettingsScreen() {
           style={{
             fontSize: 13,
             fontWeight: "600",
-            color: Colors.text.secondary,
+            color: colors.text.secondary,
             textTransform: "uppercase",
             letterSpacing: 0.8,
             marginBottom: 8,
@@ -186,21 +193,21 @@ export default function SettingsScreen() {
         </Text>
         <Card style={{ marginBottom: 20 }}>
           <SettingsItem
-            icon={<Shield size={20} color={Colors.primary.DEFAULT} />}
+            icon={<Shield size={20} color={colors.strong.primary} />}
             title={t("profile.security")}
             subtitle={t("profile.securitySubtitle")}
             onPress={() => router.push("/(tabs)/profile/security" as never)}
           />
           <SettingsItem
-            icon={<Palette size={20} color={Colors.accent.DEFAULT} />}
-            iconBg={Colors.accent.DEFAULT + "15"}
+            icon={<Palette size={20} color={colors.strong.accent} />}
+            iconBg={colors.accent.DEFAULT + "15"}
             title={t("profile.appearance")}
             subtitle={t("profile.appearanceSubtitle")}
             onPress={() => router.push("/(tabs)/profile/appearance" as never)}
           />
           <SettingsItem
-            icon={<Languages size={20} color={Colors.secondary.DEFAULT} />}
-            iconBg={Colors.secondary.DEFAULT + "15"}
+            icon={<Languages size={20} color={colors.strong.secondary} />}
+            iconBg={colors.secondary.DEFAULT + "15"}
             title={t("language.title")}
             subtitle={t("language.description")}
             onPress={() => router.push("/(tabs)/profile/language" as never)}
@@ -214,7 +221,7 @@ export default function SettingsScreen() {
               style={{
                 fontSize: 13,
                 fontWeight: "600",
-                color: Colors.text.secondary,
+                color: colors.text.secondary,
                 textTransform: "uppercase",
                 letterSpacing: 0.8,
                 marginBottom: 8,
@@ -225,8 +232,8 @@ export default function SettingsScreen() {
             </Text>
             <Card style={{ marginBottom: 20 }}>
               <SettingsItem
-                icon={<RefreshCw size={20} color={Colors.secondary.DEFAULT} />}
-                iconBg={Colors.secondary.DEFAULT + "15"}
+                icon={<RefreshCw size={20} color={colors.strong.secondary} />}
+                iconBg={colors.secondary.DEFAULT + "15"}
                 title={t("profile.switchWorkspaceSettings")}
                 subtitle={t("profile.switchWorkspaceSettingsSubtitle")}
                 onPress={() => router.push("/(tabs)/profile/switch-role" as never)}
@@ -240,7 +247,7 @@ export default function SettingsScreen() {
           style={{
             fontSize: 13,
             fontWeight: "600",
-            color: Colors.text.secondary,
+            color: colors.text.secondary,
             textTransform: "uppercase",
             letterSpacing: 0.8,
             marginBottom: 8,
@@ -251,13 +258,13 @@ export default function SettingsScreen() {
         </Text>
         <Card>
           <SettingsItem
-            icon={<Download size={20} color={Colors.primary.DEFAULT} />}
+            icon={<Download size={20} color={colors.strong.primary} />}
             title={t("profile.downloadData")}
             subtitle={t("profile.downloadDataSubtitle")}
             onPress={() => router.push("/(tabs)/profile/data-export" as never)}
           />
           <SettingsItem
-            icon={<Trash2 size={20} color={Colors.danger.DEFAULT} />}
+            icon={<Trash2 size={20} color={colors.strong.danger} />}
             title={t("profile.deleteAccount")}
             subtitle={t("profile.deleteAccountSubtitle")}
             onPress={() => router.push("/(tabs)/profile/delete-account" as never)}

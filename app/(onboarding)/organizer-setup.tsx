@@ -17,12 +17,13 @@ import * as Haptics from "expo-haptics";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Button, Input, Card, ProgressBar } from "../../src/components/ui";
 import { useToast } from "../../src/components/ui/Toast";
-import { Colors, Shadows } from "../../src/constants/colors";
 import { SPORT_CATEGORIES } from "../../src/constants/categories";
 import { useAuthStore } from "../../src/stores/authStore";
 import { useGroupStore } from "../../src/stores/groupStore";
+import { useTheme } from "../../src/hooks/useTheme";
 
 export default function OrganizerSetupScreen() {
+  const { colors } = useTheme();
   const { t } = useTranslation();
   const router = useRouter();
   const profile = useAuthStore((s) => s.profile);
@@ -94,7 +95,7 @@ export default function OrganizerSetupScreen() {
 
   return (
     <SafeAreaView
-      style={{ flex: 1, backgroundColor: Colors.background }}
+      style={{ flex: 1, backgroundColor: colors.background }}
       edges={["top"]}
     >
       <KeyboardAvoidingView
@@ -117,11 +118,13 @@ export default function OrganizerSetupScreen() {
 
           {/* Back */}
           <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityLabel={t("common.back")}
             onPress={() => router.back()}
             style={{ marginBottom: 24 }}
             hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
           >
-            <ArrowLeft size={24} color={Colors.text.primary} />
+            <ArrowLeft size={24} color={colors.text.primary} />
           </TouchableOpacity>
 
           {/* Header */}
@@ -131,11 +134,11 @@ export default function OrganizerSetupScreen() {
               style={{ width: 140, height: 56, marginBottom: 16 }}
               resizeMode="contain"
             />
-            <Text
+            <Text accessibilityRole="header"
               style={{
                 fontSize: 28,
                 fontWeight: "800",
-                color: Colors.text.primary,
+                color: colors.text.primary,
                 marginBottom: 8,
                 letterSpacing: -0.5,
               }}
@@ -145,7 +148,7 @@ export default function OrganizerSetupScreen() {
             <Text
               style={{
                 fontSize: 15,
-                color: Colors.text.secondary,
+                color: colors.text.secondary,
                 lineHeight: 22,
               }}
             >
@@ -170,7 +173,7 @@ export default function OrganizerSetupScreen() {
               style={{
                 fontSize: 14,
                 fontWeight: "600",
-                color: Colors.text.primary,
+                color: colors.text.primary,
                 marginBottom: 12,
                 marginLeft: 4,
               }}
@@ -189,6 +192,8 @@ export default function OrganizerSetupScreen() {
                 const isSelected = selectedCategory === cat.key;
                 return (
                   <TouchableOpacity
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: isSelected }}
                     key={cat.key}
                     onPress={() => handleCategorySelect(cat.key)}
                     activeOpacity={0.7}
@@ -197,19 +202,19 @@ export default function OrganizerSetupScreen() {
                       paddingVertical: 10,
                       borderRadius: 20,
                       backgroundColor: isSelected
-                        ? Colors.primary.DEFAULT
-                        : Colors.surface,
+                        ? colors.strong.primary
+                        : colors.surface,
                       borderWidth: 1.5,
                       borderColor: isSelected
-                        ? Colors.primary.DEFAULT
-                        : Colors.border,
+                        ? colors.primary.DEFAULT
+                        : colors.border,
                     }}
                   >
                     <Text
                       style={{
                         fontSize: 14,
                         fontWeight: "600",
-                        color: isSelected ? "#FFFFFF" : Colors.text.primary,
+                        color: isSelected ? colors.onStrong : colors.text.primary,
                       }}
                     >
                       {t(`sports.${cat.key}`)}
@@ -224,7 +229,7 @@ export default function OrganizerSetupScreen() {
               title={t("onboarding.createOrg")}
               onPress={handleCreate}
               loading={loading}
-              icon={<ArrowRight size={18} color="#FFF" />}
+              icon={<ArrowRight size={18} color={colors.onStrong} />}
             />
             <Button
               title={t("common.skipForNow")}

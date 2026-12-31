@@ -13,12 +13,12 @@ import {
 } from "lucide-react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Card, Badge, EmptyState, Button, ErrorState } from "../../../../src/components/ui";
-import { Colors, Shadows } from "../../../../src/constants/colors";
 import { useGroupStore } from "../../../../src/stores/groupStore";
 import { useAuthStore } from "../../../../src/stores/authStore";
 import { useSessions } from "../../../../src/hooks/useSessions";
 import { formatDate, formatSessionTime } from "../../../../src/lib/helpers";
 import type { Session } from "../../../../src/types/database.types";
+import { useTheme } from "../../../../src/hooks/useTheme";
 
 interface SessionCardProps {
   session: Session;
@@ -41,6 +41,7 @@ function SessionCard({
   cancelledLabel,
   reasonLabel,
 }: SessionCardProps) {
+  const { colors } = useTheme();
   const isCancelled = session.is_cancelled;
 
   return (
@@ -52,7 +53,7 @@ function SessionCard({
               style={{
                 fontSize: 16,
                 fontWeight: "600",
-                color: isCancelled ? Colors.text.secondary : Colors.text.primary,
+                color: isCancelled ? colors.text.secondary : colors.text.primary,
                 textDecorationLine: isCancelled ? "line-through" : "none",
               }}
             >
@@ -63,20 +64,20 @@ function SessionCard({
         </View>
 
         <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-          <Clock size={14} color={Colors.text.secondary} />
-          <Text style={{ fontSize: 14, color: Colors.text.secondary }}>
+          <Clock size={14} color={colors.text.secondary} />
+          <Text style={{ fontSize: 14, color: colors.text.secondary }}>
             {formatDate(session.starts_at)} {formatSessionTime(session.starts_at, session.ends_at)}
           </Text>
         </View>
 
         {session.notes && (
-          <Text style={{ fontSize: 13, color: Colors.text.secondary, fontStyle: "italic" }}>
+          <Text style={{ fontSize: 13, color: colors.text.secondary, fontStyle: "italic" }}>
             {session.notes}
           </Text>
         )}
 
         {isCancelled && session.cancellation_reason && (
-          <Text style={{ fontSize: 13, color: Colors.danger.DEFAULT }}>
+          <Text style={{ fontSize: 13, color: colors.strong.danger }}>
             {reasonLabel}: {session.cancellation_reason}
           </Text>
         )}
@@ -85,6 +86,7 @@ function SessionCard({
         {isOrganizer && !isCancelled && (
           <View style={{ flexDirection: "row", gap: 8, marginTop: 4 }}>
             <TouchableOpacity
+              accessibilityRole="button"
               onPress={onAttendance}
               style={{
                 flexDirection: "row",
@@ -93,12 +95,12 @@ function SessionCard({
                 paddingHorizontal: 12,
                 paddingVertical: 6,
                 borderRadius: 8,
-                backgroundColor: Colors.primary.light + "20",
+                backgroundColor: colors.primary.light + "20",
               }}
             >
-              <Users size={14} color={Colors.primary.DEFAULT} />
+              <Users size={14} color={colors.strong.primary} />
               <Text
-                style={{ fontSize: 13, fontWeight: "600", color: Colors.primary.DEFAULT }}
+                style={{ fontSize: 13, fontWeight: "600", color: colors.strong.primary }}
               >
                 {attendanceLabel}
               </Text>
@@ -114,12 +116,12 @@ function SessionCard({
                 paddingHorizontal: 12,
                 paddingVertical: 6,
                 borderRadius: 8,
-                backgroundColor: Colors.danger.DEFAULT + "15",
+                backgroundColor: colors.danger.DEFAULT + "15",
               }}
             >
-              <XCircle size={14} color={Colors.danger.DEFAULT} />
+              <XCircle size={14} color={colors.strong.danger} />
               <Text
-                style={{ fontSize: 13, fontWeight: "600", color: Colors.danger.DEFAULT }}
+                style={{ fontSize: 13, fontWeight: "600", color: colors.strong.danger }}
               >
                 {cancelLabel}
               </Text>
@@ -132,6 +134,7 @@ function SessionCard({
 }
 
 export default function SessionsScreen() {
+  const { colors, shadows } = useTheme();
   const { groupId } = useLocalSearchParams<{ groupId: string }>();
   const router = useRouter();
   const { t } = useTranslation();
@@ -188,7 +191,7 @@ export default function SessionsScreen() {
 
   return (
     <SafeAreaView
-      style={{ flex: 1, backgroundColor: Colors.background }}
+      style={{ flex: 1, backgroundColor: colors.background }}
       edges={["top"]}
     >
       {/* Header */}
@@ -201,21 +204,27 @@ export default function SessionsScreen() {
           gap: 14,
         }}
       >
-        <TouchableOpacity onPress={() => router.back()}>
-          <ArrowLeft size={24} color={Colors.text.primary} />
+        <TouchableOpacity
+          accessibilityRole="button"
+          accessibilityLabel={t("common.back")}
+          hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+          onPress={() => router.back()}>
+          <ArrowLeft size={24} color={colors.text.primary} />
         </TouchableOpacity>
         <View style={{ flex: 1 }}>
-          <Text
-            style={{ fontSize: 20, fontWeight: "700", color: Colors.text.primary }}
+          <Text accessibilityRole="header"
+            style={{ fontSize: 20, fontWeight: "700", color: colors.text.primary }}
           >
             {t("groups.sessions")}
           </Text>
-          <Text style={{ fontSize: 13, color: Colors.text.secondary }}>
+          <Text style={{ fontSize: 13, color: colors.text.secondary }}>
             {group?.name}
           </Text>
         </View>
         {isOrganizer && (
           <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityLabel={t("groups.setUpSchedule")}
             onPress={() =>
               router.push(`/(tabs)/groups/${groupId}/schedule-setup` as never)
             }
@@ -223,13 +232,13 @@ export default function SessionsScreen() {
               width: 40,
               height: 40,
               borderRadius: 12,
-              backgroundColor: Colors.primary.DEFAULT,
+              backgroundColor: colors.strong.primary,
               alignItems: "center",
               justifyContent: "center",
-              ...Shadows.button,
+              ...shadows.button,
             }}
           >
-            <Settings2 size={18} color="#FFF" />
+            <Settings2 size={18} color={colors.onStrong} />
           </TouchableOpacity>
         )}
       </View>
@@ -269,7 +278,7 @@ export default function SessionsScreen() {
             />
           ) : (
             <EmptyState
-              icon={<Calendar size={36} color={Colors.primary.DEFAULT} strokeWidth={1.5} />}
+              icon={<Calendar size={36} color={colors.strong.primary} strokeWidth={1.5} />}
               title={t("groups.noSessionsTitle")}
               description={
                 isOrganizer

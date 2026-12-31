@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useMemo, useEffect } from "react";
 import { View, Image, StyleSheet } from "react-native";
 import Animated, {
   useSharedValue,
@@ -10,13 +10,16 @@ import Animated, {
   withSpring,
   type SharedValue,
 } from "react-native-reanimated";
-import { Colors } from "../../constants/colors";
+import type { ThemeColors } from "../../constants/colors";
+import { useTheme } from "../../hooks/useTheme";
 
 /**
  * Full-screen loading screen: animated Hobio wordmark + 3 bouncing dots.
  * Matches the Figma LoadingScreen design exactly.
  */
 export function LoadingScreen() {
+  const { colors } = useTheme();
+  const styles = useMemo(() => makeStyles(colors), [colors]);
   const logoScale  = useSharedValue(0);
   const logoRotate = useSharedValue(-30);
   const textOpacity = useSharedValue(0);
@@ -86,10 +89,10 @@ export function LoadingScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) => (StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Colors.background,
+    backgroundColor: colors.background,
     alignItems: "center",
     justifyContent: "center",
     gap: 24,
@@ -110,6 +113,6 @@ const styles = StyleSheet.create({
     width: 12,
     height: 12,
     borderRadius: 6,
-    backgroundColor: Colors.primary.DEFAULT,
+    backgroundColor: colors.strong.primary,
   },
-});
+}));

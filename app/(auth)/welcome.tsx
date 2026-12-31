@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from "react";
+import React, { useMemo, useEffect, useRef } from "react";
 import {
   View,
   Text,
@@ -14,9 +14,10 @@ import { useRouter } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Sparkles, Zap, Heart } from "lucide-react-native";
 import { Button, AnimatedBackground } from "../../src/components/ui";
-import { Colors } from "../../src/constants/colors";
+import type { ThemeColors } from "../../src/constants/colors";
 import { Fonts } from "../../src/constants/fonts";
 import { useTranslation } from "react-i18next";
+import { useTheme } from "../../src/hooks/useTheme";
 
 const { width: W } = Dimensions.get("window");
 
@@ -29,6 +30,8 @@ function OrbitingEmoji({
 }: {
   emoji: string; index: number; total: number; orbitAnim: Animated.Value;
 }) {
+  const { colors } = useTheme();
+  const styles = useMemo(() => makeStyles(colors), [colors]);
   const baseAngle = (index / total) * Math.PI * 2;
   const x = orbitAnim.interpolate({
     inputRange: [0, 1],
@@ -55,14 +58,16 @@ function OrbitingEmoji({
 }
 
 export default function WelcomeScreen() {
+  const { colors } = useTheme();
+  const styles = useMemo(() => makeStyles(colors), [colors]);
   const { t, i18n } = useTranslation();
   const setLanguage = useLanguageStore((s) => s.setMode);
   const router = useRouter();
 
   const PILLS = [
-    { icon: Sparkles, text: t("auth.welcomePillConnect"), color: Colors.primary.DEFAULT },
-    { icon: Zap, text: t("auth.welcomePillGrow"), color: Colors.secondary.DEFAULT },
-    { icon: Heart, text: t("auth.welcomePillThrive"), color: Colors.accent.DEFAULT },
+    { icon: Sparkles, text: t("auth.welcomePillConnect"), color: colors.strong.primary },
+    { icon: Zap, text: t("auth.welcomePillGrow"), color: colors.strong.secondary },
+    { icon: Heart, text: t("auth.welcomePillThrive"), color: colors.strong.accent },
   ];
 
   // Orbit rotation (0→1 over 10 s, looping)
@@ -228,10 +233,10 @@ export default function WelcomeScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) => (StyleSheet.create({
   safe: {
     flex: 1,
-    backgroundColor: Colors.background,
+    backgroundColor: colors.background,
   },
   scroll: {
     alignItems: "center",
@@ -248,7 +253,7 @@ const styles = StyleSheet.create({
   languageText: {
     fontSize: 15,
     fontFamily: Fonts.semiBold,
-    color: Colors.text.primary,
+    color: colors.text.primary,
   },
   logoArea: {
     alignItems: "center",
@@ -271,7 +276,7 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     borderRadius: 999,
     borderWidth: 1.5,
-    backgroundColor: "rgba(255,255,255,0.75)",
+    backgroundColor: colors.surface,
   },
   pillText: {
     fontSize: 13,
@@ -280,12 +285,12 @@ const styles = StyleSheet.create({
   tagline: {
     fontSize: 17,
     fontFamily: Fonts.medium,
-    color: Colors.text.secondary,
+    color: colors.text.secondary,
     textAlign: "center",
     lineHeight: 26,
   },
   taglineAccent: {
-    color: Colors.primary.DEFAULT,
+    color: colors.strong.primary,
     fontFamily: Fonts.bold,
   },
   orbitContainer: {
@@ -298,7 +303,7 @@ const styles = StyleSheet.create({
     width: 80,
     height: 80,
     borderRadius: 40,
-    backgroundColor: Colors.primary.DEFAULT,
+    backgroundColor: colors.strong.primary,
     opacity: 0.65,
   },
   orbitEmoji: {
@@ -313,7 +318,7 @@ const styles = StyleSheet.create({
   footer: {
     fontSize: 13,
     fontFamily: Fonts.medium,
-    color: Colors.text.secondary,
+    color: colors.text.secondary,
     textAlign: "center",
   },
-});
+}));

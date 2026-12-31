@@ -2,7 +2,7 @@ import React from "react";
 import { useTranslation } from "react-i18next";
 import { View, Text, Pressable } from "react-native";
 import { AlertTriangle, RefreshCw } from "lucide-react-native";
-import { Colors } from "../../constants/colors";
+import { useTheme } from "../../hooks/useTheme";
 
 interface ErrorStateProps {
   title?: string;
@@ -21,6 +21,7 @@ export function ErrorState({
   onRetry,
   retryLabel,
 }: ErrorStateProps) {
+  const { colors } = useTheme();
   const { t } = useTranslation();
   const retryText = retryLabel ?? t("common.tryAgain");
   return (
@@ -38,18 +39,18 @@ export function ErrorState({
           width: 56,
           height: 56,
           borderRadius: 28,
-          backgroundColor: Colors.danger.DEFAULT + "20",
+          backgroundColor: colors.danger.DEFAULT + "20",
           alignItems: "center",
           justifyContent: "center",
         }}
       >
-        <AlertTriangle size={28} color={Colors.danger.DEFAULT} />
+        <AlertTriangle size={28} color={colors.strong.danger} />
       </View>
       <Text
         style={{
           fontSize: 16,
           fontWeight: "700",
-          color: Colors.text.primary,
+          color: colors.text.primary,
           textAlign: "center",
         }}
       >
@@ -59,7 +60,7 @@ export function ErrorState({
         <Text
           style={{
             fontSize: 14,
-            color: Colors.text.secondary,
+            color: colors.text.secondary,
             textAlign: "center",
             maxWidth: 320,
           }}
@@ -79,12 +80,12 @@ export function ErrorState({
             paddingHorizontal: 16,
             paddingVertical: 10,
             borderRadius: 12,
-            backgroundColor: Colors.primary.DEFAULT,
+            backgroundColor: colors.strong.primary,
             opacity: pressed ? 0.8 : 1,
           })}
         >
-          <RefreshCw size={16} color="#FFF" />
-          <Text style={{ color: "#FFF", fontWeight: "600", fontSize: 14 }}>
+          <RefreshCw size={16} color={colors.onStrong} />
+          <Text style={{ color: colors.onStrong, fontWeight: "600", fontSize: 14 }}>
             {retryText}
           </Text>
         </Pressable>

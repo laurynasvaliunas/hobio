@@ -7,11 +7,12 @@ import * as Haptics from "expo-haptics";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Card, Avatar, Badge, Button, EmptyState } from "../../../src/components/ui";
 import { useToast } from "../../../src/components/ui/Toast";
-import { Colors } from "../../../src/constants/colors";
 import { useAuthStore } from "../../../src/stores/authStore";
 import { useChildren } from "../../../src/hooks/useChildren";
+import { useTheme } from "../../../src/hooks/useTheme";
 
 export default function FamilySettingsScreen() {
+  const { colors } = useTheme();
   const { t } = useTranslation();
   const router = useRouter();
   const profile = useAuthStore((s) => s.profile);
@@ -42,7 +43,7 @@ export default function FamilySettingsScreen() {
   };
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: Colors.background }} edges={["top"]}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }} edges={["top"]}>
       {/* Header */}
       <View
         style={{
@@ -54,25 +55,31 @@ export default function FamilySettingsScreen() {
         }}
       >
         <View style={{ flexDirection: "row", alignItems: "center", gap: 14 }}>
-          <TouchableOpacity onPress={() => router.back()}>
-            <ArrowLeft size={24} color={Colors.text.primary} />
+          <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityLabel={t("common.back")}
+            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+            onPress={() => router.back()}>
+            <ArrowLeft size={24} color={colors.text.primary} />
           </TouchableOpacity>
-          <Text style={{ fontSize: 20, fontWeight: "700", color: Colors.text.primary }}>
+          <Text accessibilityRole="header" style={{ fontSize: 20, fontWeight: "700", color: colors.text.primary }}>
             {t("profile.familyDependents")}
           </Text>
         </View>
         <TouchableOpacity
+          accessibilityRole="button"
+          accessibilityLabel={t("groups.addChild")}
           onPress={() => router.push("/modals/add-child")}
           style={{
             width: 36,
             height: 36,
             borderRadius: 10,
-            backgroundColor: Colors.primary.DEFAULT,
+            backgroundColor: colors.strong.primary,
             alignItems: "center",
             justifyContent: "center",
           }}
         >
-          <Plus size={18} color="#FFF" strokeWidth={2.5} />
+          <Plus size={18} color={colors.onStrong} strokeWidth={2.5} />
         </TouchableOpacity>
       </View>
 
@@ -83,7 +90,7 @@ export default function FamilySettingsScreen() {
         {children.length === 0 ? (
           <View style={{ paddingTop: 40 }}>
             <EmptyState
-              icon={<Baby size={48} color={Colors.accent.DEFAULT} strokeWidth={1.5} />}
+              icon={<Baby size={48} color={colors.strong.accent} strokeWidth={1.5} />}
               title={t("profile.noChildren")}
               description={t("profile.noChildrenDesc")}
             />
@@ -101,21 +108,21 @@ export default function FamilySettingsScreen() {
                   <Avatar name={child.full_name} imageUrl={child.avatar_url} size={52} />
                   <View style={{ flex: 1 }}>
                     <Text
-                      style={{ fontSize: 17, fontWeight: "600", color: Colors.text.primary }}
+                      style={{ fontSize: 17, fontWeight: "600", color: colors.text.primary }}
                     >
                       {child.full_name}
                     </Text>
                     <View
                       style={{ flexDirection: "row", alignItems: "center", gap: 6, marginTop: 4 }}
                     >
-                      <Calendar size={12} color={Colors.text.secondary} />
-                      <Text style={{ fontSize: 13, color: Colors.text.secondary }}>
+                      <Calendar size={12} color={colors.text.secondary} />
+                      <Text style={{ fontSize: 13, color: colors.text.secondary }}>
                         {t("profile.born", { date: child.date_of_birth })}
                       </Text>
                     </View>
                     {child.medical_notes && (
                       <Text
-                        style={{ fontSize: 12, color: Colors.text.secondary, marginTop: 2 }}
+                        style={{ fontSize: 12, color: colors.text.secondary, marginTop: 2 }}
                         numberOfLines={1}
                       >
                         {t("profile.notes", { notes: child.medical_notes })}
@@ -123,17 +130,19 @@ export default function FamilySettingsScreen() {
                     )}
                   </View>
                   <TouchableOpacity
+                    accessibilityRole="button"
+                    accessibilityLabel={`${t("common.remove")}: ${child.full_name}`}
                     onPress={() => handleRemove(child.id, child.full_name)}
                     style={{
                       width: 32,
                       height: 32,
                       borderRadius: 8,
-                      backgroundColor: Colors.danger.DEFAULT + "15",
+                      backgroundColor: colors.danger.DEFAULT + "15",
                       alignItems: "center",
                       justifyContent: "center",
                     }}
                   >
-                    <Trash2 size={16} color={Colors.danger.DEFAULT} />
+                    <Trash2 size={16} color={colors.strong.danger} />
                   </TouchableOpacity>
                 </View>
               </Card>

@@ -1,8 +1,8 @@
 import React from "react";
 import { View, Text } from "react-native";
-import { Colors } from "../../constants/colors";
 import { Fonts } from "../../constants/fonts";
 import { Button } from "./Button";
+import { useTheme } from "../../hooks/useTheme";
 
 interface Props {
   icon: React.ReactNode;
@@ -19,6 +19,7 @@ export function EmptyState({
   actionLabel,
   onAction,
 }: Props) {
+  const { colors } = useTheme();
   return (
     <View
       style={{
@@ -35,7 +36,7 @@ export function EmptyState({
           width: 80,
           height: 80,
           borderRadius: 40,
-          backgroundColor: Colors.primary.light + "20",
+          backgroundColor: colors.primary.light + "20",
           alignItems: "center",
           justifyContent: "center",
           marginBottom: 8,
@@ -47,7 +48,7 @@ export function EmptyState({
         style={{
           fontSize: 20,
           fontFamily: Fonts.bold,
-          color: Colors.text.primary,
+          color: colors.text.primary,
           textAlign: "center",
         }}
       >
@@ -57,7 +58,7 @@ export function EmptyState({
         style={{
           fontSize: 15,
           fontFamily: Fonts.regular,
-          color: Colors.text.secondary,
+          color: colors.text.secondary,
           textAlign: "center",
           lineHeight: 22,
         }}

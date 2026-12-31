@@ -14,24 +14,28 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { Bell, Megaphone, Siren, X } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 import { Button } from "../../src/components/ui";
-import { Colors } from "../../src/constants/colors";
+import type { ThemeColors } from "../../src/constants/colors";
 import { getAnnouncementSchema, type AnnouncementFormData } from "../../src/lib/validations";
 import { useAnnouncements } from "../../src/hooks/useAnnouncements";
+import { useTheme } from "../../src/hooks/useTheme";
 
 type Priority = AnnouncementFormData["priority"];
 
-const PRIORITY_OPTIONS: Array<{
+const makePriorityOptions = (colors: ThemeColors): Array<{
   key: Priority;
   labelKey: string;
   tint: string;
   Icon: typeof Bell;
-}> = [
-  { key: "normal", labelKey: "announcements.priorityNormal", tint: Colors.primary.DEFAULT, Icon: Bell },
-  { key: "important", labelKey: "announcements.priorityImportant", tint: Colors.warning.DEFAULT, Icon: Megaphone },
-  { key: "urgent", labelKey: "announcements.priorityUrgent", tint: Colors.danger.DEFAULT, Icon: Siren },
-];
+}> => ([
+  { key: "normal", labelKey: "announcements.priorityNormal", tint: colors.strong.primary, Icon: Bell },
+  { key: "important", labelKey: "announcements.priorityImportant", tint: colors.strong.warning, Icon: Megaphone },
+  { key: "urgent", labelKey: "announcements.priorityUrgent", tint: colors.strong.danger, Icon: Siren },
+]);
 
 export default function CreateAnnouncementModal() {
+  const { colors } = useTheme();
+  const PRIORITY_OPTIONS = useMemo(() => makePriorityOptions(colors), [colors]);
+  const styles = useMemo(() => makeStyles(colors), [colors]);
   const router = useRouter();
   const { t } = useTranslation();
   const { groupId } = useLocalSearchParams<{ groupId?: string }>();
@@ -82,7 +86,7 @@ export default function CreateAnnouncementModal() {
   };
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: Colors.background }} edges={["top"]}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }} edges={["top"]}>
       <KeyboardAvoidingView
         style={{ flex: 1 }}
         behavior={Platform.OS === "ios" ? "padding" : undefined}
@@ -95,10 +99,10 @@ export default function CreateAnnouncementModal() {
             paddingHorizontal: 20,
             paddingVertical: 14,
             borderBottomWidth: 1,
-            borderBottomColor: Colors.border,
+            borderBottomColor: colors.border,
           }}
         >
-          <Text style={{ fontSize: 20, fontWeight: "700", color: Colors.text.primary }}>
+          <Text accessibilityRole="header" style={{ fontSize: 20, fontWeight: "700", color: colors.text.primary }}>
             {t("announcements.newAnnouncement")}
           </Text>
           <TouchableOpacity
@@ -106,7 +110,7 @@ export default function CreateAnnouncementModal() {
             accessibilityLabel={t("common.close")}
             onPress={() => router.back()}
           >
-            <X size={24} color={Colors.text.primary} />
+            <X size={24} color={colors.text.primary} />
           </TouchableOpacity>
         </View>
 
@@ -123,7 +127,7 @@ export default function CreateAnnouncementModal() {
                 if (errors.title) setErrors((e) => ({ ...e, title: undefined }));
               }}
               placeholder={t("announcements.titlePlaceholder")}
-              placeholderTextColor={Colors.text.secondary}
+              placeholderTextColor={colors.text.secondary}
               maxLength={120}
               style={[styles.input, errors.title && styles.inputError]}
               accessibilityLabel={t("announcements.titleLabel")}
@@ -140,7 +144,7 @@ export default function CreateAnnouncementModal() {
                 if (errors.body) setErrors((e) => ({ ...e, body: undefined }));
               }}
               placeholder={t("announcements.bodyPlaceholder")}
-              placeholderTextColor={Colors.text.secondary}
+              placeholderTextColor={colors.text.secondary}
               multiline
               numberOfLines={6}
               maxLength={4000}
@@ -168,8 +172,8 @@ export default function CreateAnnouncementModal() {
                       paddingHorizontal: 12,
                       borderRadius: 12,
                       borderWidth: 1.5,
-                      borderColor: active ? opt.tint : Colors.border,
-                      backgroundColor: active ? opt.tint + "15" : Colors.surface,
+                      borderColor: active ? opt.tint : colors.border,
+                      backgroundColor: active ? opt.tint + "15" : colors.surface,
                       alignItems: "center",
                       gap: 4,
                     }}
@@ -179,7 +183,7 @@ export default function CreateAnnouncementModal() {
                       style={{
                         fontSize: 12,
                         fontWeight: "600",
-                        color: active ? opt.tint : Colors.text.primary,
+                        color: active ? opt.tint : colors.text.primary,
                       }}
                     >
                       {t(opt.labelKey)}
@@ -202,33 +206,33 @@ export default function CreateAnnouncementModal() {
   );
 }
 
-const styles = {
+const makeStyles = (colors: ThemeColors) => ({
   label: {
     fontSize: 13,
     fontWeight: "600" as const,
-    color: Colors.text.secondary,
+    color: colors.text.secondary,
     marginBottom: 6,
   },
   input: {
     borderWidth: 1,
-    borderColor: Colors.border,
+    borderColor: colors.border,
     borderRadius: 10,
     paddingHorizontal: 14,
     paddingVertical: 12,
     fontSize: 15,
-    color: Colors.text.primary,
-    backgroundColor: Colors.surface,
+    color: colors.text.primary,
+    backgroundColor: colors.surface,
   },
   textarea: {
     minHeight: 120,
     textAlignVertical: "top" as const,
   },
   inputError: {
-    borderColor: Colors.danger.DEFAULT,
+    borderColor: colors.danger.DEFAULT,
   },
   error: {
     marginTop: 6,
     fontSize: 12,
-    color: Colors.danger.DEFAULT,
+    color: colors.strong.danger,
   },
-};
+});

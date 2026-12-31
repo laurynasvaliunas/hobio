@@ -1,7 +1,8 @@
-import React from "react";
+import React, { useMemo } from "react";
 import { View, Text } from "react-native";
-import { Colors } from "../../constants/colors";
+import type { ThemeColors } from "../../constants/colors";
 import { Fonts } from "../../constants/fonts";
+import { useTheme } from "../../hooks/useTheme";
 
 interface Props {
   label: string;
@@ -9,36 +10,38 @@ interface Props {
   size?: "sm" | "md";
 }
 
-const variantStyles = {
+const makeVariantStyles = (colors: ThemeColors) => ({
   primary: {
-    bg: Colors.primary.light + "30",
-    text: Colors.primary.DEFAULT,
+    bg: colors.primary.light + "30",
+    text: colors.strong.primary,
   },
   secondary: {
-    bg: Colors.secondary.light + "30",
-    text: Colors.secondary.DEFAULT,
+    bg: colors.secondary.light + "30",
+    text: colors.strong.secondary,
   },
   warning: {
-    bg: Colors.warning.DEFAULT + "30",
-    text: Colors.warning.dark,
+    bg: colors.warning.DEFAULT + "30",
+    text: colors.strong.warning,
   },
   danger: {
-    bg: Colors.danger.DEFAULT + "20",
-    text: Colors.danger.DEFAULT,
+    bg: colors.danger.DEFAULT + "20",
+    text: colors.strong.danger,
   },
   neutral: {
-    bg: Colors.border,
-    text: Colors.text.secondary,
+    bg: colors.border,
+    text: colors.text.secondary,
   },
-};
+});
 
 export function Badge({ label, variant = "primary", size = "sm" }: Props) {
-  const colors = variantStyles[variant];
+  const { colors } = useTheme();
+  const variantStyles = useMemo(() => makeVariantStyles(colors), [colors]);
+  const tone = variantStyles[variant];
 
   return (
     <View
       style={{
-        backgroundColor: colors.bg,
+        backgroundColor: tone.bg,
         paddingHorizontal: size === "sm" ? 8 : 12,
         paddingVertical: size === "sm" ? 3 : 5,
         borderRadius: 20,
@@ -47,7 +50,7 @@ export function Badge({ label, variant = "primary", size = "sm" }: Props) {
     >
       <Text
         style={{
-          color: colors.text,
+          color: tone.text,
           fontSize: size === "sm" ? 11 : 13,
           fontFamily: Fonts.semiBold,
         }}

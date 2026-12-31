@@ -13,9 +13,9 @@ import { X, Mail, Phone, Calendar, AlertCircle, UserMinus } from "lucide-react-n
 import { useTranslation } from "react-i18next";
 import { differenceInYears, format, parseISO } from "date-fns";
 import { supabase } from "../../src/lib/supabase";
-import { Colors } from "../../src/constants/colors";
 import { Avatar, Badge, Button } from "../../src/components/ui";
 import { createLogger } from "../../src/lib/logger";
+import { useTheme } from "../../src/hooks/useTheme";
 
 const log = createLogger("MemberDetail");
 
@@ -42,6 +42,7 @@ interface MemberData {
 }
 
 export default function MemberDetailModal() {
+  const { colors } = useTheme();
   const router = useRouter();
   const { t } = useTranslation();
   const { memberId, canManage } = useLocalSearchParams<{
@@ -125,7 +126,7 @@ export default function MemberDetailModal() {
     : null;
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: Colors.background }} edges={["top"]}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }} edges={["top"]}>
       <View
         style={{
           flexDirection: "row",
@@ -134,10 +135,10 @@ export default function MemberDetailModal() {
           paddingHorizontal: 20,
           paddingVertical: 14,
           borderBottomWidth: 1,
-          borderBottomColor: Colors.border,
+          borderBottomColor: colors.border,
         }}
       >
-        <Text style={{ fontSize: 20, fontWeight: "700", color: Colors.text.primary }}>
+        <Text accessibilityRole="header" style={{ fontSize: 20, fontWeight: "700", color: colors.text.primary }}>
           {t("members.detailTitle")}
         </Text>
         <TouchableOpacity
@@ -145,17 +146,17 @@ export default function MemberDetailModal() {
           accessibilityLabel={t("common.close")}
           onPress={() => router.back()}
         >
-          <X size={24} color={Colors.text.primary} />
+          <X size={24} color={colors.text.primary} />
         </TouchableOpacity>
       </View>
 
       {loading ? (
         <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
-          <ActivityIndicator color={Colors.primary.DEFAULT} />
+          <ActivityIndicator color={colors.strong.primary} />
         </View>
       ) : error || !data ? (
         <View style={{ flex: 1, alignItems: "center", justifyContent: "center", padding: 24 }}>
-          <Text style={{ color: Colors.danger.DEFAULT, textAlign: "center" }}>
+          <Text style={{ color: colors.strong.danger, textAlign: "center" }}>
             {error ?? t("common.error")}
           </Text>
         </View>
@@ -167,7 +168,7 @@ export default function MemberDetailModal() {
               style={{
                 fontSize: 22,
                 fontWeight: "800",
-                color: Colors.text.primary,
+                color: colors.text.primary,
               }}
             >
               {displayName}
@@ -183,38 +184,38 @@ export default function MemberDetailModal() {
 
           {data.profile?.email ? (
             <DetailRow
-              icon={<Mail size={18} color={Colors.text.secondary} />}
+              icon={<Mail size={18} color={colors.text.secondary} />}
               label={t("members.email")}
               value={data.profile.email}
             />
           ) : null}
           {data.profile?.phone ? (
             <DetailRow
-              icon={<Phone size={18} color={Colors.text.secondary} />}
+              icon={<Phone size={18} color={colors.text.secondary} />}
               label={t("members.phone")}
               value={data.profile.phone}
             />
           ) : null}
           {data.joined_at ? (
             <DetailRow
-              icon={<Calendar size={18} color={Colors.text.secondary} />}
+              icon={<Calendar size={18} color={colors.text.secondary} />}
               label={t("members.joined")}
               value={format(parseISO(data.joined_at), "PP")}
             />
           ) : null}
           {isChild && age !== null ? (
             <DetailRow
-              icon={<Calendar size={18} color={Colors.text.secondary} />}
+              icon={<Calendar size={18} color={colors.text.secondary} />}
               label={t("members.age")}
               value={`${age}`}
             />
           ) : null}
           {isChild && data.child?.medical_notes ? (
             <DetailRow
-              icon={<AlertCircle size={18} color={Colors.danger.DEFAULT} />}
+              icon={<AlertCircle size={18} color={colors.strong.danger} />}
               label={t("members.medicalNotes")}
               value={data.child.medical_notes}
-              tint={Colors.danger.DEFAULT}
+              tint={colors.strong.danger}
             />
           ) : null}
 
@@ -224,7 +225,7 @@ export default function MemberDetailModal() {
               variant="danger"
               onPress={onRemove}
               loading={removing}
-              icon={<UserMinus size={18} color="#fff" />}
+              icon={<UserMinus size={18} color={colors.onStrong} />}
               style={{ marginTop: 16 }}
             />
           ) : null}
@@ -245,6 +246,7 @@ function DetailRow({
   value: string;
   tint?: string;
 }) {
+  const { colors } = useTheme();
   return (
     <View
       style={{
@@ -253,20 +255,20 @@ function DetailRow({
         gap: 12,
         padding: 14,
         borderRadius: 12,
-        backgroundColor: Colors.surface,
+        backgroundColor: colors.surface,
         borderWidth: 1,
-        borderColor: Colors.border,
+        borderColor: colors.border,
       }}
     >
       <View style={{ marginTop: 2 }}>{icon}</View>
       <View style={{ flex: 1 }}>
-        <Text style={{ fontSize: 12, color: Colors.text.secondary, marginBottom: 2 }}>
+        <Text style={{ fontSize: 12, color: colors.text.secondary, marginBottom: 2 }}>
           {label}
         </Text>
         <Text
           style={{
             fontSize: 15,
-            color: tint ?? Colors.text.primary,
+            color: tint ?? colors.text.primary,
             fontWeight: "600",
           }}
         >

@@ -48,8 +48,8 @@ export function BirthDatePicker({
   maximumDate,
   minimumDate,
 }: Props) {
-  const { colors } = useTheme();
-  const { t } = useTranslation();
+  const { colors, isDark } = useTheme();
+  const { t, i18n } = useTranslation();
   const label = labelProp ?? t("onboarding.dob");
   const [showPicker, setShowPicker] = useState(false);
 
@@ -132,7 +132,7 @@ export function BirthDatePicker({
           gap: 12,
         }}
       >
-        <Calendar size={20} color={colors.primary.DEFAULT} />
+        <Calendar size={20} color={colors.strong.primary} />
         <View style={{ flex: 1 }}>
           {value ? (
             <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
@@ -158,7 +158,7 @@ export function BirthDatePicker({
                     style={{
                       fontSize: 12,
                       fontFamily: Fonts.semiBold,
-                      color: colors.secondary.DEFAULT,
+                      color: colors.strong.secondary,
                     }}
                   >
                     {t("date.age", { count: age })}
@@ -171,7 +171,7 @@ export function BirthDatePicker({
               style={{
                 fontSize: 16,
                 fontFamily: Fonts.regular,
-                color: colors.text.secondary + "80",
+                color: colors.text.secondary,
               }}
             >
               {placeholder ?? t("groups.tapSelectDate")}
@@ -184,6 +184,8 @@ export function BirthDatePicker({
       {/* Android: Inline picker */}
       {Platform.OS === "android" && showPicker && (
         <DateTimePicker
+          themeVariant={isDark ? "dark" : "light"}
+          locale={i18n.language}
           value={parsedDate}
           mode="date"
           display="default"
@@ -202,6 +204,8 @@ export function BirthDatePicker({
           onRequestClose={handleConfirmIOS}
         >
           <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t("common.close")}
             style={{ flex: 1, backgroundColor: "#00000040" }}
             onPress={handleConfirmIOS}
           />
@@ -234,7 +238,7 @@ export function BirthDatePicker({
                 marginBottom: 8,
               }}
             >
-              <Text
+              <Text accessibilityRole="header"
                 style={{
                   fontSize: 17,
                   fontFamily: Fonts.bold,
@@ -243,12 +247,14 @@ export function BirthDatePicker({
               >
                 {t("date.selectDob")}
               </Text>
-              <TouchableOpacity onPress={handleConfirmIOS}>
+              <TouchableOpacity
+                accessibilityRole="button"
+                onPress={handleConfirmIOS}>
                 <Text
                   style={{
                     fontSize: 16,
                     fontFamily: Fonts.bold,
-                    color: colors.primary.DEFAULT,
+                    color: colors.strong.primary,
                   }}
                 >
                   {t("common.done")}
@@ -271,6 +277,8 @@ export function BirthDatePicker({
             </Text>
 
             <DateTimePicker
+          themeVariant={isDark ? "dark" : "light"}
+          locale={i18n.language}
               value={parsedDate}
               mode="date"
               display="spinner"

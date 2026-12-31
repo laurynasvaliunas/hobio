@@ -15,11 +15,12 @@ import { useTranslation } from "react-i18next";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Card, Button, Input } from "../../../src/components/ui";
 import { useToast } from "../../../src/components/ui/Toast";
-import { Colors } from "../../../src/constants/colors";
 import { useAuthStore } from "../../../src/stores/authStore";
 import { supabase } from "../../../src/lib/supabase";
+import { useTheme } from "../../../src/hooks/useTheme";
 
 export default function DeleteAccountScreen() {
+  const { colors } = useTheme();
   const router = useRouter();
   const { t } = useTranslation();
   const { profile, signOut } = useAuthStore();
@@ -75,7 +76,7 @@ export default function DeleteAccountScreen() {
   };
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: Colors.background }} edges={["top"]}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }} edges={["top"]}>
       <KeyboardAvoidingView
         behavior={Platform.OS === "ios" ? "padding" : "height"}
         style={{ flex: 1 }}
@@ -90,10 +91,14 @@ export default function DeleteAccountScreen() {
             gap: 14,
           }}
         >
-          <TouchableOpacity onPress={() => router.back()}>
-            <ArrowLeft size={24} color={Colors.text.primary} />
+          <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityLabel={t("common.back")}
+            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+            onPress={() => router.back()}>
+            <ArrowLeft size={24} color={colors.text.primary} />
           </TouchableOpacity>
-          <Text style={{ fontSize: 20, fontWeight: "700", color: Colors.danger.DEFAULT }}>
+          <Text accessibilityRole="header" style={{ fontSize: 20, fontWeight: "700", color: colors.strong.danger }}>
             {t("profile.deleteAccountScreen")}
           </Text>
         </View>
@@ -107,9 +112,9 @@ export default function DeleteAccountScreen() {
           <Card
             style={{
               marginBottom: 24,
-              backgroundColor: Colors.danger.DEFAULT + "08",
+              backgroundColor: colors.danger.DEFAULT + "08",
               borderWidth: 1.5,
-              borderColor: Colors.danger.DEFAULT + "30",
+              borderColor: colors.danger.DEFAULT + "30",
             }}
           >
             <View style={{ alignItems: "center", paddingVertical: 16, gap: 12 }}>
@@ -118,18 +123,18 @@ export default function DeleteAccountScreen() {
                   width: 64,
                   height: 64,
                   borderRadius: 32,
-                  backgroundColor: Colors.danger.DEFAULT + "15",
+                  backgroundColor: colors.danger.DEFAULT + "15",
                   alignItems: "center",
                   justifyContent: "center",
                 }}
               >
-                <AlertTriangle size={32} color={Colors.danger.DEFAULT} />
+                <AlertTriangle size={32} color={colors.strong.danger} />
               </View>
-              <Text
+              <Text accessibilityRole="header"
                 style={{
                   fontSize: 20,
                   fontWeight: "700",
-                  color: Colors.danger.DEFAULT,
+                  color: colors.strong.danger,
                   textAlign: "center",
                 }}
               >
@@ -138,7 +143,7 @@ export default function DeleteAccountScreen() {
               <Text
                 style={{
                   fontSize: 14,
-                  color: Colors.text.secondary,
+                  color: colors.text.secondary,
                   textAlign: "center",
                   lineHeight: 20,
                   paddingHorizontal: 8,
@@ -154,7 +159,7 @@ export default function DeleteAccountScreen() {
             style={{
               fontSize: 13,
               fontWeight: "600",
-              color: Colors.text.secondary,
+              color: colors.text.secondary,
               textTransform: "uppercase",
               letterSpacing: 0.8,
               marginBottom: 10,
@@ -181,8 +186,8 @@ export default function DeleteAccountScreen() {
                   paddingVertical: 8,
                 }}
               >
-                <Trash2 size={14} color={Colors.danger.DEFAULT} />
-                <Text style={{ fontSize: 14, color: Colors.text.primary }}>{item}</Text>
+                <Trash2 size={14} color={colors.strong.danger} />
+                <Text style={{ fontSize: 14, color: colors.text.primary }}>{item}</Text>
               </View>
             ))}
           </Card>
@@ -192,12 +197,12 @@ export default function DeleteAccountScreen() {
             style={{
               fontSize: 15,
               fontWeight: "600",
-              color: Colors.text.primary,
+              color: colors.text.primary,
               marginBottom: 8,
             }}
           >
             {t("profile.typeDeleteToConfirm").split("<1>")[0]}
-            <Text style={{ fontWeight: "800", color: Colors.danger.DEFAULT }}>DELETE</Text>
+            <Text style={{ fontWeight: "800", color: colors.strong.danger }}>DELETE</Text>
             {t("profile.typeDeleteToConfirm").split("</1>")[1] ?? ""}
           </Text>
           <Input
@@ -220,7 +225,7 @@ export default function DeleteAccountScreen() {
             loading={deleting}
             disabled={!canDelete}
             variant="danger"
-            icon={<Trash2 size={18} color="#FFF" />}
+            icon={<Trash2 size={18} color={colors.onStrong} />}
           />
         </ScrollView>
       </KeyboardAvoidingView>

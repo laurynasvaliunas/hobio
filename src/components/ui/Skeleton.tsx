@@ -1,6 +1,7 @@
-import React, { useEffect, useRef } from "react";
+import React, { useMemo, useEffect, useRef } from "react";
 import { View, Animated, type ViewStyle } from "react-native";
-import { Colors } from "../../constants/colors";
+import type { ThemeColors } from "../../constants/colors";
+import { useTheme } from "../../hooks/useTheme";
 
 interface Props {
   width?: number | string;
@@ -11,12 +12,12 @@ interface Props {
   tint?: "blue" | "orange" | "green" | "neutral";
 }
 
-const TINT_COLORS = {
-  blue: Colors.primary.light + "25",
-  orange: Colors.accent.light + "30",
-  green: Colors.secondary.light + "25",
-  neutral: Colors.border,
-} as const;
+const makeTintColors = (colors: ThemeColors) => ({
+  blue: colors.primary.light + "25",
+  orange: colors.accent.light + "30",
+  green: colors.secondary.light + "25",
+  neutral: colors.border,
+} as const);
 
 /**
  * Pulsing skeleton with brand-colored tints for a playful loading experience.
@@ -28,6 +29,8 @@ export function Skeleton({
   style,
   tint = "blue",
 }: Props) {
+  const { colors } = useTheme();
+  const TINT_COLORS = useMemo(() => makeTintColors(colors), [colors]);
   const opacity = useRef(new Animated.Value(0.4)).current;
 
   useEffect(() => {
@@ -75,14 +78,15 @@ function SkeletonCard({
   children: React.ReactNode;
   style?: ViewStyle;
 }) {
+  const { colors } = useTheme();
   return (
     <View
       style={[
         {
-          backgroundColor: Colors.surface,
+          backgroundColor: colors.surface,
           borderRadius: 24,
           padding: 16,
-          shadowColor: Colors.primary.DEFAULT,
+          shadowColor: colors.primary.DEFAULT,
           shadowOffset: { width: 0, height: 2 },
           shadowOpacity: 0.04,
           shadowRadius: 8,
@@ -101,11 +105,12 @@ function SkeletonCard({
  * announcements, today's schedule cards, my groups cards, quick stats.
  */
 export function HomeScreenSkeleton() {
+  const { colors } = useTheme();
   return (
     <View
       style={{
         flex: 1,
-        backgroundColor: Colors.background,
+        backgroundColor: colors.background,
         paddingHorizontal: 20,
         paddingTop: 60,
       }}
@@ -202,11 +207,12 @@ export function HomeScreenSkeleton() {
  * Matches the Schedule screen layout.
  */
 export function ScheduleSkeleton() {
+  const { colors } = useTheme();
   return (
     <View
       style={{
         flex: 1,
-        backgroundColor: Colors.background,
+        backgroundColor: colors.background,
         paddingHorizontal: 20,
         paddingTop: 60,
       }}
@@ -273,11 +279,12 @@ export function ScheduleSkeleton() {
  * Matches the Members/Roster screen layout.
  */
 export function RosterSkeleton() {
+  const { colors } = useTheme();
   return (
     <View
       style={{
         flex: 1,
-        backgroundColor: Colors.background,
+        backgroundColor: colors.background,
         paddingHorizontal: 20,
         paddingTop: 60,
       }}

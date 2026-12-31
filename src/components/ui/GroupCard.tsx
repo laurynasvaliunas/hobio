@@ -61,6 +61,7 @@ export function GroupCard({
 
   return (
     <TouchableWithoutFeedback
+      accessibilityRole="button"
       onPress={onPress}
       onPressIn={handlePressIn}
       onPressOut={handlePressOut}

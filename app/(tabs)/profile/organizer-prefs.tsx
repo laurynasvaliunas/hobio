@@ -15,10 +15,10 @@ import * as Haptics from "expo-haptics";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Card, Input } from "../../../src/components/ui";
 import { useToast } from "../../../src/components/ui/Toast";
-import { Colors } from "../../../src/constants/colors";
 import { useAuthStore } from "../../../src/stores/authStore";
 import { usePreferences } from "../../../src/hooks/usePreferences";
 import type { ContactMethod } from "../../../src/types/database.types";
+import { useTheme } from "../../../src/hooks/useTheme";
 
 const CONTACT_METHODS: { value: ContactMethod; label: string; icon: React.ComponentType<{ size: number; color: string }> }[] = [
   { value: "in_app", label: "profile.inAppMessages", icon: MessageCircle },
@@ -27,6 +27,7 @@ const CONTACT_METHODS: { value: ContactMethod; label: string; icon: React.Compon
 ];
 
 export default function OrganizerPrefsScreen() {
+  const { colors } = useTheme();
   const { t } = useTranslation();
   const router = useRouter();
   const profile = useAuthStore((s) => s.profile);
@@ -44,7 +45,7 @@ export default function OrganizerPrefsScreen() {
   };
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: Colors.background }} edges={["top"]}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }} edges={["top"]}>
       {/* Header */}
       <View
         style={{
@@ -55,10 +56,14 @@ export default function OrganizerPrefsScreen() {
           gap: 14,
         }}
       >
-        <TouchableOpacity onPress={() => router.back()}>
-          <ArrowLeft size={24} color={Colors.text.primary} />
+        <TouchableOpacity
+          accessibilityRole="button"
+          accessibilityLabel={t("common.back")}
+          hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+          onPress={() => router.back()}>
+          <ArrowLeft size={24} color={colors.text.primary} />
         </TouchableOpacity>
-        <Text style={{ fontSize: 20, fontWeight: "700", color: Colors.text.primary }}>
+        <Text accessibilityRole="header" style={{ fontSize: 20, fontWeight: "700", color: colors.text.primary }}>
           {t("profile.organizerPrefs")}
         </Text>
       </View>
@@ -72,7 +77,7 @@ export default function OrganizerPrefsScreen() {
           style={{
             fontSize: 13,
             fontWeight: "600",
-            color: Colors.text.secondary,
+            color: colors.text.secondary,
             textTransform: "uppercase",
             letterSpacing: 0.8,
             marginBottom: 8,
@@ -88,14 +93,14 @@ export default function OrganizerPrefsScreen() {
                 width: 40,
                 height: 40,
                 borderRadius: 10,
-                backgroundColor: Colors.primary.light + "15",
+                backgroundColor: colors.primary.light + "15",
                 alignItems: "center",
                 justifyContent: "center",
               }}
             >
-              <Clock size={20} color={Colors.primary.DEFAULT} />
+              <Clock size={20} color={colors.strong.primary} />
             </View>
-            <Text style={{ fontSize: 15, color: Colors.text.secondary, flex: 1 }}>
+            <Text style={{ fontSize: 15, color: colors.text.secondary, flex: 1 }}>
               {t("profile.businessHoursSub")}
             </Text>
           </View>
@@ -122,7 +127,7 @@ export default function OrganizerPrefsScreen() {
           style={{
             fontSize: 13,
             fontWeight: "600",
-            color: Colors.text.secondary,
+            color: colors.text.secondary,
             textTransform: "uppercase",
             letterSpacing: 0.8,
             marginBottom: 8,
@@ -137,9 +142,10 @@ export default function OrganizerPrefsScreen() {
             return (
               <React.Fragment key={method.value}>
                 {index > 0 && (
-                  <View style={{ height: 1, backgroundColor: Colors.border, marginVertical: 2 }} />
+                  <View style={{ height: 1, backgroundColor: colors.border, marginVertical: 2 }} />
                 )}
                 <TouchableOpacity
+                  accessibilityRole="button"
                   onPress={() => handleContactMethod(method.value)}
                   style={{
                     flexDirection: "row",
@@ -154,15 +160,15 @@ export default function OrganizerPrefsScreen() {
                       height: 36,
                       borderRadius: 10,
                       backgroundColor: isSelected
-                        ? Colors.primary.DEFAULT + "15"
-                        : Colors.border + "60",
+                        ? colors.primary.DEFAULT + "15"
+                        : colors.border + "60",
                       alignItems: "center",
                       justifyContent: "center",
                     }}
                   >
                     <method.icon
                       size={18}
-                      color={isSelected ? Colors.primary.DEFAULT : Colors.text.secondary}
+                      color={isSelected ? colors.strong.primary : colors.text.secondary}
                     />
                   </View>
                   <Text
@@ -170,7 +176,7 @@ export default function OrganizerPrefsScreen() {
                       flex: 1,
                       fontSize: 16,
                       fontWeight: "500",
-                      color: Colors.text.primary,
+                      color: colors.text.primary,
                     }}
                   >
                     {t(method.label)}
@@ -181,12 +187,12 @@ export default function OrganizerPrefsScreen() {
                         width: 22,
                         height: 22,
                         borderRadius: 11,
-                        backgroundColor: Colors.primary.DEFAULT,
+                        backgroundColor: colors.strong.primary,
                         alignItems: "center",
                         justifyContent: "center",
                       }}
                     >
-                      <Check size={13} color="#FFF" strokeWidth={3} />
+                      <Check size={13} color={colors.onStrong} strokeWidth={3} />
                     </View>
                   )}
                 </TouchableOpacity>
@@ -200,7 +206,7 @@ export default function OrganizerPrefsScreen() {
           style={{
             fontSize: 13,
             fontWeight: "600",
-            color: Colors.text.secondary,
+            color: colors.text.secondary,
             textTransform: "uppercase",
             letterSpacing: 0.8,
             marginBottom: 8,
@@ -216,29 +222,31 @@ export default function OrganizerPrefsScreen() {
                 width: 40,
                 height: 40,
                 borderRadius: 10,
-                backgroundColor: Colors.secondary.DEFAULT + "15",
+                backgroundColor: colors.secondary.DEFAULT + "15",
                 alignItems: "center",
                 justifyContent: "center",
               }}
             >
-              <UserPlus size={20} color={Colors.secondary.DEFAULT} />
+              <UserPlus size={20} color={colors.strong.secondary} />
             </View>
             <View style={{ flex: 1 }}>
-              <Text style={{ fontSize: 16, fontWeight: "500", color: Colors.text.primary }}>
+              <Text style={{ fontSize: 16, fontWeight: "500", color: colors.text.primary }}>
                 {t("profile.autoApprove")}
               </Text>
-              <Text style={{ fontSize: 13, color: Colors.text.secondary, marginTop: 2 }}>
+              <Text style={{ fontSize: 13, color: colors.text.secondary, marginTop: 2 }}>
                 {t("profile.autoApproveSub")}
               </Text>
             </View>
             <Switch
+              accessibilityLabel={t("profile.autoApprove")}
+              accessibilityHint={t("profile.autoApproveSub")}
               value={organizerSettings.auto_approve_members}
               onValueChange={(v) => {
                 Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
                 updateOrganizerSettings({ auto_approve_members: v });
               }}
-              trackColor={{ false: Colors.border, true: Colors.primary.DEFAULT + "60" }}
-              thumbColor={organizerSettings.auto_approve_members ? Colors.primary.DEFAULT : Colors.surface}
+              trackColor={{ false: colors.border, true: colors.primary.DEFAULT + "60" }}
+              thumbColor={organizerSettings.auto_approve_members ? colors.primary.DEFAULT : colors.surface}
             />
           </View>
         </Card>

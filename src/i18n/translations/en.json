@@ -84,7 +84,9 @@
     "todaysSchedule": "Today's Schedule",
     "noSessionsToday": "No sessions today",
     "noGroupsJoined": "You haven't joined any groups yet",
-    "quickStats": "Quick Stats"
+    "quickStats": "Quick Stats",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password"
   },
   "validation": {
     "emailRequired": "Email is required",
@@ -405,11 +407,11 @@
     "deleteForever": "Delete Forever",
     "accountDeleted": "Account deleted",
     "deleteAccountFailed": "Failed to delete account",
-    "appearanceDescription": "Choose how Hobio looks on your device. \"Night Camp\" mode uses a deep navy-charcoal palette that's easier on the eyes at night.",
+    "appearanceDescription": "Choose how Hobio looks on your device. \"Night Camp\" mode uses a deep brown-charcoal palette that's easier on the eyes at night.",
     "themeLight": "Light",
     "themeLightSub": "Bright & vibrant — classic Hobio",
     "themeDark": "Night Camp",
-    "themeDarkSub": "Easy on the eyes — deep navy charcoal",
+    "themeDarkSub": "Easy on the eyes — deep warm charcoal",
     "themeSystem": "System",
     "themeSystemSub": "Match your device settings",
     "themeSetLight": "Theme set to Light",
@@ -930,7 +932,8 @@
     "thu": "Thu",
     "fri": "Fri",
     "sat": "Sat",
-    "cancelled": "Cancelled"
+    "cancelled": "Cancelled",
+    "hasSessions": "has sessions"
   },
   "documents": {
     "view": "View",

@@ -7,8 +7,8 @@ import {
   type ViewStyle,
   type TextStyle,
 } from "react-native";
-import { Colors, Shadows } from "../../constants/colors";
 import { Fonts } from "../../constants/fonts";
+import { useTheme } from "../../hooks/useTheme";
 
 interface Props {
   title: string;
@@ -35,6 +35,7 @@ export function Button({
   textStyle,
   fullWidth = true,
 }: Props) {
+  const { colors, shadows } = useTheme();
   const isDisabled = disabled || loading;
   const scaleAnim = useRef(new Animated.Value(1)).current;
 
@@ -64,33 +65,33 @@ export function Button({
 
   const variantStyles: Record<string, ViewStyle> = {
     primary: {
-      backgroundColor: Colors.primary.DEFAULT,
-      ...Shadows.button,
+      backgroundColor: colors.strong.primary,
+      ...shadows.button,
     },
     secondary: {
-      backgroundColor: Colors.secondary.DEFAULT,
-      ...Shadows.button,
+      backgroundColor: colors.strong.secondary,
+      ...shadows.button,
     },
     outline: {
       backgroundColor: "transparent",
       borderWidth: 1.5,
-      borderColor: Colors.primary.DEFAULT,
+      borderColor: colors.primary.DEFAULT,
     },
     ghost: {
       backgroundColor: "transparent",
     },
     danger: {
-      backgroundColor: Colors.danger.DEFAULT,
-      ...Shadows.button,
+      backgroundColor: colors.strong.danger,
+      ...shadows.button,
     },
   };
 
   const textVariantStyles: Record<string, TextStyle> = {
-    primary: { color: "#FFFFFF", fontFamily: Fonts.bold },
-    secondary: { color: "#FFFFFF", fontFamily: Fonts.bold },
-    outline: { color: Colors.primary.DEFAULT, fontFamily: Fonts.semiBold },
-    ghost: { color: Colors.primary.DEFAULT, fontFamily: Fonts.medium },
-    danger: { color: "#FFFFFF", fontFamily: Fonts.bold },
+    primary: { color: colors.onStrong, fontFamily: Fonts.bold },
+    secondary: { color: colors.onStrong, fontFamily: Fonts.bold },
+    outline: { color: colors.strong.primary, fontFamily: Fonts.semiBold },
+    ghost: { color: colors.strong.primary, fontFamily: Fonts.medium },
+    danger: { color: colors.onStrong, fontFamily: Fonts.bold },
   };
 
   const textSizeStyles: Record<string, TextStyle> = {
@@ -101,11 +102,13 @@ export function Button({
 
   return (
     <TouchableWithoutFeedback
-      onPress={isDisabled ? undefined : onPress}
+      disabled={isDisabled}
+      onPress={onPress}
       onPressIn={handlePressIn}
       onPressOut={handlePressOut}
       accessibilityRole="button"
       accessibilityLabel={title}
+      accessibilityState={{ disabled: isDisabled, busy: loading }}
     >
       <Animated.View
         style={[
@@ -127,8 +130,8 @@ export function Button({
           <ActivityIndicator
             color={
               variant === "outline" || variant === "ghost"
-                ? Colors.primary.DEFAULT
-                : "#FFFFFF"
+                ? colors.strong.primary
+                : colors.onStrong
             }
             size="small"
           />

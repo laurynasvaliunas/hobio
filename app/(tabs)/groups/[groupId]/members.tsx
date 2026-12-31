@@ -12,11 +12,11 @@ import {
 import * as Haptics from "expo-haptics";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Card, Avatar, Badge, EmptyState } from "../../../../src/components/ui";
-import { Colors } from "../../../../src/constants/colors";
 import { useGroupStore } from "../../../../src/stores/groupStore";
 import { useAuthStore } from "../../../../src/stores/authStore";
 import { useMembers, type MemberWithDetails } from "../../../../src/hooks/useMembers";
 import type { Organization } from "../../../../src/types/database.types";
+import { useTheme } from "../../../../src/hooks/useTheme";
 
 interface MemberRowProps {
   member: MemberWithDetails;
@@ -27,6 +27,7 @@ interface MemberRowProps {
 }
 
 function MemberRow({ member, isGroupOwner, onApprove, onReject, onRemove }: MemberRowProps) {
+  const { colors } = useTheme();
   const { t } = useTranslation();
   const name =
     member.profile?.full_name ?? member.child?.full_name ?? t("common.unknown");
@@ -47,7 +48,7 @@ function MemberRow({ member, isGroupOwner, onApprove, onReject, onRemove }: Memb
               style={{
                 fontSize: 16,
                 fontWeight: "600",
-                color: Colors.text.primary,
+                color: colors.text.primary,
               }}
             >
               {name}
@@ -61,7 +62,7 @@ function MemberRow({ member, isGroupOwner, onApprove, onReject, onRemove }: Memb
             <Text
               style={{
                 fontSize: 13,
-                color: Colors.text.secondary,
+                color: colors.text.secondary,
                 marginTop: 1,
               }}
             >
@@ -73,30 +74,34 @@ function MemberRow({ member, isGroupOwner, onApprove, onReject, onRemove }: Memb
         {isPending && isGroupOwner ? (
           <View style={{ flexDirection: "row", gap: 8 }}>
             <TouchableOpacity
+              accessibilityRole="button"
+              accessibilityLabel={t("groups.approveMember", { name })}
               onPress={onApprove}
               style={{
                 width: 36,
                 height: 36,
                 borderRadius: 10,
-                backgroundColor: Colors.secondary.DEFAULT + "20",
+                backgroundColor: colors.secondary.DEFAULT + "20",
                 alignItems: "center",
                 justifyContent: "center",
               }}
             >
-              <Check size={18} color={Colors.secondary.DEFAULT} strokeWidth={3} />
+              <Check size={18} color={colors.strong.secondary} strokeWidth={3} />
             </TouchableOpacity>
             <TouchableOpacity
+              accessibilityRole="button"
+              accessibilityLabel={t("groups.rejectMember", { name })}
               onPress={onReject}
               style={{
                 width: 36,
                 height: 36,
                 borderRadius: 10,
-                backgroundColor: Colors.danger.DEFAULT + "15",
+                backgroundColor: colors.danger.DEFAULT + "15",
                 alignItems: "center",
                 justifyContent: "center",
               }}
             >
-              <X size={18} color={Colors.danger.DEFAULT} strokeWidth={3} />
+              <X size={18} color={colors.strong.danger} strokeWidth={3} />
             </TouchableOpacity>
           </View>
         ) : isPending ? (
@@ -104,7 +109,7 @@ function MemberRow({ member, isGroupOwner, onApprove, onReject, onRemove }: Memb
         ) : (
           <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
             {member.role === "assistant" && (
-              <Shield size={16} color={Colors.primary.DEFAULT} />
+              <Shield size={16} color={colors.strong.primary} />
             )}
             <Badge
               label={member.role === "assistant" ? t("common.assistant") : t("groups.memberBadge")}
@@ -118,6 +123,7 @@ function MemberRow({ member, isGroupOwner, onApprove, onReject, onRemove }: Memb
 }
 
 export default function MembersScreen() {
+  const { colors } = useTheme();
   const { groupId } = useLocalSearchParams<{ groupId: string }>();
   const router = useRouter();
   const { t } = useTranslation();
@@ -187,7 +193,7 @@ export default function MembersScreen() {
 
   return (
     <SafeAreaView
-      style={{ flex: 1, backgroundColor: Colors.background }}
+      style={{ flex: 1, backgroundColor: colors.background }}
       edges={["top"]}
     >
       {/* Header */}
@@ -201,22 +207,24 @@ export default function MembersScreen() {
         }}
       >
         <TouchableOpacity
+          accessibilityRole="button"
+          accessibilityLabel={t("common.back")}
           onPress={() => router.back()}
           hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
         >
-          <ArrowLeft size={24} color={Colors.text.primary} />
+          <ArrowLeft size={24} color={colors.text.primary} />
         </TouchableOpacity>
         <View style={{ flex: 1 }}>
-          <Text
+          <Text accessibilityRole="header"
             style={{
               fontSize: 20,
               fontWeight: "700",
-              color: Colors.text.primary,
+              color: colors.text.primary,
             }}
           >
             {t("groups.members")}
           </Text>
-          <Text style={{ fontSize: 13, color: Colors.text.secondary }}>
+          <Text style={{ fontSize: 13, color: colors.text.secondary }}>
             {group?.name} {totalActive > 0 ? `(${totalActive})` : ""}
           </Text>
         </View>
@@ -224,7 +232,7 @@ export default function MembersScreen() {
 
       {sections.length === 0 && !isLoading ? (
         <EmptyState
-          icon={<UserPlus size={36} color={Colors.primary.DEFAULT} strokeWidth={1.5} />}
+          icon={<UserPlus size={36} color={colors.strong.primary} strokeWidth={1.5} />}
           title={t("groups.noMembersTitle")}
           description={t("groups.noMembersDesc")}
         />
@@ -238,8 +246,8 @@ export default function MembersScreen() {
             <RefreshControl
               refreshing={refreshing}
               onRefresh={onRefresh}
-              tintColor={Colors.primary.DEFAULT}
-              colors={[Colors.primary.DEFAULT]}
+              tintColor={colors.primary.DEFAULT}
+              colors={[colors.primary.DEFAULT]}
             />
           }
           renderSectionHeader={({ section }) => (
@@ -247,7 +255,7 @@ export default function MembersScreen() {
               style={{
                 fontSize: 14,
                 fontWeight: "600",
-                color: Colors.text.secondary,
+                color: colors.text.secondary,
                 marginTop: 16,
                 marginBottom: 10,
                 textTransform: "uppercase",

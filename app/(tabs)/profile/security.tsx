@@ -13,12 +13,13 @@ import { useTranslation } from "react-i18next";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Card } from "../../../src/components/ui";
 import { useToast } from "../../../src/components/ui/Toast";
-import { Colors } from "../../../src/constants/colors";
 import { useAuthStore } from "../../../src/stores/authStore";
 import { useBiometricAuth } from "../../../src/hooks/useBiometricAuth";
 import { supabase } from "../../../src/lib/supabase";
+import { useTheme } from "../../../src/hooks/useTheme";
 
 export default function SecuritySettingsScreen() {
+  const { colors } = useTheme();
   const router = useRouter();
   const { t } = useTranslation();
   const { profile, setProfile, signOut } = useAuthStore();
@@ -119,7 +120,7 @@ export default function SecuritySettingsScreen() {
   };
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: Colors.background }} edges={["top"]}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }} edges={["top"]}>
       {/* Header */}
       <View
         style={{
@@ -130,10 +131,14 @@ export default function SecuritySettingsScreen() {
           gap: 14,
         }}
       >
-        <TouchableOpacity onPress={() => router.back()}>
-          <ArrowLeft size={24} color={Colors.text.primary} />
+        <TouchableOpacity
+          accessibilityRole="button"
+          accessibilityLabel={t("common.back")}
+          hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+          onPress={() => router.back()}>
+          <ArrowLeft size={24} color={colors.text.primary} />
         </TouchableOpacity>
-        <Text style={{ fontSize: 20, fontWeight: "700", color: Colors.text.primary }}>
+        <Text accessibilityRole="header" style={{ fontSize: 20, fontWeight: "700", color: colors.text.primary }}>
           {t("profile.securityScreen")}
         </Text>
       </View>
@@ -149,7 +154,7 @@ export default function SecuritySettingsScreen() {
               style={{
                 fontSize: 13,
                 fontWeight: "600",
-                color: Colors.text.secondary,
+                color: colors.text.secondary,
                 textTransform: "uppercase",
                 letterSpacing: 0.8,
                 marginBottom: 8,
@@ -165,27 +170,28 @@ export default function SecuritySettingsScreen() {
                     width: 44,
                     height: 44,
                     borderRadius: 12,
-                    backgroundColor: Colors.primary.DEFAULT + "15",
+                    backgroundColor: colors.primary.DEFAULT + "15",
                     alignItems: "center",
                     justifyContent: "center",
                   }}
                 >
-                  <BiometricIcon size={22} color={Colors.primary.DEFAULT} />
+                  <BiometricIcon size={22} color={colors.strong.primary} />
                 </View>
                 <View style={{ flex: 1 }}>
-                  <Text style={{ fontSize: 16, fontWeight: "600", color: Colors.text.primary }}>
+                  <Text style={{ fontSize: 16, fontWeight: "600", color: colors.text.primary }}>
                     {t("profile.biometricLockTitle", { type: biometricLabel })}
                   </Text>
-                  <Text style={{ fontSize: 13, color: Colors.text.secondary, marginTop: 2 }}>
+                  <Text style={{ fontSize: 13, color: colors.text.secondary, marginTop: 2 }}>
                     {t("profile.biometricLockDesc", { type: biometricLabel })}
                   </Text>
                 </View>
                 <Switch
+                  accessibilityLabel={t("profile.biometricLock")}
                   value={biometricEnabled}
                   onValueChange={handleBiometricToggle}
                   disabled={biometricToggling}
-                  trackColor={{ false: Colors.border, true: Colors.primary.DEFAULT + "60" }}
-                  thumbColor={biometricEnabled ? Colors.primary.DEFAULT : Colors.surface}
+                  trackColor={{ false: colors.border, true: colors.primary.DEFAULT + "60" }}
+                  thumbColor={biometricEnabled ? colors.primary.DEFAULT : colors.surface}
                 />
               </View>
             </Card>
@@ -197,7 +203,7 @@ export default function SecuritySettingsScreen() {
           style={{
             fontSize: 13,
             fontWeight: "600",
-            color: Colors.text.secondary,
+            color: colors.text.secondary,
             textTransform: "uppercase",
             letterSpacing: 0.8,
             marginBottom: 8,
@@ -214,18 +220,18 @@ export default function SecuritySettingsScreen() {
                   width: 40,
                   height: 40,
                   borderRadius: 10,
-                  backgroundColor: Colors.secondary.DEFAULT + "15",
+                  backgroundColor: colors.secondary.DEFAULT + "15",
                   alignItems: "center",
                   justifyContent: "center",
                 }}
               >
-                <Smartphone size={20} color={Colors.secondary.DEFAULT} />
+                <Smartphone size={20} color={colors.strong.secondary} />
               </View>
               <View style={{ flex: 1 }}>
-                <Text style={{ fontSize: 15, fontWeight: "600", color: Colors.text.primary }}>
+                <Text style={{ fontSize: 15, fontWeight: "600", color: colors.text.primary }}>
                   {t("profile.thisDevice")}
                 </Text>
-                <Text style={{ fontSize: 12, color: Colors.secondary.DEFAULT, fontWeight: "500" }}>
+                <Text style={{ fontSize: 12, color: colors.strong.secondary, fontWeight: "500" }}>
                   {t("profile.activeNow")}
                 </Text>
               </View>
@@ -234,7 +240,7 @@ export default function SecuritySettingsScreen() {
                   width: 8,
                   height: 8,
                   borderRadius: 4,
-                  backgroundColor: Colors.secondary.DEFAULT,
+                  backgroundColor: colors.strong.secondary,
                 }}
               />
             </View>
@@ -244,6 +250,7 @@ export default function SecuritySettingsScreen() {
         {/* Sign out all */}
         <Card>
           <TouchableOpacity
+            accessibilityRole="button"
             onPress={handleSignOutAll}
             disabled={signingOutAll}
             style={{
@@ -258,18 +265,18 @@ export default function SecuritySettingsScreen() {
                 width: 40,
                 height: 40,
                 borderRadius: 10,
-                backgroundColor: Colors.danger.DEFAULT + "15",
+                backgroundColor: colors.danger.DEFAULT + "15",
                 alignItems: "center",
                 justifyContent: "center",
               }}
             >
-              <LogOut size={20} color={Colors.danger.DEFAULT} />
+              <LogOut size={20} color={colors.strong.danger} />
             </View>
             <View style={{ flex: 1 }}>
-              <Text style={{ fontSize: 16, fontWeight: "600", color: Colors.danger.DEFAULT }}>
+              <Text style={{ fontSize: 16, fontWeight: "600", color: colors.strong.danger }}>
                 {t("profile.signOutAllDevices")}
               </Text>
-              <Text style={{ fontSize: 13, color: Colors.text.secondary, marginTop: 2 }}>
+              <Text style={{ fontSize: 13, color: colors.text.secondary, marginTop: 2 }}>
                 {t("profile.signOutAllDevicesSub")}
               </Text>
             </View>

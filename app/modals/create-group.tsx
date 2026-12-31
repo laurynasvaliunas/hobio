@@ -12,13 +12,13 @@ import { useRouter } from "expo-router";
 import { X } from "lucide-react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Button, Input, Card } from "../../src/components/ui";
-import { Colors } from "../../src/constants/colors";
 import { GROUP_COLORS, SKILL_LEVELS } from "../../src/constants/categories";
 import { useAuthStore } from "../../src/stores/authStore";
 import { useGroupStore } from "../../src/stores/groupStore";
 import { useSubscription } from "../../src/hooks/useSubscription";
 import { canCreateGroup, PRO_LIMITS } from "../../src/lib/proGates";
 import { useTranslation } from "react-i18next";
+import { useTheme } from "../../src/hooks/useTheme";
 
 // --- Form state & reducer ---
 
@@ -93,6 +93,7 @@ const initialState: CreateGroupFormState = {
 };
 
 export default function CreateGroupModal() {
+  const { colors } = useTheme();
   const router = useRouter();
   const { t } = useTranslation();
   const profile = useAuthStore((s) => s.profile);
@@ -170,7 +171,7 @@ export default function CreateGroupModal() {
 
   return (
     <SafeAreaView
-      style={{ flex: 1, backgroundColor: Colors.background }}
+      style={{ flex: 1, backgroundColor: colors.background }}
       edges={["top"]}
     >
       <KeyboardAvoidingView
@@ -186,23 +187,25 @@ export default function CreateGroupModal() {
             paddingHorizontal: 20,
             paddingVertical: 14,
             borderBottomWidth: 1,
-            borderBottomColor: Colors.border,
+            borderBottomColor: colors.border,
           }}
         >
-          <Text
+          <Text accessibilityRole="header"
             style={{
               fontSize: 20,
               fontWeight: "700",
-              color: Colors.text.primary,
+              color: colors.text.primary,
             }}
           >
             {t("groups.createGroup")}
           </Text>
           <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityLabel={t("common.close")}
             onPress={() => router.back()}
             hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
           >
-            <X size={24} color={Colors.text.primary} />
+            <X size={24} color={colors.text.primary} />
           </TouchableOpacity>
         </View>
 
@@ -227,7 +230,6 @@ export default function CreateGroupModal() {
               autoCapitalize="sentences"
               multiline
               numberOfLines={3}
-              style={{ height: 80, textAlignVertical: "top", paddingTop: 12 }}
             />
             <Input
               label={t("groups.ageGroupOptional")}
@@ -242,7 +244,7 @@ export default function CreateGroupModal() {
                 style={{
                   fontSize: 14,
                   fontWeight: "500",
-                  color: Colors.text.primary,
+                  color: colors.text.primary,
                   marginBottom: 8,
                   marginLeft: 4,
                 }}
@@ -252,6 +254,8 @@ export default function CreateGroupModal() {
               <View style={{ flexDirection: "row", gap: 8, flexWrap: "wrap" }}>
                 {SKILL_LEVELS.map((level) => (
                   <TouchableOpacity
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: selectedSkill === level.key }}
                     key={level.key}
                     onPress={() => dispatch({ type: "SET_SELECTED_SKILL", payload: level.key })}
                     style={{
@@ -260,13 +264,13 @@ export default function CreateGroupModal() {
                       borderRadius: 20,
                       backgroundColor:
                         selectedSkill === level.key
-                          ? Colors.primary.DEFAULT
-                          : Colors.surface,
+                          ? colors.strong.primary
+                          : colors.surface,
                       borderWidth: 1,
                       borderColor:
                         selectedSkill === level.key
-                          ? Colors.primary.DEFAULT
-                          : Colors.border,
+                          ? colors.primary.DEFAULT
+                          : colors.border,
                     }}
                   >
                     <Text
@@ -275,8 +279,8 @@ export default function CreateGroupModal() {
                         fontWeight: "600",
                         color:
                           selectedSkill === level.key
-                            ? "#FFFFFF"
-                            : Colors.text.primary,
+                            ? colors.onStrong
+                            : colors.text.primary,
                       }}
                     >
                       {t(`skill.${level.key}`)}
@@ -292,7 +296,7 @@ export default function CreateGroupModal() {
                 style={{
                   fontSize: 14,
                   fontWeight: "500",
-                  color: Colors.text.primary,
+                  color: colors.text.primary,
                   marginBottom: 8,
                   marginLeft: 4,
                 }}
@@ -302,6 +306,8 @@ export default function CreateGroupModal() {
               <View style={{ flexDirection: "row", gap: 10, flexWrap: "wrap" }}>
                 {GROUP_COLORS.map((color, index) => (
                   <TouchableOpacity
+                    accessibilityRole="button"
+                    accessibilityLabel={t("groups.colorOption", { number: index + 1 })} accessibilityState={{ selected: selectedColor === color }}
                     key={`${color}-${index}`}
                     onPress={() => dispatch({ type: "SET_SELECTED_COLOR", payload: color })}
                     style={{
@@ -310,7 +316,7 @@ export default function CreateGroupModal() {
                       borderRadius: 20,
                       backgroundColor: color,
                       borderWidth: selectedColor === color ? 3 : 0,
-                      borderColor: "#FFFFFF",
+                      borderColor: colors.text.primary,
                       shadowColor: selectedColor === color ? color : "transparent",
                       shadowOffset: { width: 0, height: 2 },
                       shadowOpacity: 0.4,

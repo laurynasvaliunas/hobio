@@ -97,10 +97,14 @@ export default function AppearanceSettingsScreen() {
           gap: 14,
         }}
       >
-        <TouchableOpacity onPress={() => router.back()}>
+        <TouchableOpacity
+          accessibilityRole="button"
+          accessibilityLabel={t("common.back")}
+          hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+          onPress={() => router.back()}>
           <ArrowLeft size={24} color={colors.text.primary} />
         </TouchableOpacity>
-        <Text style={{ fontSize: 20, fontFamily: Fonts.bold, color: colors.text.primary }}>
+        <Text accessibilityRole="header" style={{ fontSize: 20, fontFamily: Fonts.bold, color: colors.text.primary }}>
           {t("profile.appearance")}
         </Text>
       </View>
@@ -158,6 +162,7 @@ export default function AppearanceSettingsScreen() {
             const iconColor = getIconColor(option.mode, isSelected);
             return (
               <TouchableOpacity
+                accessibilityRole="button"
                 key={option.mode}
                 onPress={() => handleSelect(option.mode)}
                 activeOpacity={0.7}
@@ -215,7 +220,7 @@ export default function AppearanceSettingsScreen() {
                           justifyContent: "center",
                         }}
                       >
-                        <Check size={14} color="#FFF" strokeWidth={3} />
+                        <Check size={14} color={colors.onStrong} strokeWidth={3} />
                       </View>
                     )}
                   </View>

@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from "react";
 import { View, Animated } from "react-native";
-import { Colors } from "../../constants/colors";
+import { useTheme } from "../../hooks/useTheme";
 
 interface ProgressBarProps {
   /** Number of total steps */
@@ -23,9 +23,12 @@ export function ProgressBar({
   steps,
   currentStep,
   height = 4,
-  activeColor = Colors.primary.DEFAULT,
-  inactiveColor = Colors.border,
+  activeColor: activeProp,
+  inactiveColor: inactiveProp,
 }: ProgressBarProps) {
+  const { colors } = useTheme();
+  const activeColor = activeProp ?? colors.primary.DEFAULT;
+  const inactiveColor = inactiveProp ?? colors.border;
   const animations = useRef(
     Array.from({ length: steps }, () => new Animated.Value(0))
   ).current;

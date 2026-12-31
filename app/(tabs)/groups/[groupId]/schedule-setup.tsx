@@ -20,14 +20,15 @@ import {
 } from "lucide-react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Card, Button, Input, Badge } from "../../../../src/components/ui";
-import { Colors, Shadows } from "../../../../src/constants/colors";
 import { supabase } from "../../../../src/lib/supabase";
 import { useSessions } from "../../../../src/hooks/useSessions";
 import type { RecurringSchedule } from "../../../../src/types/database.types";
+import { useTheme } from "../../../../src/hooks/useTheme";
 
 const DAY_KEYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"] as const;
 
 export default function ScheduleSetupScreen() {
+  const { colors, shadows } = useTheme();
   const { groupId } = useLocalSearchParams<{ groupId: string }>();
   const router = useRouter();
   const { t } = useTranslation();
@@ -138,7 +139,7 @@ export default function ScheduleSetupScreen() {
 
   return (
     <SafeAreaView
-      style={{ flex: 1, backgroundColor: Colors.background }}
+      style={{ flex: 1, backgroundColor: colors.background }}
       edges={["top"]}
     >
       <KeyboardAvoidingView
@@ -155,32 +156,38 @@ export default function ScheduleSetupScreen() {
             gap: 14,
           }}
         >
-          <TouchableOpacity onPress={() => router.back()}>
-            <ArrowLeft size={24} color={Colors.text.primary} />
+          <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityLabel={t("common.back")}
+            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+            onPress={() => router.back()}>
+            <ArrowLeft size={24} color={colors.text.primary} />
           </TouchableOpacity>
           <View style={{ flex: 1 }}>
-            <Text
-              style={{ fontSize: 20, fontWeight: "700", color: Colors.text.primary }}
+            <Text accessibilityRole="header"
+              style={{ fontSize: 20, fontWeight: "700", color: colors.text.primary }}
             >
               {t("schedule.recurring")}
             </Text>
-            <Text style={{ fontSize: 13, color: Colors.text.secondary }}>
+            <Text style={{ fontSize: 13, color: colors.text.secondary }}>
               {t("schedule.recurringSub")}
             </Text>
           </View>
           <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityLabel={t("groups.addRule")}
             onPress={() => setShowForm(true)}
             style={{
               width: 40,
               height: 40,
               borderRadius: 12,
-              backgroundColor: Colors.primary.DEFAULT,
+              backgroundColor: colors.strong.primary,
               alignItems: "center",
               justifyContent: "center",
-              ...Shadows.button,
+              ...shadows.button,
             }}
           >
-            <Plus size={20} color="#FFF" strokeWidth={2.5} />
+            <Plus size={20} color={colors.onStrong} strokeWidth={2.5} />
           </TouchableOpacity>
         </View>
 
@@ -192,12 +199,12 @@ export default function ScheduleSetupScreen() {
           {/* Existing rules */}
           {rules.length === 0 && !isLoading && !showForm ? (
             <Card style={{ marginTop: 20, alignItems: "center", paddingVertical: 32 }}>
-              <Calendar size={40} color={Colors.primary.light} strokeWidth={1.5} />
+              <Calendar size={40} color={colors.primary.light} strokeWidth={1.5} />
               <Text
                 style={{
                   fontSize: 16,
                   fontWeight: "600",
-                  color: Colors.text.primary,
+                  color: colors.text.primary,
                   marginTop: 12,
                 }}
               >
@@ -206,7 +213,7 @@ export default function ScheduleSetupScreen() {
               <Text
                 style={{
                   fontSize: 14,
-                  color: Colors.text.secondary,
+                  color: colors.text.secondary,
                   textAlign: "center",
                   marginTop: 4,
                   paddingHorizontal: 20,
@@ -232,19 +239,19 @@ export default function ScheduleSetupScreen() {
                           width: 44,
                           height: 44,
                           borderRadius: 12,
-                          backgroundColor: Colors.primary.light + "20",
+                          backgroundColor: colors.primary.light + "20",
                           alignItems: "center",
                           justifyContent: "center",
                         }}
                       >
-                        <Clock size={20} color={Colors.primary.DEFAULT} />
+                        <Clock size={20} color={colors.strong.primary} />
                       </View>
                       <View>
                         <Text
                           style={{
                             fontSize: 16,
                             fontWeight: "600",
-                            color: Colors.text.primary,
+                            color: colors.text.primary,
                           }}
                         >
                           {t(`days.${rule.day_of_week}`)}
@@ -252,7 +259,7 @@ export default function ScheduleSetupScreen() {
                         <Text
                           style={{
                             fontSize: 14,
-                            color: Colors.text.secondary,
+                            color: colors.text.secondary,
                             marginTop: 2,
                           }}
                         >
@@ -261,17 +268,19 @@ export default function ScheduleSetupScreen() {
                       </View>
                     </View>
                     <TouchableOpacity
+                      accessibilityRole="button"
+                      accessibilityLabel={`${t("schedule.deleteRule")}: ${t(`days.${rule.day_of_week}`)}`}
                       onPress={() => handleDeleteRule(rule.id)}
                       style={{
                         width: 36,
                         height: 36,
                         borderRadius: 10,
-                        backgroundColor: Colors.danger.DEFAULT + "15",
+                        backgroundColor: colors.danger.DEFAULT + "15",
                         alignItems: "center",
                         justifyContent: "center",
                       }}
                     >
-                      <Trash2 size={16} color={Colors.danger.DEFAULT} />
+                      <Trash2 size={16} color={colors.strong.danger} />
                     </TouchableOpacity>
                   </View>
                 </Card>
@@ -286,7 +295,7 @@ export default function ScheduleSetupScreen() {
                 style={{
                   fontSize: 16,
                   fontWeight: "700",
-                  color: Colors.text.primary,
+                  color: colors.text.primary,
                   marginBottom: 16,
                 }}
               >
@@ -298,7 +307,7 @@ export default function ScheduleSetupScreen() {
                 style={{
                   fontSize: 14,
                   fontWeight: "500",
-                  color: Colors.text.primary,
+                  color: colors.text.primary,
                   marginBottom: 8,
                 }}
               >
@@ -312,6 +321,8 @@ export default function ScheduleSetupScreen() {
                 <View style={{ flexDirection: "row", gap: 8 }}>
                   {DAY_KEYS.map((day, index) => (
                     <TouchableOpacity
+                      accessibilityRole="button"
+                      accessibilityState={{ selected: selectedDay === index }}
                       key={day}
                       onPress={() => setSelectedDay(index)}
                       style={{
@@ -320,15 +331,15 @@ export default function ScheduleSetupScreen() {
                         borderRadius: 20,
                         backgroundColor:
                           selectedDay === index
-                            ? Colors.primary.DEFAULT
-                            : Colors.border,
+                            ? colors.strong.primary
+                            : colors.border,
                       }}
                     >
                       <Text
                         style={{
                           fontSize: 13,
                           fontWeight: "600",
-                          color: selectedDay === index ? "#FFF" : Colors.text.primary,
+                          color: selectedDay === index ? colors.onStrong : colors.text.primary,
                         }}
                       >
                         {t(`schedule.${day}`)}
@@ -384,7 +395,7 @@ export default function ScheduleSetupScreen() {
               onPress={handleGenerate}
               loading={generating}
               variant="secondary"
-              icon={<RefreshCw size={18} color="#FFF" />}
+              icon={<RefreshCw size={18} color={colors.onStrong} />}
               style={{ marginTop: 24 }}
             />
           )}

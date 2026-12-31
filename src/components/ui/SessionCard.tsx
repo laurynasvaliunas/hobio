@@ -53,6 +53,7 @@ export function SessionCard({ groupName, time, location, attendees, color, onPre
 
   return (
     <TouchableWithoutFeedback
+      accessibilityRole="button"
       onPress={onPress}
       onPressIn={handlePressIn}
       onPressOut={handlePressOut}

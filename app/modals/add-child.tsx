@@ -82,10 +82,14 @@ export default function AddChildModal() {
             paddingVertical: 14,
           }}
         >
-          <TouchableOpacity onPress={() => router.dismiss()}>
+          <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityLabel={t("common.close")}
+            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+            onPress={() => router.dismiss()}>
             <X size={24} color={colors.text.primary} />
           </TouchableOpacity>
-          <Text style={{ fontSize: 18, fontFamily: Fonts.bold, color: colors.text.primary }}>
+          <Text accessibilityRole="header" style={{ fontSize: 18, fontFamily: Fonts.bold, color: colors.text.primary }}>
             {t("groups.addChildModalTitle")}
           </Text>
           <View style={{ width: 24 }} />
@@ -106,7 +110,7 @@ export default function AddChildModal() {
                 justifyContent: "center",
               }}
             >
-              <Baby size={32} color={colors.accent.DEFAULT} />
+              <Baby size={32} color={colors.strong.accent} />
             </View>
           </View>
 
@@ -145,7 +149,7 @@ export default function AddChildModal() {
             onPress={handleSave}
             loading={saving}
             disabled={!fullName.trim() || !dateOfBirth.trim()}
-            icon={<Save size={18} color="#FFF" />}
+            icon={<Save size={18} color={colors.onStrong} />}
           />
         </ScrollView>
       </KeyboardAvoidingView>

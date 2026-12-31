@@ -1,9 +1,10 @@
-import React, { useEffect, useRef } from "react";
-import { View, Text, Animated, TouchableOpacity } from "react-native";
+import React, { useMemo, useEffect, useRef } from "react";
+import { AccessibilityInfo, View, Text, Animated, TouchableOpacity } from "react-native";
 import { Check, X, AlertTriangle, Info } from "lucide-react-native";
-import { Colors } from "../../constants/colors";
+import type { ThemeColors } from "../../constants/colors";
 import { Fonts } from "../../constants/fonts";
 import { create } from "zustand";
+import { useTheme } from "../../hooks/useTheme";
 
 type ToastVariant = "success" | "error" | "warning" | "info";
 
@@ -34,19 +35,22 @@ export const useToast = create<ToastStore>((set) => ({
   },
 }));
 
-const VARIANT_CONFIG = {
-  success: { color: Colors.secondary.DEFAULT, bg: Colors.secondary.DEFAULT + "15", Icon: Check },
-  error: { color: Colors.danger.DEFAULT, bg: Colors.danger.DEFAULT + "15", Icon: X },
-  warning: { color: Colors.warning.dark, bg: Colors.warning.DEFAULT + "25", Icon: AlertTriangle },
-  info: { color: Colors.primary.DEFAULT, bg: Colors.primary.light + "20", Icon: Info },
-};
+const makeVariantConfig = (colors: ThemeColors) => ({
+  success: { color: colors.strong.secondary, Icon: Check },
+  error: { color: colors.strong.danger, Icon: X },
+  warning: { color: colors.strong.warning, Icon: AlertTriangle },
+  info: { color: colors.strong.primary, Icon: Info },
+});
 
 function ToastItem({ toast, onDismiss }: { toast: ToastData; onDismiss: () => void }) {
+  const { colors } = useTheme();
+  const VARIANT_CONFIG = useMemo(() => makeVariantConfig(colors), [colors]);
   const opacity = useRef(new Animated.Value(0)).current;
   const translateY = useRef(new Animated.Value(-20)).current;
   const config = VARIANT_CONFIG[toast.variant];
 
   useEffect(() => {
+    AccessibilityInfo.announceForAccessibility(toast.message);
     Animated.parallel([
       Animated.timing(opacity, {
         toValue: 1,
@@ -82,13 +86,14 @@ function ToastItem({ toast, onDismiss }: { toast: ToastData; onDismiss: () => vo
       }}
     >
       <TouchableOpacity
+        accessibilityRole="button"
         onPress={onDismiss}
         activeOpacity={0.9}
         style={{
           flexDirection: "row",
           alignItems: "center",
           gap: 10,
-          backgroundColor: config.bg,
+          backgroundColor: colors.surfaceElevated,
           borderLeftWidth: 3,
           borderLeftColor: config.color,
           borderRadius: 20,
@@ -107,7 +112,7 @@ function ToastItem({ toast, onDismiss }: { toast: ToastData; onDismiss: () => vo
             flex: 1,
             fontSize: 14,
             fontFamily: Fonts.semiBold,
-            color: Colors.text.primary,
+            color: colors.text.primary,
           }}
         >
           {toast.message}

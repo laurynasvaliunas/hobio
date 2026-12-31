@@ -12,15 +12,16 @@ import { Bell, ChevronLeft, Megaphone, Plus, Siren } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 import { formatDistanceToNow, parseISO } from "date-fns";
 import { Card, EmptyState, ErrorState, Avatar, Badge } from "../../../../src/components/ui";
-import { Colors } from "../../../../src/constants/colors";
 import {
   useAnnouncements,
   type Announcement,
 } from "../../../../src/hooks/useAnnouncements";
 import { useAuthStore } from "../../../../src/stores/authStore";
 import { useGroupStore } from "../../../../src/stores/groupStore";
+import { useTheme } from "../../../../src/hooks/useTheme";
 
 export default function GroupAnnouncementsScreen() {
+  const { colors } = useTheme();
   const router = useRouter();
   const { t } = useTranslation();
   const { groupId } = useLocalSearchParams<{ groupId: string }>();
@@ -73,14 +74,14 @@ export default function GroupAnnouncementsScreen() {
           onPress={() => router.back()}
           hitSlop={10}
         >
-          <ChevronLeft size={28} color={Colors.text.primary} />
+          <ChevronLeft size={28} color={colors.text.primary} />
         </TouchableOpacity>
-        <Text
+        <Text accessibilityRole="header"
           style={{
             flex: 1,
             fontSize: 22,
             fontWeight: "800",
-            color: Colors.text.primary,
+            color: colors.text.primary,
           }}
         >
           {t("announcements.feedTitle")}
@@ -101,10 +102,10 @@ export default function GroupAnnouncementsScreen() {
               borderRadius: 20,
               alignItems: "center",
               justifyContent: "center",
-              backgroundColor: Colors.primary.DEFAULT,
+              backgroundColor: colors.strong.primary,
             }}
           >
-            <Plus size={20} color="#fff" />
+            <Plus size={20} color={colors.onStrong} />
           </TouchableOpacity>
         ) : null}
       </View>
@@ -113,7 +114,7 @@ export default function GroupAnnouncementsScreen() {
   );
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: Colors.background }} edges={["top"]}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }} edges={["top"]}>
       <FlatList
         data={announcements}
         keyExtractor={(item) => item.id}
@@ -122,7 +123,7 @@ export default function GroupAnnouncementsScreen() {
         contentContainerStyle={{ paddingBottom: 40, paddingHorizontal: 20, gap: 12 }}
         ItemSeparatorComponent={() => <View style={{ height: 0 }} />}
         refreshControl={
-          <RefreshControl refreshing={isLoading} onRefresh={refresh} tintColor={Colors.primary.DEFAULT} />
+          <RefreshControl refreshing={isLoading} onRefresh={refresh} tintColor={colors.primary.DEFAULT} />
         }
         ListEmptyComponent={
           isLoading ? null : error ? (
@@ -134,7 +135,7 @@ export default function GroupAnnouncementsScreen() {
             />
           ) : (
             <EmptyState
-              icon={<Bell size={36} color={Colors.primary.DEFAULT} strokeWidth={1.5} />}
+              icon={<Bell size={36} color={colors.strong.primary} strokeWidth={1.5} />}
               title={t("announcements.emptyTitle")}
               description={
                 isOrganizer
@@ -168,12 +169,13 @@ function AnnouncementCard({
   onPress: () => void;
   priorityLabel: string;
 }) {
+  const { colors } = useTheme();
   const accent =
     item.priority === "urgent"
-      ? Colors.danger.DEFAULT
+      ? colors.danger.DEFAULT
       : item.priority === "important"
-        ? Colors.warning.DEFAULT
-        : Colors.primary.DEFAULT;
+        ? colors.warning.DEFAULT
+        : colors.primary.DEFAULT;
   const Icon = item.priority === "urgent" ? Siren : item.priority === "important" ? Megaphone : Bell;
 
   return (
@@ -207,7 +209,7 @@ function AnnouncementCard({
               }}
             >
               <Text
-                style={{ flex: 1, fontSize: 16, fontWeight: "700", color: Colors.text.primary }}
+                style={{ flex: 1, fontSize: 16, fontWeight: "700", color: colors.text.primary }}
                 numberOfLines={1}
               >
                 {item.title}
@@ -218,12 +220,12 @@ function AnnouncementCard({
                     width: 8,
                     height: 8,
                     borderRadius: 4,
-                    backgroundColor: Colors.primary.DEFAULT,
+                    backgroundColor: colors.strong.primary,
                   }}
                 />
               ) : null}
             </View>
-            <Text style={{ fontSize: 14, color: Colors.text.secondary, lineHeight: 20 }}>
+            <Text style={{ fontSize: 14, color: colors.text.secondary, lineHeight: 20 }}>
               {item.body}
             </Text>
             <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginTop: 4 }}>
@@ -234,12 +236,12 @@ function AnnouncementCard({
                     name={item.author.full_name}
                     imageUrl={item.author.avatar_url ?? null}
                   />
-                  <Text style={{ fontSize: 11, color: Colors.text.secondary }}>
+                  <Text style={{ fontSize: 11, color: colors.text.secondary }}>
                     {item.author.full_name}
                   </Text>
                 </View>
               ) : null}
-              <Text style={{ fontSize: 11, color: Colors.text.secondary }}>
+              <Text style={{ fontSize: 11, color: colors.text.secondary }}>
                 · {formatDistanceToNow(parseISO(item.created_at), { addSuffix: true })}
               </Text>
               {item.priority !== "normal" ? (

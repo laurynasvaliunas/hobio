@@ -122,11 +122,11 @@ export default function PaymentsOverview() {
   const totalOverdue = payments.filter((p) => p.status === "overdue").length;
 
   const STATUS_COLORS: Record<InvoiceStatus, { bg: string; text: string }> = {
-    paid: { bg: colors.secondary.DEFAULT + "20", text: colors.secondary.DEFAULT },
-    unpaid: { bg: colors.warning.DEFAULT + "25", text: colors.warning.dark },
-    overdue: { bg: colors.danger.DEFAULT + "20", text: colors.danger.DEFAULT },
+    paid: { bg: colors.secondary.DEFAULT + "20", text: colors.strong.secondary },
+    unpaid: { bg: colors.warning.DEFAULT + "25", text: colors.strong.warning },
+    overdue: { bg: colors.danger.DEFAULT + "20", text: colors.strong.danger },
     cancelled: { bg: colors.text.secondary + "20", text: colors.text.secondary },
-    refunded: { bg: colors.primary.DEFAULT + "20", text: colors.primary.DEFAULT },
+    refunded: { bg: colors.primary.DEFAULT + "20", text: colors.strong.primary },
   };
 
   const FILTER_OPTIONS: { value: InvoiceStatus | "all"; label: string }[] = [
@@ -150,10 +150,14 @@ export default function PaymentsOverview() {
           gap: 14,
         }}
       >
-        <TouchableOpacity onPress={() => router.back()}>
+        <TouchableOpacity
+          accessibilityRole="button"
+          accessibilityLabel={t("common.back")}
+          hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+          onPress={() => router.back()}>
           <ArrowLeft size={24} color={colors.text.primary} />
         </TouchableOpacity>
-        <Text style={{ fontSize: 20, fontFamily: Fonts.bold, color: colors.text.primary }}>
+        <Text accessibilityRole="header" style={{ fontSize: 20, fontFamily: Fonts.bold, color: colors.text.primary }}>
           {t("payments.overview")}
         </Text>
       </View>
@@ -176,7 +180,7 @@ export default function PaymentsOverview() {
             ...shadows.card,
           }}
         >
-          <TrendingUp size={18} color={colors.secondary.DEFAULT} />
+          <TrendingUp size={18} color={colors.strong.secondary} />
           <Text
             style={{
               fontSize: 20,
@@ -206,12 +210,12 @@ export default function PaymentsOverview() {
             ...shadows.card,
           }}
         >
-          <AlertTriangle size={18} color={colors.danger.DEFAULT} />
+          <AlertTriangle size={18} color={colors.strong.danger} />
           <Text
             style={{
               fontSize: 20,
               fontFamily: Fonts.extraBold,
-              color: totalOverdue > 0 ? colors.danger.DEFAULT : colors.text.primary,
+              color: totalOverdue > 0 ? colors.strong.danger : colors.text.primary,
               marginTop: 6,
             }}
           >
@@ -249,7 +253,7 @@ export default function PaymentsOverview() {
             value={searchQuery}
             onChangeText={setSearchQuery}
             placeholder={t("payments.searchPh")}
-            placeholderTextColor={colors.text.secondary + "80"}
+            placeholderTextColor={colors.text.secondary}
             autoCorrect={false}
             autoCapitalize="none"
             style={{
@@ -264,6 +268,8 @@ export default function PaymentsOverview() {
         <View style={{ flexDirection: "row", gap: 8 }}>
           {FILTER_OPTIONS.map((opt) => (
             <TouchableOpacity
+              accessibilityRole="button"
+              accessibilityState={{ selected: filterStatus === opt.value }}
               key={opt.value}
               onPress={() => {
                 Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -274,7 +280,7 @@ export default function PaymentsOverview() {
                 paddingVertical: 7,
                 borderRadius: 20,
                 backgroundColor:
-                  filterStatus === opt.value ? colors.primary.DEFAULT : colors.surface,
+                  filterStatus === opt.value ? colors.strong.primary : colors.surface,
                 borderWidth: 1,
                 borderColor:
                   filterStatus === opt.value ? colors.primary.DEFAULT : colors.border,
@@ -285,7 +291,7 @@ export default function PaymentsOverview() {
                   fontSize: 13,
                   fontFamily: Fonts.semiBold,
                   color:
-                    filterStatus === opt.value ? "#FFF" : colors.text.secondary,
+                    filterStatus === opt.value ? colors.onStrong : colors.text.secondary,
                 }}
               >
                 {opt.label}

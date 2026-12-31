@@ -23,13 +23,14 @@ import {
 } from "lucide-react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Card, Badge, Button } from "../../../../src/components/ui";
-import { Colors, Shadows } from "../../../../src/constants/colors";
 import { useGroupStore } from "../../../../src/stores/groupStore";
 import { useAuthStore } from "../../../../src/stores/authStore";
 import type { Organization, Session } from "../../../../src/types/database.types";
 import { useSessions } from "../../../../src/hooks/useSessions";
 import { useMembers } from "../../../../src/hooks/useMembers";
 import { formatCurrency, formatDate, formatSessionTime } from "../../../../src/lib/helpers";
+import { readableOn } from "../../../../src/lib/contrast";
+import { useTheme } from "../../../../src/hooks/useTheme";
 
 interface QuickActionProps {
   icon: React.ReactNode;
@@ -39,15 +40,18 @@ interface QuickActionProps {
 }
 
 function QuickAction({ icon, label, onPress, badge }: QuickActionProps) {
+  const { colors } = useTheme();
   return (
-    <TouchableOpacity onPress={onPress} activeOpacity={0.7} style={{ alignItems: "center", gap: 6, flex: 1 }}>
+    <TouchableOpacity
+      accessibilityRole="button"
+      onPress={onPress} activeOpacity={0.7} style={{ alignItems: "center", gap: 6, flex: 1 }}>
       <View style={{ position: "relative" }}>
         <View
           style={{
             width: 52,
             height: 52,
             borderRadius: 16,
-            backgroundColor: Colors.primary.light + "15",
+            backgroundColor: colors.primary.light + "15",
             alignItems: "center",
             justifyContent: "center",
           }}
@@ -63,19 +67,19 @@ function QuickAction({ icon, label, onPress, badge }: QuickActionProps) {
               width: 20,
               height: 20,
               borderRadius: 10,
-              backgroundColor: Colors.danger.DEFAULT,
+              backgroundColor: colors.strong.danger,
               alignItems: "center",
               justifyContent: "center",
             }}
           >
-            <Text style={{ fontSize: 11, fontWeight: "700", color: "#FFF" }}>
+            <Text style={{ fontSize: 11, fontWeight: "700", color: colors.onStrong }}>
               {badge}
             </Text>
           </View>
         ) : null}
       </View>
       <Text
-        style={{ fontSize: 12, fontWeight: "500", color: Colors.text.secondary, textAlign: "center" }}
+        style={{ fontSize: 12, fontWeight: "500", color: colors.text.secondary, textAlign: "center" }}
       >
         {label}
       </Text>
@@ -84,6 +88,7 @@ function QuickAction({ icon, label, onPress, badge }: QuickActionProps) {
 }
 
 export default function GroupDetailScreen() {
+  const { colors } = useTheme();
   const { groupId } = useLocalSearchParams<{ groupId: string }>();
   const router = useRouter();
   const { t } = useTranslation();
@@ -109,9 +114,9 @@ export default function GroupDetailScreen() {
 
   if (!group) {
     return (
-      <SafeAreaView style={{ flex: 1, backgroundColor: Colors.background }} edges={["top"]}>
+      <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }} edges={["top"]}>
         <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
-          <Text style={{ color: Colors.text.secondary }}>{t("groups.notFound")}</Text>
+          <Text style={{ color: colors.text.secondary }}>{t("groups.notFound")}</Text>
         </View>
       </SafeAreaView>
     );
@@ -125,8 +130,10 @@ export default function GroupDetailScreen() {
     }
   };
 
+  const onGroup = readableOn(group.color);
+
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: Colors.background }} edges={["top"]}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }} edges={["top"]}>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 40 }}>
         {/* Colored header */}
         <View
@@ -140,8 +147,12 @@ export default function GroupDetailScreen() {
           }}
         >
           <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 24 }}>
-            <TouchableOpacity onPress={() => router.back()}>
-              <ArrowLeft size={24} color="#FFFFFF" />
+            <TouchableOpacity
+              accessibilityRole="button"
+              accessibilityLabel={t("common.back")}
+              hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+              onPress={() => router.back()}>
+              <ArrowLeft size={24} color={onGroup} />
             </TouchableOpacity>
             {isGroupOwner && (
               <TouchableOpacity
@@ -149,27 +160,27 @@ export default function GroupDetailScreen() {
                 accessibilityLabel={t("groups.settingsTitle")}
                 onPress={() => router.push(`/(tabs)/groups/${groupId}/settings` as never)}
               >
-                <Settings size={22} color="#FFFFFF" />
+                <Settings size={22} color={onGroup} />
               </TouchableOpacity>
             )}
           </View>
 
-          <Text style={{ fontSize: 28, fontWeight: "800", color: "#FFFFFF", marginBottom: 8 }}>
+          <Text style={{ fontSize: 28, fontWeight: "800", color: onGroup, marginBottom: 8 }}>
             {group.name}
           </Text>
           {group.description && (
-            <Text style={{ fontSize: 15, color: "rgba(255,255,255,0.85)", lineHeight: 22, marginBottom: 8 }}>
+            <Text style={{ fontSize: 15, color: onGroup, lineHeight: 22, marginBottom: 8 }}>
               {group.description}
             </Text>
           )}
           <View style={{ flexDirection: "row", gap: 8, marginTop: 4 }}>
             {group.age_group && (
-              <View style={{ backgroundColor: "rgba(255,255,255,0.2)", paddingHorizontal: 10, paddingVertical: 4, borderRadius: 12 }}>
-                <Text style={{ fontSize: 13, fontWeight: "600", color: "#FFFFFF" }}>{group.age_group}</Text>
+              <View style={{ borderWidth: 1, borderColor: onGroup + "80", paddingHorizontal: 10, paddingVertical: 4, borderRadius: 12 }}>
+                <Text style={{ fontSize: 13, fontWeight: "600", color: onGroup }}>{group.age_group}</Text>
               </View>
             )}
-            <View style={{ backgroundColor: "rgba(255,255,255,0.2)", paddingHorizontal: 10, paddingVertical: 4, borderRadius: 12 }}>
-              <Text style={{ fontSize: 13, fontWeight: "600", color: "#FFFFFF" }}>
+            <View style={{ borderWidth: 1, borderColor: onGroup + "80", paddingHorizontal: 10, paddingVertical: 4, borderRadius: 12 }}>
+              <Text style={{ fontSize: 13, fontWeight: "600", color: onGroup }}>
                 {t("groups.memberCount", { count: totalActive })}
               </Text>
             </View>
@@ -182,10 +193,10 @@ export default function GroupDetailScreen() {
             <Card style={{ marginBottom: 16 }}>
               <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
                 <View>
-                  <Text style={{ fontSize: 12, fontWeight: "500", color: Colors.text.secondary, marginBottom: 4 }}>
+                  <Text style={{ fontSize: 12, fontWeight: "500", color: colors.text.secondary, marginBottom: 4 }}>
                     {t("groups.inviteCode")}
                   </Text>
-                  <Text style={{ fontSize: 28, fontWeight: "800", color: Colors.primary.DEFAULT, letterSpacing: 4 }}>
+                  <Text style={{ fontSize: 28, fontWeight: "800", color: colors.strong.primary, letterSpacing: 4 }}>
                     {group.invite_code}
                   </Text>
                 </View>
@@ -201,11 +212,11 @@ export default function GroupDetailScreen() {
                     }
                     style={{
                       width: 44, height: 44, borderRadius: 12,
-                      backgroundColor: Colors.primary.light + "20",
+                      backgroundColor: colors.primary.light + "20",
                       alignItems: "center", justifyContent: "center",
                     }}
                   >
-                    <QrCode size={20} color={Colors.primary.DEFAULT} />
+                    <QrCode size={20} color={colors.strong.primary} />
                   </TouchableOpacity>
                   <TouchableOpacity
                     accessibilityRole="button"
@@ -213,11 +224,11 @@ export default function GroupDetailScreen() {
                     onPress={handleShareInvite}
                     style={{
                       width: 44, height: 44, borderRadius: 12,
-                      backgroundColor: Colors.primary.light + "20",
+                      backgroundColor: colors.primary.light + "20",
                       alignItems: "center", justifyContent: "center",
                     }}
                   >
-                    <Share2 size={20} color={Colors.primary.DEFAULT} />
+                    <Share2 size={20} color={colors.strong.primary} />
                   </TouchableOpacity>
                 </View>
               </View>
@@ -228,23 +239,23 @@ export default function GroupDetailScreen() {
           <Card style={{ marginBottom: 10 }}>
             <View style={{ flexDirection: "row" }}>
               <QuickAction
-                icon={<Users size={22} color={Colors.primary.DEFAULT} />}
+                icon={<Users size={22} color={colors.strong.primary} />}
                 label={t("groups.members")}
                 badge={pendingMembers.length}
                 onPress={() => router.push(`/(tabs)/groups/${groupId}/members` as never)}
               />
               <QuickAction
-                icon={<Calendar size={22} color={Colors.primary.DEFAULT} />}
+                icon={<Calendar size={22} color={colors.strong.primary} />}
                 label={t("groups.sessions")}
                 onPress={() => router.push(`/(tabs)/groups/${groupId}/sessions` as never)}
               />
               <QuickAction
-                icon={<Receipt size={22} color={Colors.primary.DEFAULT} />}
+                icon={<Receipt size={22} color={colors.strong.primary} />}
                 label={t("groups.billing")}
                 onPress={() => router.push(`/(tabs)/groups/${groupId}/invoices` as never)}
               />
               <QuickAction
-                icon={<FileText size={22} color={Colors.primary.DEFAULT} />}
+                icon={<FileText size={22} color={colors.strong.primary} />}
                 label={t("groups.documents")}
                 onPress={() => router.push(`/(tabs)/groups/${groupId}/documents` as never)}
               />
@@ -255,12 +266,12 @@ export default function GroupDetailScreen() {
             <Card style={{ marginBottom: 16 }}>
               <View style={{ flexDirection: "row" }}>
                 <QuickAction
-                  icon={<Settings2 size={22} color={Colors.primary.DEFAULT} />}
+                  icon={<Settings2 size={22} color={colors.strong.primary} />}
                   label={t("groups.schedule")}
                   onPress={() => router.push(`/(tabs)/groups/${groupId}/schedule-setup` as never)}
                 />
                 <QuickAction
-                  icon={<Megaphone size={22} color={Colors.primary.DEFAULT} />}
+                  icon={<Megaphone size={22} color={colors.strong.primary} />}
                   label={t("groups.announce")}
                   onPress={() =>
                     router.push({
@@ -270,7 +281,7 @@ export default function GroupDetailScreen() {
                   }
                 />
                 <QuickAction
-                  icon={<Bell size={22} color={Colors.primary.DEFAULT} />}
+                  icon={<Bell size={22} color={colors.strong.primary} />}
                   label={t("announcements.feedTitle")}
                   onPress={() =>
                     router.push(
@@ -285,29 +296,29 @@ export default function GroupDetailScreen() {
 
           {/* Details */}
           <Card style={{ marginBottom: 16 }}>
-            <Text style={{ fontSize: 17, fontWeight: "700", color: Colors.text.primary, marginBottom: 14 }}>
+            <Text accessibilityRole="header" style={{ fontSize: 17, fontWeight: "700", color: colors.text.primary, marginBottom: 14 }}>
               {t("groups.details")}
             </Text>
             {group.price_per_month != null && (
               <View style={{ flexDirection: "row", alignItems: "center", gap: 12, marginBottom: 12 }}>
-                <DollarSign size={18} color={Colors.text.secondary} />
-                <Text style={{ fontSize: 15, color: Colors.text.primary }}>
+                <DollarSign size={18} color={colors.text.secondary} />
+                <Text style={{ fontSize: 15, color: colors.text.primary }}>
                   {formatCurrency(group.price_per_month, group.currency)} {t("groups.perMonth")}
                 </Text>
               </View>
             )}
             {group.max_participants != null && (
               <View style={{ flexDirection: "row", alignItems: "center", gap: 12, marginBottom: 12 }}>
-                <Users size={18} color={Colors.text.secondary} />
-                <Text style={{ fontSize: 15, color: Colors.text.primary }}>
+                <Users size={18} color={colors.text.secondary} />
+                <Text style={{ fontSize: 15, color: colors.text.primary }}>
                   {t("groups.participantsOf", { current: totalActive, max: group.max_participants })}
                 </Text>
               </View>
             )}
             {group.skill_level && (
               <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
-                <Percent size={18} color={Colors.text.secondary} />
-                <Text style={{ fontSize: 15, color: Colors.text.primary }}>
+                <Percent size={18} color={colors.text.secondary} />
+                <Text style={{ fontSize: 15, color: colors.text.primary }}>
                   {t("groups.levelValue", { level: t(`skill.${group.skill_level}`) })}
                 </Text>
               </View>
@@ -317,12 +328,14 @@ export default function GroupDetailScreen() {
           {/* Upcoming sessions */}
           <Card>
             <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 14 }}>
-              <Text style={{ fontSize: 17, fontWeight: "700", color: Colors.text.primary }}>
+              <Text accessibilityRole="header" style={{ fontSize: 17, fontWeight: "700", color: colors.text.primary }}>
                 {t("groups.upcomingSessions")}
               </Text>
               {sessions.length > 0 && (
-                <TouchableOpacity onPress={() => router.push(`/(tabs)/groups/${groupId}/sessions` as never)}>
-                  <Text style={{ fontSize: 14, fontWeight: "600", color: Colors.primary.DEFAULT }}>
+                <TouchableOpacity
+                  accessibilityRole="button"
+                  onPress={() => router.push(`/(tabs)/groups/${groupId}/sessions` as never)}>
+                  <Text style={{ fontSize: 14, fontWeight: "600", color: colors.strong.primary }}>
                     {t("common.seeAll")}
                   </Text>
                 </TouchableOpacity>
@@ -331,8 +344,8 @@ export default function GroupDetailScreen() {
 
             {upcoming.length === 0 ? (
               <View style={{ alignItems: "center", paddingVertical: 16, gap: 8 }}>
-                <Calendar size={28} color={Colors.primary.light} strokeWidth={1.5} />
-                <Text style={{ fontSize: 14, color: Colors.text.secondary, textAlign: "center" }}>
+                <Calendar size={28} color={colors.primary.light} strokeWidth={1.5} />
+                <Text style={{ fontSize: 14, color: colors.text.secondary, textAlign: "center" }}>
                   {isGroupOwner
                     ? t("groups.noUpcomingOrganizer")
                     : t("groups.noUpcoming")}
@@ -358,7 +371,7 @@ export default function GroupDetailScreen() {
                       gap: 12,
                       paddingVertical: 8,
                       borderBottomWidth: 1,
-                      borderBottomColor: Colors.border,
+                      borderBottomColor: colors.border,
                     }}
                   >
                     <View
@@ -371,10 +384,10 @@ export default function GroupDetailScreen() {
                       <Clock size={18} color={group.color} />
                     </View>
                     <View style={{ flex: 1 }}>
-                      <Text style={{ fontSize: 15, fontWeight: "600", color: Colors.text.primary }}>
+                      <Text style={{ fontSize: 15, fontWeight: "600", color: colors.text.primary }}>
                         {formatDate(session.starts_at)}
                       </Text>
-                      <Text style={{ fontSize: 13, color: Colors.text.secondary }}>
+                      <Text style={{ fontSize: 13, color: colors.text.secondary }}>
                         {formatSessionTime(session.starts_at, session.ends_at)}
                       </Text>
                     </View>
