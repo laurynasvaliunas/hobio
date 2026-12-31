@@ -3,8 +3,8 @@ import type { Child } from "../types/database.types";
 
 /**
  * Medical notes are stored encrypted, so the `children` table never exposes
- * them. They are written and read only through database functions that check
- * the caller is the child's parent.
+ * them. Only the parent can write them. The parent and the organizer of a group
+ * the child is active in can read them. Database functions enforce this.
  */
 
 /** Every readable column. Leaves out the encrypted notes. */
@@ -48,6 +48,16 @@ export async function fetchMyChildrenNotes(): Promise<Record<string, string>> {
   if (error) throw error;
   const rows = (data ?? []) as { child_id: string; medical_notes: string }[];
   return Object.fromEntries(rows.map((r) => [r.child_id, r.medical_notes]));
+}
+
+/** One child's notes, for the parent or the organizer of the child's group. */
+export async function fetchChildNotes(childId: string): Promise<string | null> {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const { data, error } = await (supabase as any).rpc("get_child_medical_notes", {
+    c_id: childId,
+  });
+  if (error) throw error;
+  return (data as string | null) || null;
 }
 
 export async function setChildNotes(childId: string, notes: string | null): Promise<void> {

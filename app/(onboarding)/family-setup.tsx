@@ -11,6 +11,7 @@ import {
   Animated,
 } from "react-native";
 import { useRouter } from "expo-router";
+import { useTranslation } from "react-i18next";
 import {
   Plus,
   Trash2,
@@ -46,6 +47,7 @@ function createEmptyChild(): ChildForm {
 
 export default function FamilySetupScreen() {
   const router = useRouter();
+  const { t } = useTranslation();
   const profile = useAuthStore((s) => s.profile);
   const toast = useToast();
 
@@ -269,6 +271,7 @@ export default function FamilySetupScreen() {
                     placeholder="Allergies, conditions... (optional)"
                     value={child.medicalNotes}
                     onChangeText={(t) => updateChild(child.id, "medicalNotes", t)}
+                    hint={t("groups.medicalNotesVisibility")}
                     autoCapitalize="sentences"
                     multiline
                     numberOfLines={2}

@@ -9,12 +9,13 @@ import {
 } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { X, Mail, Phone, Calendar, UserMinus } from "lucide-react-native";
+import { X, Mail, Phone, Calendar, AlertCircle, UserMinus } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 import { differenceInYears, format, parseISO } from "date-fns";
 import { supabase } from "../../src/lib/supabase";
 import { Colors } from "../../src/constants/colors";
 import { Avatar, Badge, Button } from "../../src/components/ui";
+import { fetchChildNotes } from "../../src/lib/children";
 import { createLogger } from "../../src/lib/logger";
 
 const log = createLogger("MemberDetail");
@@ -49,6 +50,8 @@ export default function MemberDetailModal() {
   }>();
 
   const [data, setData] = useState<MemberData | null>(null);
+  const [notes, setNotes] = useState<string | null>(null);
+  const [notesFailed, setNotesFailed] = useState(false);
   const [loading, setLoading] = useState(true);
   const [removing, setRemoving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -70,8 +73,23 @@ export default function MemberDetailModal() {
           .eq("id", memberId)
           .single();
         if (error) throw error;
+        const member = (data as unknown) as MemberData;
+        if (member.child) {
+          try {
+            const childNotes = await fetchChildNotes(member.child.id);
+            if (!cancelled) setNotes(childNotes);
+          } catch (err) {
+            // 42501: this viewer may not read the notes, or the child is not
+            // active yet. Anything else must be visible, or a coach would take
+            // a failed load for "no allergies".
+            if ((err as { code?: string })?.code !== "42501") {
+              log.error("Load medical notes failed", { err });
+              if (!cancelled) setNotesFailed(true);
+            }
+          }
+        }
         if (!cancelled) {
-          setData((data as unknown) as MemberData);
+          setData(member);
         }
       } catch (err) {
         log.error("Load member failed", { err });
@@ -206,6 +224,15 @@ export default function MemberDetailModal() {
               icon={<Calendar size={18} color={Colors.text.secondary} />}
               label={t("members.age")}
               value={`${age}`}
+            />
+          ) : null}
+
+          {notes || notesFailed ? (
+            <DetailRow
+              icon={<AlertCircle size={18} color={Colors.danger.DEFAULT} />}
+              label={t("members.medicalNotes")}
+              value={notes ?? t("members.medicalNotesFailed")}
+              tint={Colors.danger.DEFAULT}
             />
           ) : null}
 

@@ -192,3 +192,32 @@ describe("Invites for organizers", () => {
     expect(group.invite_code).toBe("ABC234");
   });
 });
+
+describe("Medical notes on the member screen", () => {
+  const renderMember = () => {
+    mockParams = { memberId: "m1", canManage: "1" };
+    const row = { id: "m1", group_id: "g1", status: "active", child: EMMA };
+    supabase.from = jest.fn(() => ({
+      select: () => ({ eq: () => ({ single: () => Promise.resolve({ data: row, error: null }) }) }),
+    }));
+    const Screen = require("../../../app/modals/member-detail").default;
+    return render(<Screen />);
+  };
+
+  it("shows the notes to the organizer", async () => {
+    rpcResults.get_child_medical_notes = { data: "Nut allergy", error: null };
+    await renderMember().findByText("Nut allergy");
+  });
+
+  it("says so when the notes cannot be loaded", async () => {
+    rpcResults.get_child_medical_notes = { data: null, error: { code: "55000" } };
+    await renderMember().findByText(/Could not load the notes/);
+  });
+
+  it("shows nothing about notes to someone who may not read them", async () => {
+    rpcResults.get_child_medical_notes = { data: null, error: { code: "42501" } };
+    const ui = renderMember();
+    await ui.findByText("Emma");
+    expect(ui.queryByText("Medical notes")).toBeNull();
+  });
+});

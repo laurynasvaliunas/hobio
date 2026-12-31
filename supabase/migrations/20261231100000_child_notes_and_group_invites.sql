@@ -79,7 +79,27 @@ BEGIN
 END;
 $$;
 
--- Only the parent of the child may decrypt.
+-- Who may read a child's medical notes: the parent, and the organizer of a group
+-- the child is an active member of. Access ends when the child leaves or the
+-- membership is no longer active. Assistants and other members have none.
+CREATE OR REPLACE FUNCTION public.can_read_medical_notes(c_id UUID)
+RETURNS BOOLEAN
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = public, pg_temp
+AS $$
+  SELECT EXISTS (
+    SELECT 1 FROM public.children WHERE id = c_id AND parent_id = auth.uid()
+  ) OR EXISTS (
+    SELECT 1 FROM public.group_members gm
+     WHERE gm.child_id = c_id
+       AND gm.status = 'active'
+       AND gm.deleted_at IS NULL
+       AND public.is_group_organizer(gm.group_id)
+  );
+$$;
+
 CREATE OR REPLACE FUNCTION public.decrypt_medical_notes(ciphertext BYTEA, c_id UUID)
 RETURNS TEXT
 LANGUAGE plpgsql
@@ -91,9 +111,7 @@ BEGIN
   IF ciphertext IS NULL THEN
     RETURN NULL;
   END IF;
-  IF NOT EXISTS (
-    SELECT 1 FROM public.children WHERE id = c_id AND parent_id = auth.uid()
-  ) THEN
+  IF NOT public.can_read_medical_notes(c_id) THEN
     RAISE EXCEPTION 'Not authorized to decrypt medical notes' USING ERRCODE = '42501';
   END IF;
   RETURN pgp_sym_decrypt(ciphertext, public.medical_notes_key());
@@ -339,6 +357,7 @@ $$;
 -- default, so the internal ones are revoked by name.
 -- -----------------------------------------------------------------------------
 REVOKE ALL ON FUNCTION public.medical_notes_key()                 FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.can_read_medical_notes(UUID)        FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION public.encrypt_medical_notes(TEXT)         FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION public.decrypt_medical_notes(BYTEA, UUID)  FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION public.generate_group_invite_code()        FROM PUBLIC, anon, authenticated;

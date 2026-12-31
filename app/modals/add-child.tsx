@@ -134,6 +134,7 @@ export default function AddChildModal() {
             placeholder={t("groups.medicalNotesPh")}
             value={medicalNotes}
             onChangeText={setMedicalNotes}
+            hint={t("groups.medicalNotesVisibility")}
             autoCapitalize="sentences"
             multiline
             numberOfLines={3}
