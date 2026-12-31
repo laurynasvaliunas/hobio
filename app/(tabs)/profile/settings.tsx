@@ -8,6 +8,7 @@ import {
   Bell,
   Shield,
   Palette,
+  Languages,
   Baby,
   Building2,
   Download,
@@ -196,6 +197,13 @@ export default function SettingsScreen() {
             title={t("profile.appearance")}
             subtitle={t("profile.appearanceSubtitle")}
             onPress={() => router.push("/(tabs)/profile/appearance" as never)}
+          />
+          <SettingsItem
+            icon={<Languages size={20} color={Colors.secondary.DEFAULT} />}
+            iconBg={Colors.secondary.DEFAULT + "15"}
+            title={t("language.title")}
+            subtitle={t("language.description")}
+            onPress={() => router.push("/(tabs)/profile/language" as never)}
           />
         </Card>
 

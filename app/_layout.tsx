@@ -1,6 +1,7 @@
 import "../global.css";
 import "../src/i18n";
 import i18n from "../src/i18n";
+import { useLanguageStore } from "../src/stores/languageStore";
 import React, { useEffect, useState } from "react";
 import { View, ActivityIndicator } from "react-native";
 import { Stack } from "expo-router";
@@ -93,7 +94,9 @@ function RootLayout() {
 
   usePushNotifications(session?.user?.id);
 
-  const [i18nReady, setI18nReady] = useState(() => i18n.isInitialized);
+  const [i18nReady, setI18nReady] = useState(
+    () => i18n.isInitialized && useLanguageStore.persist.hasHydrated()
+  );
 
   const [fontsLoaded, fontError] = useFonts({
     Nunito_400Regular,
@@ -104,9 +107,13 @@ function RootLayout() {
   });
 
   useEffect(() => {
-    const onInitialized = () => setI18nReady(true);
-    i18n.on("initialized", onInitialized);
-    if (i18n.isInitialized) setI18nReady(true);
+    // Wait for the saved language too, so the first screen isn't in the wrong one.
+    const markIfReady = () => {
+      if (i18n.isInitialized && useLanguageStore.persist.hasHydrated()) setI18nReady(true);
+    };
+    i18n.on("initialized", markIfReady);
+    const unsubscribe = useLanguageStore.persist.onFinishHydration(markIfReady);
+    markIfReady();
 
     // Safety timeout: never block the UI on i18n for more than 2s. If the
     // "initialized" event never fires (e.g., init promise rejected), we still
@@ -117,7 +124,8 @@ function RootLayout() {
     }, 2000);
 
     return () => {
-      i18n.off("initialized", onInitialized);
+      i18n.off("initialized", markIfReady);
+      unsubscribe();
       clearTimeout(timeoutId);
     };
   }, []);

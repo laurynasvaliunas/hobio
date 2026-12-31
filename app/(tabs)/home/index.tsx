@@ -295,7 +295,7 @@ export default function HomeScreen() {
                 return (
                   <SessionCard
                     key={session.id}
-                    groupName={group?.name ?? "Session"}
+                    groupName={group?.name ?? t("common.session")}
                     time={formatSessionTime(session.starts_at, session.ends_at)}
                     color={group?.color ?? colors.primary.DEFAULT}
                     onPress={() => router.push(`/(tabs)/groups/${session.group_id}` as never)}
@@ -361,15 +361,15 @@ export default function HomeScreen() {
             <View style={{ flexDirection: "row", gap: 12 }}>
               <Card style={{ flex: 1, alignItems: "center" }}>
                 <Text style={{ fontSize: 28, fontFamily: Fonts.extraBold, color: colors.primary.DEFAULT }}>{groups.length}</Text>
-                <Text style={{ fontSize: 13, color: colors.text.secondary, marginTop: 4 }}>Groups</Text>
+                <Text style={{ fontSize: 13, color: colors.text.secondary, marginTop: 4 }}>{t("common.groups")}</Text>
               </Card>
               <Card style={{ flex: 1, alignItems: "center" }}>
                 <Text style={{ fontSize: 28, fontFamily: Fonts.extraBold, color: colors.secondary.DEFAULT }}>{todaySessions.length}</Text>
-                <Text style={{ fontSize: 13, color: colors.text.secondary, marginTop: 4 }}>Today</Text>
+                <Text style={{ fontSize: 13, color: colors.text.secondary, marginTop: 4 }}>{t("common.today")}</Text>
               </Card>
               <Card style={{ flex: 1, alignItems: "center" }}>
                 <Text style={{ fontSize: 28, fontFamily: Fonts.extraBold, color: colors.warning.DEFAULT }}>{sessions.filter((s) => !s.is_cancelled).length}</Text>
-                <Text style={{ fontSize: 13, color: colors.text.secondary, marginTop: 4 }}>Sessions</Text>
+                <Text style={{ fontSize: 13, color: colors.text.secondary, marginTop: 4 }}>{t("groups.sessions")}</Text>
               </Card>
             </View>
           </Animated.View>

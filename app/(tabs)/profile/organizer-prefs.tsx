@@ -1,4 +1,5 @@
 import React from "react";
+import { useTranslation } from "react-i18next";
 import { View, Text, ScrollView, TouchableOpacity, Switch } from "react-native";
 import { useRouter } from "expo-router";
 import {
@@ -20,12 +21,13 @@ import { usePreferences } from "../../../src/hooks/usePreferences";
 import type { ContactMethod } from "../../../src/types/database.types";
 
 const CONTACT_METHODS: { value: ContactMethod; label: string; icon: React.ComponentType<{ size: number; color: string }> }[] = [
-  { value: "in_app", label: "In-App Messages", icon: MessageCircle },
-  { value: "email", label: "Email", icon: Mail },
-  { value: "phone", label: "Phone", icon: Smartphone },
+  { value: "in_app", label: "profile.inAppMessages", icon: MessageCircle },
+  { value: "email", label: "common.email", icon: Mail },
+  { value: "phone", label: "profile.phone", icon: Smartphone },
 ];
 
 export default function OrganizerPrefsScreen() {
+  const { t } = useTranslation();
   const router = useRouter();
   const profile = useAuthStore((s) => s.profile);
   const toast = useToast();
@@ -35,9 +37,9 @@ export default function OrganizerPrefsScreen() {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     try {
       await updateOrganizerSettings({ contact_method: method });
-      toast.show("Preference saved");
+      toast.show(t("profile.prefSaved"));
     } catch {
-      toast.show("Failed to save", "error");
+      toast.show(t("profile.saveFailed"), "error");
     }
   };
 
@@ -57,7 +59,7 @@ export default function OrganizerPrefsScreen() {
           <ArrowLeft size={24} color={Colors.text.primary} />
         </TouchableOpacity>
         <Text style={{ fontSize: 20, fontWeight: "700", color: Colors.text.primary }}>
-          Organizer Preferences
+          {t("profile.organizerPrefs")}
         </Text>
       </View>
 
@@ -77,7 +79,7 @@ export default function OrganizerPrefsScreen() {
             marginLeft: 4,
           }}
         >
-          Business Hours
+          {t("profile.businessHours")}
         </Text>
         <Card style={{ marginBottom: 20 }}>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 12, marginBottom: 14 }}>
@@ -94,22 +96,22 @@ export default function OrganizerPrefsScreen() {
               <Clock size={20} color={Colors.primary.DEFAULT} />
             </View>
             <Text style={{ fontSize: 15, color: Colors.text.secondary, flex: 1 }}>
-              Set when participants can reach you
+              {t("profile.businessHoursSub")}
             </Text>
           </View>
           <View style={{ flexDirection: "row", gap: 12 }}>
             <Input
-              label="Start"
+              label={t("profile.start")}
               value={organizerSettings.business_hours_start}
               onChangeText={(v) => updateOrganizerSettings({ business_hours_start: v })}
-              placeholder="09:00"
+              placeholder={t("profile.startPh")}
               containerStyle={{ flex: 1 }}
             />
             <Input
-              label="End"
+              label={t("profile.end")}
               value={organizerSettings.business_hours_end}
               onChangeText={(v) => updateOrganizerSettings({ business_hours_end: v })}
-              placeholder="18:00"
+              placeholder={t("profile.endPh")}
               containerStyle={{ flex: 1 }}
             />
           </View>
@@ -127,7 +129,7 @@ export default function OrganizerPrefsScreen() {
             marginLeft: 4,
           }}
         >
-          Preferred Contact Method
+          {t("profile.contactMethod")}
         </Text>
         <Card style={{ marginBottom: 20 }}>
           {CONTACT_METHODS.map((method, index) => {
@@ -171,7 +173,7 @@ export default function OrganizerPrefsScreen() {
                       color: Colors.text.primary,
                     }}
                   >
-                    {method.label}
+                    {t(method.label)}
                   </Text>
                   {isSelected && (
                     <View
@@ -205,7 +207,7 @@ export default function OrganizerPrefsScreen() {
             marginLeft: 4,
           }}
         >
-          Membership
+          {t("profile.membership")}
         </Text>
         <Card>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 14 }}>
@@ -223,10 +225,10 @@ export default function OrganizerPrefsScreen() {
             </View>
             <View style={{ flex: 1 }}>
               <Text style={{ fontSize: 16, fontWeight: "500", color: Colors.text.primary }}>
-                Auto-approve Members
+                {t("profile.autoApprove")}
               </Text>
               <Text style={{ fontSize: 13, color: Colors.text.secondary, marginTop: 2 }}>
-                Automatically accept join requests
+                {t("profile.autoApproveSub")}
               </Text>
             </View>
             <Switch

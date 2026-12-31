@@ -242,11 +242,10 @@ export default function DiscoverScreen() {
       <SafeAreaView style={{ flex: 1, backgroundColor: "#FBF6F3", alignItems: "center", justifyContent: "center", padding: 32 }}>
         <Map size={48} color="#D97758" strokeWidth={1.5} />
         <Text style={{ fontSize: 20, fontFamily: Fonts.bold, color: "#2D1E17", marginTop: 20, marginBottom: 8, textAlign: "center" }}>
-          Zemelapio rodinys
+          {t("discover.mapTitle")}
         </Text>
         <Text style={{ fontSize: 14, fontFamily: Fonts.regular, color: "#7A6158", textAlign: "center", lineHeight: 22 }}>
-          Zemelapio funkcija prieinama tik irenginiu arba development kliente.{"\n"}
-          Naudokite EAS development build simuliatoriuje.
+          {t("discover.mapUnavailable")}
         </Text>
       </SafeAreaView>
     );
@@ -380,7 +379,7 @@ export default function DiscoverScreen() {
               color: activeFilterCount > 0 ? "#FFF" : Colors.text.primary,
             }}
           >
-            Filters{activeFilterCount > 0 ? ` (${activeFilterCount})` : ""}
+            {t("discover.filters")}{activeFilterCount > 0 ? ` (${activeFilterCount})` : ""}
           </Text>
         </TouchableOpacity>
       </View>
@@ -406,7 +405,7 @@ export default function DiscoverScreen() {
           >
             <Search size={16} color="#FFF" />
             <Text style={{ fontSize: 14, fontFamily: Fonts.bold, color: "#FFF" }}>
-              Search this area
+              {t("discover.searchArea")}
             </Text>
           </TouchableOpacity>
         </View>
@@ -520,6 +519,7 @@ function LegendItem({ color, icon, label }: { color: string; icon: React.ReactNo
 }
 
 function EmptyCarousel() {
+  const { t } = useTranslation();
   return (
     <View
       style={{
@@ -532,9 +532,9 @@ function EmptyCarousel() {
       }}
     >
       <Text style={{ fontSize: 14, fontFamily: Fonts.regular, color: Colors.text.secondary, textAlign: "center" }}>
-        No groups with locations nearby.{"\n"}
+        {t("discover.none")}{"\n"}
         <Text style={{ fontFamily: Fonts.semiBold, color: Colors.primary.DEFAULT }}>
-          Try searching a different area
+          {t("discover.tryOther")}
         </Text>
       </Text>
     </View>
@@ -542,6 +542,7 @@ function EmptyCarousel() {
 }
 
 function ListCard({ item, onPress }: { item: MapGroup; onPress: () => void }) {
+  const { t } = useTranslation();
   const { group, location, distance, isMember } = item;
   return (
     <TouchableOpacity onPress={onPress} activeOpacity={0.7} style={{ marginBottom: 10 }}>
@@ -567,10 +568,10 @@ function ListCard({ item, onPress }: { item: MapGroup; onPress: () => void }) {
               {location.name} · {location.city}
             </Text>
             <View style={{ flexDirection: "row", gap: 6, marginTop: 6 }}>
-              {isMember && <Badge label="Joined" variant="secondary" size="sm" />}
+              {isMember && <Badge label={t("common.joined")} variant="secondary" size="sm" />}
               {group.skill_level && group.skill_level !== "all" && (
                 <Badge
-                  label={group.skill_level.charAt(0).toUpperCase() + group.skill_level.slice(1)}
+                  label={t(`skill.${group.skill_level}`)}
                   variant="primary"
                   size="sm"
                 />
@@ -587,7 +588,7 @@ function ListCard({ item, onPress }: { item: MapGroup; onPress: () => void }) {
             )}
             {group.price_per_month != null && (
               <Text style={{ fontSize: 12, fontFamily: Fonts.semiBold, color: Colors.text.secondary }}>
-                {group.currency === "EUR" ? "€" : "$"}{group.price_per_month}/mo
+                {group.currency === "EUR" ? "€" : "$"}{group.price_per_month}{t("common.perMonthShort")}
               </Text>
             )}
           </View>
@@ -605,6 +606,7 @@ interface CarouselCardProps {
 }
 
 function CarouselCard({ item, isSelected, onPress, onDetail }: CarouselCardProps) {
+  const { t } = useTranslation();
   const { group, location, distance, isMember } = item;
   return (
     <TouchableOpacity
@@ -649,19 +651,19 @@ function CarouselCard({ item, isSelected, onPress, onDetail }: CarouselCardProps
         {isMember && (
           <View style={{ flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 8, backgroundColor: Colors.secondary.DEFAULT + "15" }}>
             <Star size={12} color={Colors.secondary.DEFAULT} />
-            <Text style={{ fontSize: 11, fontFamily: Fonts.semiBold, color: Colors.secondary.DEFAULT }}>Joined</Text>
+            <Text style={{ fontSize: 11, fontFamily: Fonts.semiBold, color: Colors.secondary.DEFAULT }}>{t("common.joined")}</Text>
           </View>
         )}
         {group.skill_level && group.skill_level !== "all" && (
           <View style={{ paddingHorizontal: 8, paddingVertical: 3, borderRadius: 8, backgroundColor: Colors.border + "60" }}>
             <Text style={{ fontSize: 11, fontFamily: Fonts.medium, color: Colors.text.secondary }}>
-              {group.skill_level.charAt(0).toUpperCase() + group.skill_level.slice(1)}
+              {t(`skill.${group.skill_level}`)}
             </Text>
           </View>
         )}
         {group.price_per_month != null && (
           <Text style={{ fontSize: 12, fontFamily: Fonts.semiBold, color: Colors.text.secondary }}>
-            {group.currency === "EUR" ? "€" : "$"}{group.price_per_month}/mo
+            {group.currency === "EUR" ? "€" : "$"}{group.price_per_month}{t("common.perMonthShort")}
           </Text>
         )}
         <View style={{ flex: 1 }} />

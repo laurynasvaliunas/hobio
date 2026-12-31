@@ -1,4 +1,5 @@
 import React from "react";
+import { useTranslation } from "react-i18next";
 import { View, Text, ScrollView, TouchableOpacity, Alert } from "react-native";
 import { useRouter } from "expo-router";
 import { ArrowLeft, Baby, Plus, Trash2, ChevronRight, Calendar } from "lucide-react-native";
@@ -11,6 +12,7 @@ import { useAuthStore } from "../../../src/stores/authStore";
 import { useChildren } from "../../../src/hooks/useChildren";
 
 export default function FamilySettingsScreen() {
+  const { t } = useTranslation();
   const router = useRouter();
   const profile = useAuthStore((s) => s.profile);
   const toast = useToast();
@@ -18,20 +20,20 @@ export default function FamilySettingsScreen() {
 
   const handleRemove = (childId: string, name: string) => {
     Alert.alert(
-      "Remove Child",
-      `Are you sure you want to remove "${name}"? This action cannot be undone.`,
+      t("profile.removeChild"),
+      t("profile.removeChildBody", { name }),
       [
-        { text: "Cancel", style: "cancel" },
+        { text: t("common.cancel"), style: "cancel" },
         {
-          text: "Remove",
+          text: t("common.remove"),
           style: "destructive",
           onPress: async () => {
             try {
               await removeChild(childId);
               Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-              toast.show(`${name} removed`);
+              toast.show(t("profile.childRemoved", { name }));
             } catch {
-              toast.show("Failed to remove", "error");
+              toast.show(t("profile.childRemoveFailed"), "error");
             }
           },
         },
@@ -56,7 +58,7 @@ export default function FamilySettingsScreen() {
             <ArrowLeft size={24} color={Colors.text.primary} />
           </TouchableOpacity>
           <Text style={{ fontSize: 20, fontWeight: "700", color: Colors.text.primary }}>
-            Family & Dependents
+            {t("profile.familyDependents")}
           </Text>
         </View>
         <TouchableOpacity
@@ -82,11 +84,11 @@ export default function FamilySettingsScreen() {
           <View style={{ paddingTop: 40 }}>
             <EmptyState
               icon={<Baby size={48} color={Colors.accent.DEFAULT} strokeWidth={1.5} />}
-              title="No children added"
-              description="Add your children to manage their schedules, attendance, and payments."
+              title={t("profile.noChildren")}
+              description={t("profile.noChildrenDesc")}
             />
             <Button
-              title="Add Your First Child"
+              title={t("profile.addFirstChild")}
               onPress={() => router.push("/modals/add-child")}
               style={{ marginTop: 20 }}
             />
@@ -108,7 +110,7 @@ export default function FamilySettingsScreen() {
                     >
                       <Calendar size={12} color={Colors.text.secondary} />
                       <Text style={{ fontSize: 13, color: Colors.text.secondary }}>
-                        Born: {child.date_of_birth}
+                        {t("profile.born", { date: child.date_of_birth })}
                       </Text>
                     </View>
                     {child.medical_notes && (
@@ -116,7 +118,7 @@ export default function FamilySettingsScreen() {
                         style={{ fontSize: 12, color: Colors.text.secondary, marginTop: 2 }}
                         numberOfLines={1}
                       >
-                        Notes: {child.medical_notes}
+                        {t("profile.notes", { notes: child.medical_notes })}
                       </Text>
                     )}
                   </View>

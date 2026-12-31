@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import type { MemberWithDetails } from "./useMembers";
 
 // UI-only payment tracking (no DB table yet)
@@ -23,6 +24,7 @@ export function usePayments(
   pricePerMonth: number | null,
   currency: string = "EUR"
 ) {
+  const { t } = useTranslation();
   const currentMonth = new Date().toISOString().slice(0, 7); // "2026-02"
 
   // In-memory payment state (UI only)
@@ -30,7 +32,7 @@ export function usePayments(
 
   const records: PaymentRecord[] = members.map((member) => {
     const name =
-      member.profile?.full_name ?? member.child?.full_name ?? "Unknown";
+      member.profile?.full_name ?? member.child?.full_name ?? t("common.unknown");
     const isPaid = paidMembers.has(member.id);
 
     return {

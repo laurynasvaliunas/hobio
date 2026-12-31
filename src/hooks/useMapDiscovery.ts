@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from "react";
+import { useTranslation } from "react-i18next";
 import * as Location from "expo-location";
 import { supabase } from "../lib/supabase";
 import { haversineDistance } from "../lib/geo";
@@ -42,6 +43,7 @@ interface UseMapDiscoveryReturn {
 }
 
 export function useMapDiscovery(profileId: string): UseMapDiscoveryReturn {
+  const { t } = useTranslation();
   const [userLocation, setUserLocation] = useState<{
     latitude: number;
     longitude: number;
@@ -175,7 +177,7 @@ export function useMapDiscovery(profileId: string): UseMapDiscoveryReturn {
         setDiscoveryGroups(discovery);
         setAllMapGroups(mapGroups);
       } catch (err) {
-        setError(err instanceof Error ? err.message : "Something went wrong");
+        setError(err instanceof Error ? err.message : t("auth.somethingWrong"));
         log.error("Map groups fetch failed", { err });
       } finally {
         setIsLoading(false);

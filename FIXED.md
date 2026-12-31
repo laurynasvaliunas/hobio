@@ -222,7 +222,7 @@ concrete change in the codebase.
 ### Internationalization
 - All user-visible strings added in this pass are routed through
   `react-i18next`.
-- `scripts/build-i18n.mjs` is the single source of truth for English and
+- (Superseded: `scripts/build-i18n.mjs` was removed; edit both JSON files directly.) It was the single source of truth for English and
   Lithuanian dictionaries — `npm run build:i18n` regenerates both
   `en.json` and `lt.json`. Keys added for:
   - validation (`passwordWeak`, `termsRequired`, `titleRequired`,

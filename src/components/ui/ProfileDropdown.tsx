@@ -1,4 +1,5 @@
 import React, { useRef, useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import {
   View,
   Text,
@@ -45,6 +46,7 @@ interface Props {
  *  - Bottom: Support + Logout
  */
 export function ProfileDropdown({ visible, onClose }: Props) {
+  const { t } = useTranslation();
   const { colors, shadows, isDark } = useTheme();
   const router = useRouter();
   const { profile, signOut } = useAuthStore();
@@ -99,16 +101,16 @@ export function ProfileDropdown({ visible, onClose }: Props) {
   const handleSignOut = () => {
     onClose();
     setTimeout(() => {
-      Alert.alert("Sign Out", "Are you sure you want to sign out?", [
-        { text: "Cancel", style: "cancel" },
+      Alert.alert(t("common.signOut"), t("profile.signOutMessage"), [
+        { text: t("common.cancel"), style: "cancel" },
         {
-          text: "Sign Out",
+          text: t("common.signOut"),
           style: "destructive",
           onPress: async () => {
             try {
               await signOut();
             } catch {
-              Alert.alert("Error", "Failed to sign out.");
+              Alert.alert(t("common.error"), t("profile.signOutFailed"));
             }
           },
         },
@@ -118,10 +120,10 @@ export function ProfileDropdown({ visible, onClose }: Props) {
 
   const roleLabel =
     profile?.role === "organizer"
-      ? "Organizer"
+      ? t("common.organizer")
       : profile?.role === "parent"
-      ? "Parent"
-      : "Participant";
+      ? t("common.parent")
+      : t("common.participant");
 
   return (
     <Modal
@@ -183,7 +185,7 @@ export function ProfileDropdown({ visible, onClose }: Props) {
           }}
         >
           <Avatar
-            name={profile?.full_name ?? "User"}
+            name={profile?.full_name ?? t("common.user")}
             imageUrl={profile?.avatar_url}
             size={72}
           />
@@ -263,7 +265,7 @@ export function ProfileDropdown({ visible, onClose }: Props) {
                   color: colors.text.primary,
                 }}
               >
-                Switch Profile
+                {t("profile.switchProfile")}
               </Text>
               <Text
                 style={{
@@ -272,7 +274,7 @@ export function ProfileDropdown({ visible, onClose }: Props) {
                   color: colors.text.secondary,
                 }}
               >
-                {children.length} child{children.length !== 1 ? "ren" : ""}
+                {t("profile.childCount", { count: children.length })}
               </Text>
             </View>
             <ChevronRight size={16} color={colors.text.secondary} />
@@ -283,19 +285,19 @@ export function ProfileDropdown({ visible, onClose }: Props) {
         <View style={{ gap: 2, marginTop: 4 }}>
           <DropdownItem
             icon={<CreditCard size={18} color={colors.primary.DEFAULT} />}
-            label="My Subscriptions"
+            label={t("profile.mySubscriptions")}
             onPress={() => navigate("/(tabs)/profile")}
             colors={colors}
           />
           <DropdownItem
             icon={<Bell size={18} color={colors.primary.DEFAULT} />}
-            label="Notification Settings"
+            label={t("profile.notificationSettings")}
             onPress={() => navigate("/(tabs)/profile/notifications")}
             colors={colors}
           />
           <DropdownItem
             icon={<Settings size={18} color={colors.primary.DEFAULT} />}
-            label="All Settings"
+            label={t("profile.allSettings")}
             onPress={() => navigate("/(tabs)/profile")}
             colors={colors}
           />
@@ -324,7 +326,7 @@ export function ProfileDropdown({ visible, onClose }: Props) {
                 color: colors.text.primary,
               }}
             >
-              {isDark ? "Light Mode" : "Dark Mode"}
+              {isDark ? t("common.lightMode") : t("common.darkMode")}
             </Text>
             <View
               style={{
@@ -366,13 +368,13 @@ export function ProfileDropdown({ visible, onClose }: Props) {
         >
           <DropdownItem
             icon={<HelpCircle size={18} color={colors.text.secondary} />}
-            label="Help Center"
+            label={t("profile.helpCenter")}
             onPress={() => Linking.openURL("https://hobio.app/help")}
             colors={colors}
           />
           <DropdownItem
             icon={<Shield size={18} color={colors.text.secondary} />}
-            label="Privacy Policy"
+            label={t("auth.privacyLink")}
             onPress={() => Linking.openURL("https://hobio.app/privacy")}
             colors={colors}
           />
@@ -405,7 +407,7 @@ export function ProfileDropdown({ visible, onClose }: Props) {
                 color: colors.danger.DEFAULT,
               }}
             >
-              Sign Out
+              {t("common.signOut")}
             </Text>
           </TouchableOpacity>
         </View>

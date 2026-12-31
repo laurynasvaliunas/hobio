@@ -113,13 +113,13 @@ export default function CreateGroupModal() {
 
   const handleCreate = async () => {
     if (!name.trim()) {
-      Alert.alert("Error", "Please enter a group name.");
+      Alert.alert(t("common.error"), t("groups.groupNameRequired"));
       return;
     }
     if (organizations.length === 0) {
       Alert.alert(
-        "No Organization",
-        "You need to create an organization first. Go to Profile > My Organizations."
+        t("groups.noOrgTitle"),
+        t("groups.noOrgBody")
       );
       return;
     }
@@ -161,8 +161,8 @@ export default function CreateGroupModal() {
       router.back();
     } catch (error: unknown) {
       const message =
-        error instanceof Error ? error.message : "Something went wrong";
-      Alert.alert("Error", message);
+        error instanceof Error ? error.message : t("auth.somethingWrong");
+      Alert.alert(t("common.error"), message);
     } finally {
       dispatch({ type: "SET_LOADING", payload: false });
     }
@@ -196,7 +196,7 @@ export default function CreateGroupModal() {
               color: Colors.text.primary,
             }}
           >
-            Create Group
+            {t("groups.createGroup")}
           </Text>
           <TouchableOpacity
             onPress={() => router.back()}
@@ -213,15 +213,15 @@ export default function CreateGroupModal() {
         >
           <View style={{ gap: 20 }}>
             <Input
-              label="Group Name"
-              placeholder="e.g. U12 Football - Monday"
+              label={t("groups.groupName")}
+              placeholder={t("groups.groupNamePh")}
               value={name}
               onChangeText={(text) => dispatch({ type: "SET_NAME", payload: text })}
               autoCapitalize="words"
             />
             <Input
-              label="Description (optional)"
-              placeholder="What is this group about?"
+              label={t("groups.descriptionOptional")}
+              placeholder={t("groups.descriptionPh")}
               value={description}
               onChangeText={(text) => dispatch({ type: "SET_DESCRIPTION", payload: text })}
               autoCapitalize="sentences"
@@ -230,8 +230,8 @@ export default function CreateGroupModal() {
               style={{ height: 80, textAlignVertical: "top", paddingTop: 12 }}
             />
             <Input
-              label="Age Group (optional)"
-              placeholder="e.g. 8-12, Adults, All ages"
+              label={t("groups.ageGroupOptional")}
+              placeholder={t("groups.ageGroupPh")}
               value={ageGroup}
               onChangeText={(text) => dispatch({ type: "SET_AGE_GROUP", payload: text })}
             />
@@ -247,7 +247,7 @@ export default function CreateGroupModal() {
                   marginLeft: 4,
                 }}
               >
-                Skill Level
+                {t("groups.skillLevelLabel")}
               </Text>
               <View style={{ flexDirection: "row", gap: 8, flexWrap: "wrap" }}>
                 {SKILL_LEVELS.map((level) => (
@@ -279,7 +279,7 @@ export default function CreateGroupModal() {
                             : Colors.text.primary,
                       }}
                     >
-                      {level.label}
+                      {t(`skill.${level.key}`)}
                     </Text>
                   </TouchableOpacity>
                 ))}
@@ -297,7 +297,7 @@ export default function CreateGroupModal() {
                   marginLeft: 4,
                 }}
               >
-                Group Color
+                {t("groups.groupColor")}
               </Text>
               <View style={{ flexDirection: "row", gap: 10, flexWrap: "wrap" }}>
                 {GROUP_COLORS.map((color, index) => (
@@ -324,16 +324,16 @@ export default function CreateGroupModal() {
 
             <View style={{ flexDirection: "row", gap: 12 }}>
               <Input
-                label="Max Participants"
-                placeholder="e.g. 20"
+                label={t("groups.maxParticipantsLabel")}
+                placeholder={t("groups.maxParticipantsPh")}
                 value={maxParticipants}
                 onChangeText={(text) => dispatch({ type: "SET_MAX_PARTICIPANTS", payload: text })}
                 keyboardType="number-pad"
                 containerStyle={{ flex: 1 }}
               />
               <Input
-                label="Price/Month (EUR)"
-                placeholder="e.g. 45"
+                label={t("groups.priceMonthEur")}
+                placeholder={t("groups.priceMonthPh")}
                 value={pricePerMonth}
                 onChangeText={(text) => dispatch({ type: "SET_PRICE_PER_MONTH", payload: text })}
                 keyboardType="decimal-pad"
@@ -342,7 +342,7 @@ export default function CreateGroupModal() {
             </View>
 
             <Button
-              title="Create Group"
+              title={t("groups.createGroup")}
               onPress={handleCreate}
               loading={loading}
               style={{ marginTop: 12 }}

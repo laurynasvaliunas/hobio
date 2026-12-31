@@ -56,7 +56,7 @@ export default function AddChildModal() {
         medical_notes: medicalNotes.trim() || undefined,
       });
 
-      toast.show(`${fullName} added successfully`);
+      toast.show(t("groups.addedChild", { name: fullName }));
       router.dismiss();
     } catch (error: unknown) {
       const msg = error instanceof Error ? error.message : t("groups.addChildFailed");

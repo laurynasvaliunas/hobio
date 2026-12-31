@@ -199,7 +199,7 @@ export default function JoinGroupScreen() {
               textAlign: "center",
             }}
           >
-            {isPending ? "Request Sent!" : "You're In!"}
+            {isPending ? t("groups.requestSentTitle") : t("groups.joinedTitle")}
           </Text>
           <Text
             style={{
@@ -211,8 +211,8 @@ export default function JoinGroupScreen() {
             }}
           >
             {isPending
-              ? `Your request to join "${result.group.name}" has been sent. The organizer will review and approve it.`
-              : `You've successfully joined "${result.group.name}"`}
+              ? t("groups.requestSentBody", { name: result.group.name })
+              : t("groups.joinedBody", { name: result.group.name })}
           </Text>
           <Button
             title={t("groups.joinBackHome")}
@@ -259,7 +259,7 @@ export default function JoinGroupScreen() {
                 color: Colors.text.primary,
               }}
             >
-              Join a Group
+              {t("groups.joinAGroup")}
             </Text>
           </View>
 
@@ -288,7 +288,7 @@ export default function JoinGroupScreen() {
                 marginBottom: 8,
               }}
             >
-              Enter Invite Code
+              {t("groups.enterCode")}
             </Text>
             <Text
               style={{
@@ -299,7 +299,7 @@ export default function JoinGroupScreen() {
                 lineHeight: 22,
               }}
             >
-              Ask your group organizer for the 6-character code.
+              {t("groups.enterCodeDesc")}
             </Text>
             <Text
               style={{
@@ -309,11 +309,11 @@ export default function JoinGroupScreen() {
                 marginBottom: 32,
               }}
             >
-              Your request will be sent for approval.
+              {t("groups.approvalNote")}
             </Text>
 
             <Input
-              placeholder="e.g. ABC123"
+              placeholder={t("groups.invitePh")}
               value={inviteCode}
               onChangeText={(text) => setInviteCode(text.toUpperCase())}
               autoCapitalize="characters"

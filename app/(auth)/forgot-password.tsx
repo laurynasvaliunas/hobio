@@ -237,7 +237,7 @@ export default function ForgotPasswordScreen() {
         </View>
 
         <Button
-          title="Send Reset Link"
+          title={t("auth.sendResetLink")}
           onPress={handleReset}
           loading={loading}
         />

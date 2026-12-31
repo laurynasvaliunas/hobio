@@ -1,4 +1,5 @@
 import React, { useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import { View, Text, TouchableWithoutFeedback, StyleSheet } from "react-native";
 import Animated, {
   useSharedValue,
@@ -23,6 +24,7 @@ interface Props {
  * Matches the Figma SessionCard design: colour bar + name + time + optional location/attendees.
  */
 export function SessionCard({ groupName, time, location, attendees, color, onPress }: Props) {
+  const { t } = useTranslation();
   const { colors, shadows } = useTheme();
 
   // Colour bar animates in from height 0
@@ -92,7 +94,7 @@ export function SessionCard({ groupName, time, location, attendees, color, onPre
             <View style={styles.metaRow}>
               <Users size={14} color={colors.text.secondary} strokeWidth={2} />
               <Text style={[styles.metaText, { color: colors.text.secondary }]}>
-                {attendees} attending
+                {t("groups.attending", { count: attendees })}
               </Text>
             </View>
           )}

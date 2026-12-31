@@ -1,4 +1,5 @@
 import React from "react";
+import { useTranslation } from "react-i18next";
 import { View, Text, TouchableOpacity, FlatList, ActivityIndicator } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import {
@@ -22,12 +23,12 @@ import type { AttendanceStatus } from "../../../../../src/types/database.types";
 
 const STATUS_CONFIG: Record<
   AttendanceStatus,
-  { label: string; color: string; bg: string; icon: React.ComponentType<{ size: number; color: string; strokeWidth: number }> }
+  { color: string; bg: string; icon: React.ComponentType<{ size: number; color: string; strokeWidth: number }> }
 > = {
-  present: { label: "Present", color: Colors.secondary.DEFAULT, bg: Colors.secondary.DEFAULT + "20", icon: Check },
-  absent: { label: "Absent", color: Colors.danger.DEFAULT, bg: Colors.danger.DEFAULT + "15", icon: X },
-  late: { label: "Late", color: Colors.warning.dark, bg: Colors.warning.DEFAULT + "25", icon: Clock },
-  excused: { label: "Excused", color: Colors.primary.DEFAULT, bg: Colors.primary.light + "20", icon: FileText },
+  present: { color: Colors.secondary.DEFAULT, bg: Colors.secondary.DEFAULT + "20", icon: Check },
+  absent: { color: Colors.danger.DEFAULT, bg: Colors.danger.DEFAULT + "15", icon: X },
+  late: { color: Colors.warning.dark, bg: Colors.warning.DEFAULT + "25", icon: Clock },
+  excused: { color: Colors.primary.DEFAULT, bg: Colors.primary.light + "20", icon: FileText },
 };
 
 const STATUSES: AttendanceStatus[] = ["present", "absent", "late", "excused"];
@@ -39,10 +40,11 @@ function AttendanceRow({
   record: AttendanceRecord;
   onToggle: (status: AttendanceStatus) => void;
 }) {
+  const { t } = useTranslation();
   const name =
     record.member.profile?.full_name ??
     record.member.child?.full_name ??
-    "Unknown";
+    t("common.unknown");
   const currentStatus = record.attendance?.status;
 
   return (
@@ -67,13 +69,13 @@ function AttendanceRow({
             </Text>
             {record.member.child && (
               <Text style={{ fontSize: 12, color: Colors.text.secondary }}>
-                Child
+                {t("common.child")}
               </Text>
             )}
           </View>
           {currentStatus && (
             <Badge
-              label={STATUS_CONFIG[currentStatus].label}
+              label={t(`attendance.${currentStatus}`)}
               variant={
                 currentStatus === "present"
                   ? "secondary"
@@ -124,7 +126,7 @@ function AttendanceRow({
                     color: isActive ? config.color : Colors.text.secondary,
                   }}
                 >
-                  {config.label}
+                  {t(`attendance.${status}`)}
                 </Text>
               </TouchableOpacity>
             );
@@ -136,6 +138,7 @@ function AttendanceRow({
 }
 
 export default function AttendanceScreen() {
+  const { t } = useTranslation();
   const { groupId, sessionId } = useLocalSearchParams<{
     groupId: string;
     sessionId: string;
@@ -199,7 +202,7 @@ export default function AttendanceScreen() {
             <Text
               style={{ fontSize: 20, fontWeight: "700", color: Colors.text.primary }}
             >
-              Attendance
+              {t("attendance.title")}
             </Text>
             {session && (
               <Text style={{ fontSize: 13, color: Colors.text.secondary }}>
@@ -245,7 +248,7 @@ export default function AttendanceScreen() {
                 }}
               />
               <Text style={{ fontSize: 12, color: Colors.text.secondary }}>
-                {stats.present} Present
+                {t("attendance.presentCount", { count: stats.present })}
               </Text>
             </View>
             <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
@@ -258,7 +261,7 @@ export default function AttendanceScreen() {
                 }}
               />
               <Text style={{ fontSize: 12, color: Colors.text.secondary }}>
-                {stats.absent} Absent
+                {t("attendance.absentCount", { count: stats.absent })}
               </Text>
             </View>
             <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
@@ -271,7 +274,7 @@ export default function AttendanceScreen() {
                 }}
               />
               <Text style={{ fontSize: 12, color: Colors.text.secondary }}>
-                {stats.late} Late
+                {t("attendance.lateCount", { count: stats.late })}
               </Text>
             </View>
             <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
@@ -284,7 +287,7 @@ export default function AttendanceScreen() {
                 }}
               />
               <Text style={{ fontSize: 12, color: Colors.text.secondary }}>
-                {stats.unmarked} Unmarked
+                {t("attendance.unmarkedCount", { count: stats.unmarked })}
               </Text>
             </View>
           </View>

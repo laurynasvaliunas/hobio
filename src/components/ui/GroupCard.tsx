@@ -1,4 +1,5 @@
 import React from "react";
+import { useTranslation } from "react-i18next";
 import { View, Text, TouchableWithoutFeedback, StyleSheet } from "react-native";
 import Animated, {
   useSharedValue,
@@ -31,6 +32,7 @@ interface Props {
 export function GroupCard({
   name, icon, color, ageGroup, price, currency = "EUR", memberCount, onPress,
 }: Props) {
+  const { t } = useTranslation();
   const { colors, shadows } = useTheme();
 
   const cardScale  = useSharedValue(1);
@@ -54,7 +56,7 @@ export function GroupCard({
   }));
 
   const priceLabel = price != null
-    ? `${currency === "EUR" ? "€" : currency === "USD" ? "$" : currency}${price}/mo`
+    ? `${currency === "EUR" ? "€" : currency === "USD" ? "$" : currency}${price}${t("common.perMonthShort")}`
     : null;
 
   return (

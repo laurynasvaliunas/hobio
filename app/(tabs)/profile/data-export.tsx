@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { View, Text, ScrollView, TouchableOpacity, Alert } from "react-native";
 import { useRouter } from "expo-router";
 import { ArrowLeft, Download, FileJson, FileText, Check } from "lucide-react-native";
@@ -13,6 +14,7 @@ import { useAuthStore } from "../../../src/stores/authStore";
 import { supabase } from "../../../src/lib/supabase";
 
 export default function DataExportScreen() {
+  const { t } = useTranslation();
   const router = useRouter();
   const profile = useAuthStore((s) => s.profile);
   const toast = useToast();
@@ -57,20 +59,20 @@ export default function DataExportScreen() {
       if (canShare) {
         await Sharing.shareAsync(filePath, {
           mimeType: "application/json",
-          dialogTitle: "Your Hobio Data",
+          dialogTitle: t("profile.exportShareTitle"),
         });
       } else {
-        Alert.alert("Export Complete", "Your data has been saved to the app's documents folder.");
+        Alert.alert(t("profile.exportComplete"), t("profile.exportSaved"));
       }
 
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-      toast.show("Data exported!");
+      toast.show(t("profile.exported"));
     } catch (err) {
       if (__DEV__) {
         // eslint-disable-next-line no-console
         console.error("Export error", err);
       }
-      toast.show("Export failed", "error");
+      toast.show(t("profile.exportFailed"), "error");
     } finally {
       setExporting(false);
     }
@@ -92,7 +94,7 @@ export default function DataExportScreen() {
           <ArrowLeft size={24} color={Colors.text.primary} />
         </TouchableOpacity>
         <Text style={{ fontSize: 20, fontWeight: "700", color: Colors.text.primary }}>
-          Download My Data
+          {t("profile.downloadData")}
         </Text>
       </View>
 
@@ -122,7 +124,7 @@ export default function DataExportScreen() {
               marginBottom: 8,
             }}
           >
-            Your Data, Your Way
+            {t("profile.exportHeading")}
           </Text>
           <Text
             style={{
@@ -133,7 +135,7 @@ export default function DataExportScreen() {
               paddingHorizontal: 16,
             }}
           >
-            Download a full export of your Hobio data as a JSON file. Includes your profile, memberships, invoices, and more.
+            {t("profile.exportIntro")}
           </Text>
         </Card>
 
@@ -149,16 +151,16 @@ export default function DataExportScreen() {
             marginLeft: 4,
           }}
         >
-          What's Included
+          {t("profile.exportIncluded")}
         </Text>
         <Card style={{ marginBottom: 24 }}>
           {[
-            "Profile & contact information",
-            "Children profiles (if parent)",
-            "Group memberships",
-            "Invoices & payment history",
-            "Contracts & signed documents",
-            "Recent notifications",
+            t("profile.exportItem1"),
+            t("profile.exportItem2"),
+            t("profile.exportItem3"),
+            t("profile.exportItem4"),
+            t("profile.exportItem5"),
+            t("profile.exportItem6"),
           ].map((item, i) => (
             <View
               key={i}
@@ -176,7 +178,7 @@ export default function DataExportScreen() {
         </Card>
 
         <Button
-          title="Export My Data"
+          title={t("profile.exportData")}
           onPress={handleExport}
           loading={exporting}
           icon={<Download size={18} color="#FFF" />}

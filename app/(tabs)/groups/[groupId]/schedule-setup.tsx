@@ -21,10 +21,11 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Card, Button, Input, Badge } from "../../../../src/components/ui";
 import { Colors, Shadows } from "../../../../src/constants/colors";
-import { DAYS_OF_WEEK } from "../../../../src/constants/categories";
 import { supabase } from "../../../../src/lib/supabase";
 import { useSessions } from "../../../../src/hooks/useSessions";
 import type { RecurringSchedule } from "../../../../src/types/database.types";
+
+const DAY_KEYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"] as const;
 
 export default function ScheduleSetupScreen() {
   const { groupId } = useLocalSearchParams<{ groupId: string }>();
@@ -69,7 +70,7 @@ export default function ScheduleSetupScreen() {
 
   const handleAddRule = async () => {
     if (!startTime || !endTime) {
-      Alert.alert("Error", "Please set start and end times.");
+      Alert.alert(t("common.error"), t("schedule.setTimes"));
       return;
     }
 
@@ -91,27 +92,27 @@ export default function ScheduleSetupScreen() {
       if (error) throw error;
       setRules((prev) => [...prev, data as RecurringSchedule]);
       setShowForm(false);
-      Alert.alert("Added", "Recurring schedule rule added.");
+      Alert.alert(t("schedule.added"), t("schedule.ruleAdded"));
     } catch (error: unknown) {
-      const msg = error instanceof Error ? error.message : "Failed to add rule";
-      Alert.alert("Error", msg);
+      const msg = error instanceof Error ? error.message : t("schedule.ruleAddFailed");
+      Alert.alert(t("common.error"), msg);
     } finally {
       setSaving(false);
     }
   };
 
   const handleDeleteRule = (ruleId: string) => {
-    Alert.alert("Delete Rule", "Remove this recurring schedule?", [
-      { text: "Cancel", style: "cancel" },
+    Alert.alert(t("schedule.deleteRule"), t("schedule.deleteRuleBody"), [
+      { text: t("common.cancel"), style: "cancel" },
       {
-        text: "Delete",
+        text: t("common.delete"),
         style: "destructive",
         onPress: async () => {
           try {
             await supabase.from("recurring_schedule").delete().eq("id", ruleId);
             setRules((prev) => prev.filter((r) => r.id !== ruleId));
           } catch {
-            Alert.alert("Error", "Failed to delete rule.");
+            Alert.alert(t("common.error"), t("schedule.deleteRuleFailed"));
           }
         },
       },
@@ -123,13 +124,13 @@ export default function ScheduleSetupScreen() {
     try {
       const count = await generateFromSchedule(groupId);
       if (count > 0) {
-        Alert.alert("Sessions Generated", `${count} new sessions created for the next 4 weeks.`);
+        Alert.alert(t("schedule.generatedTitle"), t("schedule.generatedBody", { count }));
       } else {
-        Alert.alert("Up to Date", "All sessions are already generated. No new ones needed.");
+        Alert.alert(t("schedule.upToDate"), t("schedule.upToDateBody"));
       }
     } catch (error: unknown) {
-      const msg = error instanceof Error ? error.message : "Failed to generate";
-      Alert.alert("Error", msg);
+      const msg = error instanceof Error ? error.message : t("schedule.generateFailed");
+      Alert.alert(t("common.error"), msg);
     } finally {
       setGenerating(false);
     }
@@ -161,10 +162,10 @@ export default function ScheduleSetupScreen() {
             <Text
               style={{ fontSize: 20, fontWeight: "700", color: Colors.text.primary }}
             >
-              Recurring Schedule
+              {t("schedule.recurring")}
             </Text>
             <Text style={{ fontSize: 13, color: Colors.text.secondary }}>
-              Set weekly recurring sessions
+              {t("schedule.recurringSub")}
             </Text>
           </View>
           <TouchableOpacity
@@ -200,7 +201,7 @@ export default function ScheduleSetupScreen() {
                   marginTop: 12,
                 }}
               >
-                No recurring schedule
+                {t("schedule.noneTitle")}
               </Text>
               <Text
                 style={{
@@ -211,7 +212,7 @@ export default function ScheduleSetupScreen() {
                   paddingHorizontal: 20,
                 }}
               >
-                Add weekly rules like "Every Monday 17:00-18:30" to auto-generate sessions.
+                {t("schedule.noneBody")}
               </Text>
             </Card>
           ) : (
@@ -246,7 +247,7 @@ export default function ScheduleSetupScreen() {
                             color: Colors.text.primary,
                           }}
                         >
-                          {DAYS_OF_WEEK[rule.day_of_week]}
+                          {t(`days.${rule.day_of_week}`)}
                         </Text>
                         <Text
                           style={{
@@ -289,7 +290,7 @@ export default function ScheduleSetupScreen() {
                   marginBottom: 16,
                 }}
               >
-                New Recurring Rule
+                {t("schedule.newRule")}
               </Text>
 
               {/* Day selector */}
@@ -301,7 +302,7 @@ export default function ScheduleSetupScreen() {
                   marginBottom: 8,
                 }}
               >
-                Day of Week
+                {t("schedule.dayOfWeek")}
               </Text>
               <ScrollView
                 horizontal
@@ -309,7 +310,7 @@ export default function ScheduleSetupScreen() {
                 style={{ marginBottom: 16 }}
               >
                 <View style={{ flexDirection: "row", gap: 8 }}>
-                  {DAYS_OF_WEEK.map((day, index) => (
+                  {DAY_KEYS.map((day, index) => (
                     <TouchableOpacity
                       key={day}
                       onPress={() => setSelectedDay(index)}
@@ -330,7 +331,7 @@ export default function ScheduleSetupScreen() {
                           color: selectedDay === index ? "#FFF" : Colors.text.primary,
                         }}
                       >
-                        {day.slice(0, 3)}
+                        {t(`schedule.${day}`)}
                       </Text>
                     </TouchableOpacity>
                   ))}
@@ -341,14 +342,14 @@ export default function ScheduleSetupScreen() {
               <View style={{ flexDirection: "row", gap: 12, marginBottom: 20 }}>
                 <Input
                   label={t("groups.startTime")}
-                  placeholder="17:00"
+                  placeholder={t("groups.timePh")}
                   value={startTime}
                   onChangeText={setStartTime}
                   containerStyle={{ flex: 1 }}
                 />
                 <Input
                   label={t("groups.endTime")}
-                  placeholder="18:30"
+                  placeholder={t("groups.timePhEnd")}
                   value={endTime}
                   onChangeText={setEndTime}
                   containerStyle={{ flex: 1 }}

@@ -28,6 +28,7 @@ function PaymentRow({
   isOrganizer: boolean;
   onToggle: () => void;
 }) {
+  const { t } = useTranslation();
   const isPaid = record.status === "paid";
 
   return (
@@ -81,12 +82,12 @@ function PaymentRow({
                 color: isPaid ? Colors.secondary.DEFAULT : Colors.danger.DEFAULT,
               }}
             >
-              {isPaid ? "Paid" : "Unpaid"}
+              {isPaid ? t("common.paid") : t("common.unpaid")}
             </Text>
           </TouchableOpacity>
         ) : (
           <Badge
-            label={isPaid ? "Paid" : "Unpaid"}
+            label={isPaid ? t("common.paid") : t("common.unpaid")}
             variant={isPaid ? "secondary" : "danger"}
             size="md"
           />
@@ -112,7 +113,7 @@ export default function PaymentsScreen() {
     group?.currency ?? "EUR"
   );
 
-  const monthLabel = format(new Date(currentMonth + "-01"), "MMMM yyyy");
+  const monthLabel = format(new Date(currentMonth + "-01"), "LLLL yyyy");
 
   return (
     <SafeAreaView
@@ -136,7 +137,7 @@ export default function PaymentsScreen() {
           <Text
             style={{ fontSize: 20, fontWeight: "700", color: Colors.text.primary }}
           >
-            Payments
+            {t("payments.title")}
           </Text>
           <Text style={{ fontSize: 13, color: Colors.text.secondary }}>
             {group?.name} - {monthLabel}
@@ -165,7 +166,7 @@ export default function PaymentsScreen() {
               {stats.paidCount}
             </Text>
             <Text style={{ fontSize: 12, color: Colors.text.secondary, marginTop: 2 }}>
-              Paid
+              {t("common.paid")}
             </Text>
           </Card>
           <Card style={{ flex: 1, alignItems: "center", paddingVertical: 14 }}>
@@ -179,7 +180,7 @@ export default function PaymentsScreen() {
               {stats.unpaidCount}
             </Text>
             <Text style={{ fontSize: 12, color: Colors.text.secondary, marginTop: 2 }}>
-              Unpaid
+              {t("common.unpaid")}
             </Text>
           </Card>
           <Card style={{ flex: 1, alignItems: "center", paddingVertical: 14 }}>
@@ -195,7 +196,7 @@ export default function PaymentsScreen() {
               {formatCurrency(stats.totalCollected, stats.currency)}
             </Text>
             <Text style={{ fontSize: 11, color: Colors.text.secondary }}>
-              of {formatCurrency(stats.totalExpected, stats.currency)}
+              {t("payments.ofTotal", { amount: formatCurrency(stats.totalExpected, stats.currency) })}
             </Text>
           </Card>
         </View>

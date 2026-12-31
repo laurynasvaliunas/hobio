@@ -42,16 +42,6 @@ export function generateInviteCode(length = 6): string {
   return code;
 }
 
-export const DAYS_OF_WEEK = [
-  "Sunday",
-  "Monday",
-  "Tuesday",
-  "Wednesday",
-  "Thursday",
-  "Friday",
-  "Saturday",
-] as const;
-
 export const SKILL_LEVELS = [
   { key: "beginner", label: "Beginner" },
   { key: "intermediate", label: "Intermediate" },

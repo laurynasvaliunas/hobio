@@ -1,4 +1,5 @@
 import { useEffect, useState, useCallback } from "react";
+import { useTranslation } from "react-i18next";
 import { supabase } from "../lib/supabase";
 import type { Invoice, InvoiceStatus, BillingPeriod } from "../types/database.types";
 import type { MemberWithDetails } from "./useMembers";
@@ -23,6 +24,7 @@ interface UseInvoicesReturn {
 }
 
 export function useInvoices(groupId: string, members: MemberWithDetails[] = []): UseInvoicesReturn {
+  const { t } = useTranslation();
   const [invoices, setInvoices] = useState<InvoiceWithMember[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -47,13 +49,13 @@ export function useInvoices(groupId: string, members: MemberWithDetails[] = []):
         return {
           ...inv,
           memberName:
-            member?.profile?.full_name ?? member?.child?.full_name ?? "Unknown",
+            member?.profile?.full_name ?? member?.child?.full_name ?? t("common.unknown"),
         };
       });
 
       setInvoices(enriched);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong");
+      setError(err instanceof Error ? err.message : t("auth.somethingWrong"));
       log.error("Fetch invoices failed", { err });
     } finally {
       setIsLoading(false);
@@ -96,7 +98,7 @@ export function useInvoices(groupId: string, members: MemberWithDetails[] = []):
       return {
         ...inv,
         memberName:
-          member?.profile?.full_name ?? member?.child?.full_name ?? "Unknown",
+          member?.profile?.full_name ?? member?.child?.full_name ?? t("common.unknown"),
       };
     });
 
@@ -196,6 +198,7 @@ interface UseMyInvoicesReturn {
  * Hook for participant to see their own invoices across all groups.
  */
 export function useMyInvoices(profileId: string): UseMyInvoicesReturn {
+  const { t } = useTranslation();
   const [invoices, setInvoices] = useState<Invoice[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -213,7 +216,7 @@ export function useMyInvoices(profileId: string): UseMyInvoicesReturn {
         if (error) throw error;
         setInvoices((data as Invoice[]) ?? []);
       } catch (err) {
-        setError(err instanceof Error ? err.message : "Something went wrong");
+        setError(err instanceof Error ? err.message : t("auth.somethingWrong"));
         log.error("Fetch my invoices failed", { err });
       } finally {
         setIsLoading(false);

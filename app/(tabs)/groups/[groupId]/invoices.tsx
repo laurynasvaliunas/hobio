@@ -34,6 +34,7 @@ interface RevenueChartProps {
 }
 
 function RevenueChart({ stats }: RevenueChartProps) {
+  const { t } = useTranslation();
   const paidPercent = stats.totalExpected > 0
     ? (stats.totalReceived / stats.totalExpected) * 100
     : 0;
@@ -41,7 +42,7 @@ function RevenueChart({ stats }: RevenueChartProps) {
   return (
     <Card style={{ marginBottom: 16 }}>
       <Text style={{ fontSize: 15, fontWeight: "700", color: Colors.text.primary, marginBottom: 16 }}>
-        Revenue Overview
+        {t("payments.revenueOverview")}
       </Text>
 
       {/* Bar chart representation */}
@@ -72,10 +73,10 @@ function RevenueChart({ stats }: RevenueChartProps) {
           }}
         >
           <Text style={{ fontSize: 12, color: Colors.text.secondary }}>
-            Collected: {formatCurrency(stats.totalReceived, "EUR")}
+            {t("payments.collected", { amount: formatCurrency(stats.totalReceived, "EUR") })}
           </Text>
           <Text style={{ fontSize: 12, color: Colors.text.secondary }}>
-            Expected: {formatCurrency(stats.totalExpected, "EUR")}
+            {t("payments.expected", { amount: formatCurrency(stats.totalExpected, "EUR") })}
           </Text>
         </View>
       </View>
@@ -94,7 +95,7 @@ function RevenueChart({ stats }: RevenueChartProps) {
           <Text style={{ fontSize: 22, fontWeight: "800", color: Colors.secondary.DEFAULT }}>
             {stats.paidCount}
           </Text>
-          <Text style={{ fontSize: 11, color: Colors.text.secondary, marginTop: 2 }}>Paid</Text>
+          <Text style={{ fontSize: 11, color: Colors.text.secondary, marginTop: 2 }}>{t("common.paid")}</Text>
         </View>
         <View
           style={{
@@ -108,7 +109,7 @@ function RevenueChart({ stats }: RevenueChartProps) {
           <Text style={{ fontSize: 22, fontWeight: "800", color: Colors.warning.dark }}>
             {stats.unpaidCount}
           </Text>
-          <Text style={{ fontSize: 11, color: Colors.text.secondary, marginTop: 2 }}>Unpaid</Text>
+          <Text style={{ fontSize: 11, color: Colors.text.secondary, marginTop: 2 }}>{t("common.unpaid")}</Text>
         </View>
         <View
           style={{
@@ -122,7 +123,7 @@ function RevenueChart({ stats }: RevenueChartProps) {
           <Text style={{ fontSize: 22, fontWeight: "800", color: Colors.primary.DEFAULT }}>
             {stats.collectionRate}%
           </Text>
-          <Text style={{ fontSize: 11, color: Colors.text.secondary, marginTop: 2 }}>Rate</Text>
+          <Text style={{ fontSize: 11, color: Colors.text.secondary, marginTop: 2 }}>{t("payments.rate")}</Text>
         </View>
       </View>
     </Card>
@@ -136,6 +137,7 @@ interface InvoiceRowProps {
 }
 
 function InvoiceRow({ invoice, isOrganizer, onToggle }: InvoiceRowProps) {
+  const { t } = useTranslation();
   const isPaid = invoice.status === "paid";
   const isOverdue = invoice.status === "overdue";
 
@@ -194,12 +196,12 @@ function InvoiceRow({ invoice, isOrganizer, onToggle }: InvoiceRowProps) {
                   : Colors.warning.dark,
               }}
             >
-              {isPaid ? "Paid" : isOverdue ? "Overdue" : "Unpaid"}
+              {isPaid ? t("common.paid") : isOverdue ? t("groups.overdue") : t("common.unpaid")}
             </Text>
           </TouchableOpacity>
         ) : (
           <Badge
-            label={isPaid ? "Paid" : isOverdue ? "Overdue" : "Unpaid"}
+            label={isPaid ? t("common.paid") : isOverdue ? t("groups.overdue") : t("common.unpaid")}
             variant={isPaid ? "secondary" : isOverdue ? "danger" : "warning"}
             size="md"
           />
@@ -246,13 +248,13 @@ export default function InvoicesScreen() {
         "monthly"
       );
       if (count > 0) {
-        toast.show(`${count} invoice(s) generated`);
+        toast.show(t("payments.generated", { count }));
       } else {
-        toast.show("All invoices already exist for this period", "info");
+        toast.show(t("groups.invoicesExist"), "info");
       }
     } catch (error: unknown) {
-      const msg = error instanceof Error ? error.message : "Generation failed";
-      Alert.alert("Error", msg);
+      const msg = error instanceof Error ? error.message : t("groups.generationFailed");
+      Alert.alert(t("common.error"), msg);
     } finally {
       setGenerating(false);
     }
@@ -263,13 +265,13 @@ export default function InvoicesScreen() {
     try {
       if (invoice.status === "paid") {
         await markUnpaid(invoice.id);
-        toast.show("Marked as unpaid");
+        toast.show(t("groups.markedUnpaid"));
       } else {
         await markPaid(invoice.id, profile.id);
-        toast.show("Marked as paid");
+        toast.show(t("groups.markedPaid"));
       }
     } catch {
-      toast.show("Failed to update payment", "error");
+      toast.show(t("groups.paymentUpdateFailed"), "error");
     }
   };
 
@@ -290,7 +292,7 @@ export default function InvoicesScreen() {
         </TouchableOpacity>
         <View style={{ flex: 1 }}>
           <Text style={{ fontSize: 20, fontWeight: "700", color: Colors.text.primary }}>
-            Billing
+            {t("groups.billing")}
           </Text>
           <Text style={{ fontSize: 13, color: Colors.text.secondary }}>
             {group?.name}
@@ -337,8 +339,8 @@ export default function InvoicesScreen() {
               title={t("groups.noInvoicesTitle")}
               description={
                 isOrganizer
-                  ? "Generate invoices for the current billing period."
-                  : "No invoices have been generated for you yet."
+                  ? t("payments.emptyOrganizer")
+                  : t("payments.emptyParticipant")
               }
             />
           )

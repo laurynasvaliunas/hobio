@@ -1,4 +1,5 @@
 import React, { useState, useCallback, useRef, useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import {
   View,
   Text,
@@ -57,7 +58,7 @@ const AGE_PRESETS = [
   { label: "6–10", range: [6, 10] as [number, number], sproutSize: 18, emoji: "🌿" },
   { label: "10–14", range: [10, 14] as [number, number], sproutSize: 22, emoji: "🌳" },
   { label: "14–18", range: [14, 18] as [number, number], sproutSize: 26, emoji: "🌲" },
-  { label: "All", range: [3, 18] as [number, number], sproutSize: 20, emoji: "🌍" },
+  { label: null, range: [3, 18] as [number, number], sproutSize: 20, emoji: "🌍" },
 ];
 
 export function FilterDrawer({
@@ -68,6 +69,7 @@ export function FilterDrawer({
   onClose,
   onReset,
 }: FilterDrawerProps) {
+  const { t } = useTranslation();
   const slideAnim = useRef(new Animated.Value(0)).current;
   const bubbleScale = useRef(new Animated.Value(0.8)).current;
   const [local, setLocal] = useState<FilterState>(filters);
@@ -190,7 +192,7 @@ export function FilterDrawer({
           <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
             <Sparkles size={22} color={Colors.accent.DEFAULT} />
             <Text style={{ fontSize: 22, fontFamily: Fonts.extraBold, color: Colors.text.primary }}>
-              Search & Fun
+              {t("discover.searchFun")}
             </Text>
           </View>
           <TouchableOpacity
@@ -213,7 +215,7 @@ export function FilterDrawer({
           showsVerticalScrollIndicator={false}
         >
           {/* ── Audience: Segmented Toggle ── */}
-          <SectionLabel label="Who's it for?" />
+          <SectionLabel label={t("common.whoIsItFor")} />
           <View
             style={{
               flexDirection: "row",
@@ -225,7 +227,7 @@ export function FilterDrawer({
             }}
           >
             {(["all", "kids", "adults"] as const).map((option) => {
-              const labels = { all: "Everyone", kids: "For Kids", adults: "For Adults" };
+              const labels = { all: t("common.everyone"), kids: t("common.forKids"), adults: t("common.forAdults") };
               const active = local.audience === option;
               const cfg = audienceConfig[option];
               const IconComp = cfg.icon;
@@ -263,14 +265,14 @@ export function FilterDrawer({
           </View>
 
           {/* ── Age Range: Playful Sprout Selector ── */}
-          <SectionLabel label="Age range" />
+          <SectionLabel label={t("common.ageRange")} />
           <View style={{ flexDirection: "row", justifyContent: "space-between", marginBottom: 24 }}>
             {AGE_PRESETS.map((item) => {
               const active =
                 local.ageRange[0] === item.range[0] && local.ageRange[1] === item.range[1];
               return (
                 <TouchableOpacity
-                  key={item.label}
+                  key={item.range.join("-")}
                   onPress={() => {
                     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
                     setLocal((prev) => ({ ...prev, ageRange: item.range }));
@@ -298,7 +300,7 @@ export function FilterDrawer({
                       color: active ? Colors.secondary.DEFAULT : Colors.text.secondary,
                     }}
                   >
-                    {item.label}
+                    {item.label ?? t("common.all")}
                   </Text>
                 </TouchableOpacity>
               );
@@ -306,7 +308,7 @@ export function FilterDrawer({
           </View>
 
           {/* ── Group Type: Pills ── */}
-          <SectionLabel label="What kind of hobby?" />
+          <SectionLabel label={t("discover.kindOfHobby")} />
           <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 24 }}>
             {SPORT_CATEGORIES.map((cat) => {
               const active = local.sportCategories.includes(cat.key);
@@ -334,7 +336,7 @@ export function FilterDrawer({
                       color: active ? "#FFF" : Colors.text.primary,
                     }}
                   >
-                    {cat.label}
+                    {t(`sports.${cat.key}`)}
                   </Text>
                 </TouchableOpacity>
               );
@@ -342,12 +344,12 @@ export function FilterDrawer({
           </View>
 
           {/* ── Availability ── */}
-          <SectionLabel label="Availability" />
+          <SectionLabel label={t("common.availability")} />
           <View style={{ flexDirection: "row", gap: 8, marginBottom: 24 }}>
             {([
-              { key: "all" as const, label: "All", icon: Users },
-              { key: "spots" as const, label: "Spots Open", icon: Ticket },
-              { key: "waitlist" as const, label: "Waitlist", icon: Clock },
+              { key: "all" as const, label: t("common.all"), icon: Users },
+              { key: "spots" as const, label: t("common.spotsOpen"), icon: Ticket },
+              { key: "waitlist" as const, label: t("common.waitlist"), icon: Clock },
             ]).map((option) => {
               const active = local.availability === option.key;
               const IconComp = option.icon;
@@ -417,7 +419,7 @@ export function FilterDrawer({
             }}
           >
             <Text style={{ fontSize: 14, fontFamily: Fonts.semiBold, color: Colors.text.secondary }}>
-              Reset
+              {t("common.reset")}
             </Text>
           </TouchableOpacity>
 
@@ -439,10 +441,10 @@ export function FilterDrawer({
               <Sparkles size={18} color="#FFF" />
               <Text style={{ fontSize: 15, fontFamily: Fonts.extraBold, color: "#FFF" }}>
                 {count > 0
-                  ? `Find ${count} adventure${count !== 1 ? "s" : ""} near you!`
+                  ? t("discover.found", { count })
                   : activeFilterCount > 0
-                  ? "Show results"
-                  : "Explore all"}
+                  ? t("discover.showResults")
+                  : t("discover.exploreAll")}
               </Text>
             </TouchableOpacity>
           </Animated.View>

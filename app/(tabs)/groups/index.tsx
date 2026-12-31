@@ -204,7 +204,7 @@ export default function GroupsScreen() {
             <View style={{ flexDirection: "row", justifyContent: "space-between", marginBottom: 16 }}>
               <View>
                 <Text style={{ color: "rgba(255,255,255,0.8)", fontSize: 13, fontFamily: Fonts.medium, marginBottom: 4 }}>
-                  Total Groups
+                  {t("groups.totalGroups")}
                 </Text>
                 <Text style={{ color: "#FFF", fontSize: 36, fontFamily: Fonts.extraBold }}>
                   {groups.length}
@@ -212,7 +212,7 @@ export default function GroupsScreen() {
               </View>
               <View style={{ alignItems: "flex-end" }}>
                 <Text style={{ color: "rgba(255,255,255,0.8)", fontSize: 13, fontFamily: Fonts.medium, marginBottom: 4 }}>
-                  Total Members
+                  {t("groups.totalMembers")}
                 </Text>
                 <Text style={{ color: "#FFF", fontSize: 36, fontFamily: Fonts.extraBold }}>
                   {totalMembers}
@@ -232,7 +232,7 @@ export default function GroupsScreen() {
               />
             </View>
             <Text style={{ color: "rgba(255,255,255,0.9)", fontSize: 13, fontFamily: Fonts.medium }}>
-              Groups running at capacity
+              {t("groups.capacity")}
             </Text>
           </LinearGradient>
         </Animated.View>

@@ -111,7 +111,7 @@ export default function GroupDetailScreen() {
     return (
       <SafeAreaView style={{ flex: 1, backgroundColor: Colors.background }} edges={["top"]}>
         <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
-          <Text style={{ color: Colors.text.secondary }}>Group not found</Text>
+          <Text style={{ color: Colors.text.secondary }}>{t("groups.notFound")}</Text>
         </View>
       </SafeAreaView>
     );
@@ -120,7 +120,7 @@ export default function GroupDetailScreen() {
   const handleShareInvite = async () => {
     if (group.invite_code) {
       await Share.share({
-        message: `Join "${group.name}" on Hobio! Use invite code: ${group.invite_code}\n\nhobio://join/${group.invite_code}`,
+        message: t("groups.inviteMessage", { name: group.name, code: group.invite_code }),
       });
     }
   };
@@ -170,7 +170,7 @@ export default function GroupDetailScreen() {
             )}
             <View style={{ backgroundColor: "rgba(255,255,255,0.2)", paddingHorizontal: 10, paddingVertical: 4, borderRadius: 12 }}>
               <Text style={{ fontSize: 13, fontWeight: "600", color: "#FFFFFF" }}>
-                {totalActive} member{totalActive !== 1 ? "s" : ""}
+                {t("groups.memberCount", { count: totalActive })}
               </Text>
             </View>
           </View>
@@ -183,7 +183,7 @@ export default function GroupDetailScreen() {
               <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
                 <View>
                   <Text style={{ fontSize: 12, fontWeight: "500", color: Colors.text.secondary, marginBottom: 4 }}>
-                    INVITE CODE
+                    {t("groups.inviteCode")}
                   </Text>
                   <Text style={{ fontSize: 28, fontWeight: "800", color: Colors.primary.DEFAULT, letterSpacing: 4 }}>
                     {group.invite_code}
@@ -286,13 +286,13 @@ export default function GroupDetailScreen() {
           {/* Details */}
           <Card style={{ marginBottom: 16 }}>
             <Text style={{ fontSize: 17, fontWeight: "700", color: Colors.text.primary, marginBottom: 14 }}>
-              Details
+              {t("groups.details")}
             </Text>
             {group.price_per_month != null && (
               <View style={{ flexDirection: "row", alignItems: "center", gap: 12, marginBottom: 12 }}>
                 <DollarSign size={18} color={Colors.text.secondary} />
                 <Text style={{ fontSize: 15, color: Colors.text.primary }}>
-                  {formatCurrency(group.price_per_month, group.currency)} / month
+                  {formatCurrency(group.price_per_month, group.currency)} {t("groups.perMonth")}
                 </Text>
               </View>
             )}
@@ -300,7 +300,7 @@ export default function GroupDetailScreen() {
               <View style={{ flexDirection: "row", alignItems: "center", gap: 12, marginBottom: 12 }}>
                 <Users size={18} color={Colors.text.secondary} />
                 <Text style={{ fontSize: 15, color: Colors.text.primary }}>
-                  {totalActive} / {group.max_participants} participants
+                  {t("groups.participantsOf", { current: totalActive, max: group.max_participants })}
                 </Text>
               </View>
             )}
@@ -308,7 +308,7 @@ export default function GroupDetailScreen() {
               <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
                 <Percent size={18} color={Colors.text.secondary} />
                 <Text style={{ fontSize: 15, color: Colors.text.primary }}>
-                  {group.skill_level.charAt(0).toUpperCase() + group.skill_level.slice(1)} level
+                  {t("groups.levelValue", { level: t(`skill.${group.skill_level}`) })}
                 </Text>
               </View>
             )}
@@ -318,12 +318,12 @@ export default function GroupDetailScreen() {
           <Card>
             <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 14 }}>
               <Text style={{ fontSize: 17, fontWeight: "700", color: Colors.text.primary }}>
-                Upcoming Sessions
+                {t("groups.upcomingSessions")}
               </Text>
               {sessions.length > 0 && (
                 <TouchableOpacity onPress={() => router.push(`/(tabs)/groups/${groupId}/sessions` as never)}>
                   <Text style={{ fontSize: 14, fontWeight: "600", color: Colors.primary.DEFAULT }}>
-                    See all
+                    {t("common.seeAll")}
                   </Text>
                 </TouchableOpacity>
               )}
@@ -334,8 +334,8 @@ export default function GroupDetailScreen() {
                 <Calendar size={28} color={Colors.primary.light} strokeWidth={1.5} />
                 <Text style={{ fontSize: 14, color: Colors.text.secondary, textAlign: "center" }}>
                   {isGroupOwner
-                    ? "No upcoming sessions.\nSet up a recurring schedule to generate them."
-                    : "No upcoming sessions scheduled."}
+                    ? t("groups.noUpcomingOrganizer")
+                    : t("groups.noUpcoming")}
                 </Text>
                 {isGroupOwner && (
                   <Button

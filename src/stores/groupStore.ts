@@ -1,3 +1,4 @@
+import i18n from "../i18n";
 import { create } from "zustand";
 import type { Group, Organization, GroupMember } from "../types/database.types";
 import { supabase } from "../lib/supabase";
@@ -166,7 +167,7 @@ export const useGroupStore = create<GroupState>((set, get) => ({
       .eq("invite_code", inviteCode.toUpperCase())
       .single();
 
-    if (findError || !group) throw new Error("Invalid invite code");
+    if (findError || !group) throw new Error(i18n.t("groups.invalidCode"));
 
     // Check if already a member
     const { data: existing } = await supabase
@@ -176,7 +177,7 @@ export const useGroupStore = create<GroupState>((set, get) => ({
       .eq("profile_id", profileId)
       .single();
 
-    if (existing) throw new Error("Already a member of this group");
+    if (existing) throw new Error(i18n.t("groups.alreadyMember"));
 
     // Join group
     const { error: joinError } = await supabase.from("group_members").insert({

@@ -1,3 +1,4 @@
+import i18n from "../i18n";
 import { useState, useEffect, useCallback, useRef } from "react";
 import { AppState, type AppStateStatus, Platform } from "react-native";
 import * as LocalAuthentication from "expo-local-authentication";
@@ -172,10 +173,10 @@ export function useBiometricAuth(): UseBiometricAuthReturn {
     try {
       // First verify the user's identity
       const result = await LocalAuthentication.authenticateAsync({
-        promptMessage: "Verify your identity to enable biometric login",
-        cancelLabel: "Cancel",
+        promptMessage: i18n.t("biometric.enablePrompt"),
+        cancelLabel: i18n.t("common.cancel"),
         disableDeviceFallback: false,
-        fallbackLabel: "Use Passcode",
+        fallbackLabel: i18n.t("biometric.usePasscode"),
       });
 
       if (!result.success) {
@@ -230,10 +231,10 @@ export function useBiometricAuth(): UseBiometricAuthReturn {
     setIsLoading(true);
     try {
       const result = await LocalAuthentication.authenticateAsync({
-        promptMessage: "Unlock Hobio",
-        cancelLabel: "Use Password",
+        promptMessage: i18n.t("biometric.unlock"),
+        cancelLabel: i18n.t("biometric.usePassword"),
         disableDeviceFallback: false,
-        fallbackLabel: "Use Passcode",
+        fallbackLabel: i18n.t("biometric.usePasscode"),
       });
 
       if (!result.success) {

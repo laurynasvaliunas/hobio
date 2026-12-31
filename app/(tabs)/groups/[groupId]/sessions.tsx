@@ -208,7 +208,7 @@ export default function SessionsScreen() {
           <Text
             style={{ fontSize: 20, fontWeight: "700", color: Colors.text.primary }}
           >
-            Sessions
+            {t("groups.sessions")}
           </Text>
           <Text style={{ fontSize: 13, color: Colors.text.secondary }}>
             {group?.name}

@@ -165,7 +165,7 @@ export default function ProfileScreen() {
               style={{ position: "relative" }}
             >
               <Avatar
-                name={profile?.full_name ?? "User"}
+                name={profile?.full_name ?? t("common.user")}
                 imageUrl={profile?.avatar_url}
                 size={80}
               />

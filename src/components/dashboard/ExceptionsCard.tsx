@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useCallback } from "react";
+import { useTranslation } from "react-i18next";
 import { View, Text, TouchableOpacity, Animated } from "react-native";
 import {
   AlertTriangle,
@@ -44,6 +45,7 @@ export function ExceptionsCard({
   onPressJoinRequests,
   onPressTodaySession,
 }: Props) {
+  const { t } = useTranslation();
   const { colors, shadows } = useTheme();
   const [unpaidCount, setUnpaidCount] = useState(0);
   const [pendingJoins, setPendingJoins] = useState(0);
@@ -117,7 +119,7 @@ export function ExceptionsCard({
     items.push({
       type: "red",
       icon: <DollarSign size={18} color={colors.danger.DEFAULT} />,
-      label: `${unpaidCount} Unpaid Invoice${unpaidCount !== 1 ? "s" : ""}`,
+      label: t("dashboard.unpaidInvoices", { count: unpaidCount }),
       count: unpaidCount,
       onPress: onPressInvoices,
     });
@@ -127,7 +129,7 @@ export function ExceptionsCard({
     items.push({
       type: "yellow",
       icon: <UserPlus size={18} color={colors.warning.dark} />,
-      label: `${pendingJoins} Pending Join Request${pendingJoins !== 1 ? "s" : ""}`,
+      label: t("dashboard.pendingJoins", { count: pendingJoins }),
       count: pendingJoins,
       onPress: onPressJoinRequests,
     });
@@ -137,7 +139,7 @@ export function ExceptionsCard({
     items.push({
       type: "green",
       icon: <Users size={18} color={colors.secondary.DEFAULT} />,
-      label: `Today: ${confirmedToday.confirmed}/${confirmedToday.total} Confirmed`,
+      label: t("dashboard.confirmedToday", confirmedToday),
       count: confirmedToday.confirmed,
       onPress: onPressTodaySession,
     });
@@ -148,7 +150,7 @@ export function ExceptionsCard({
     items.push({
       type: "green",
       icon: <CheckCircle size={18} color={colors.secondary.DEFAULT} />,
-      label: "All clear — no exceptions",
+      label: t("dashboard.allClear"),
       count: 0,
     });
   }
@@ -200,7 +202,7 @@ export function ExceptionsCard({
             color: colors.text.primary,
           }}
         >
-          Pulse Check
+          {t("dashboard.pulse")}
         </Text>
       </View>
 

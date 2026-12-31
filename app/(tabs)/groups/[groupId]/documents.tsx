@@ -30,15 +30,6 @@ import { useDocuments, type DocumentWithStatus } from "../../../../src/hooks/use
 import { pickDocument } from "../../../../src/lib/storage";
 import type { DocumentCategory } from "../../../../src/types/database.types";
 
-const CATEGORY_LABELS: Record<DocumentCategory, string> = {
-  general: "General",
-  waiver: "Waiver",
-  rules: "Rules",
-  contract: "Contract",
-  medical: "Medical",
-  other: "Other",
-};
-
 const CATEGORY_COLORS: Record<DocumentCategory, string> = {
   general: Colors.primary.DEFAULT,
   waiver: Colors.danger.DEFAULT,
@@ -61,6 +52,7 @@ function DocumentRow({
   onAcknowledge: () => void;
   onDelete: () => void;
 }) {
+  const { t } = useTranslation();
   const catColor = CATEGORY_COLORS[doc.category];
 
   return (
@@ -86,8 +78,8 @@ function DocumentRow({
               {doc.title}
             </Text>
             <View style={{ flexDirection: "row", alignItems: "center", gap: 6, marginTop: 2 }}>
-              <Badge label={CATEGORY_LABELS[doc.category]} variant="neutral" />
-              {doc.is_required && <Badge label="Required" variant="danger" />}
+              <Badge label={t(`documents.category.${doc.category}`)} variant="neutral" />
+              {doc.is_required && <Badge label={t("common.required")} variant="danger" />}
             </View>
           </View>
           {doc.acknowledged && (
@@ -116,7 +108,7 @@ function DocumentRow({
           >
             <Download size={14} color={Colors.primary.DEFAULT} />
             <Text style={{ fontSize: 13, fontWeight: "600", color: Colors.primary.DEFAULT }}>
-              View
+              {t("documents.view")}
             </Text>
           </TouchableOpacity>
 
@@ -135,7 +127,7 @@ function DocumentRow({
             >
               <CheckCircle size={14} color={Colors.secondary.DEFAULT} />
               <Text style={{ fontSize: 13, fontWeight: "600", color: Colors.secondary.DEFAULT }}>
-                Acknowledge
+                {t("documents.acknowledge")}
               </Text>
             </TouchableOpacity>
           )}
@@ -155,7 +147,7 @@ function DocumentRow({
             >
               <Trash2 size={14} color={Colors.danger.DEFAULT} />
               <Text style={{ fontSize: 13, fontWeight: "600", color: Colors.danger.DEFAULT }}>
-                Delete
+                {t("common.delete")}
               </Text>
             </TouchableOpacity>
           )}
@@ -205,10 +197,10 @@ export default function DocumentsScreen() {
         file.mimeType ?? null,
         profile.id
       );
-      toast.show("Document uploaded successfully");
+      toast.show(t("documents.uploaded"));
     } catch (error: unknown) {
-      const msg = error instanceof Error ? error.message : "Upload failed";
-      Alert.alert("Error", msg);
+      const msg = error instanceof Error ? error.message : t("documents.uploadFailed");
+      Alert.alert(t("common.error"), msg);
     } finally {
       setUploading(false);
     }
@@ -219,22 +211,22 @@ export default function DocumentsScreen() {
       const url = await getDocumentUrl(doc.file_url);
       await Linking.openURL(url);
     } catch {
-      Alert.alert("Error", "Could not open document.");
+      Alert.alert(t("common.error"), t("documents.openFailed"));
     }
   };
 
   const handleDelete = (doc: DocumentWithStatus) => {
-    Alert.alert("Delete Document", `Remove "${doc.title}"?`, [
-      { text: "Cancel", style: "cancel" },
+    Alert.alert(t("documents.deleteTitle"), t("documents.deleteBody", { title: doc.title }), [
+      { text: t("common.cancel"), style: "cancel" },
       {
-        text: "Delete",
+        text: t("common.delete"),
         style: "destructive",
         onPress: async () => {
           try {
             await removeDocument(doc.id, doc.file_url);
-            toast.show("Document deleted");
+            toast.show(t("documents.deleted"));
           } catch {
-            Alert.alert("Error", "Failed to delete.");
+            Alert.alert(t("common.error"), t("documents.deleteFailed"));
           }
         },
       },
@@ -245,9 +237,9 @@ export default function DocumentsScreen() {
     if (!profile) return;
     try {
       await acknowledgeDocument(doc.id, profile.id);
-      toast.show("Document acknowledged");
+      toast.show(t("documents.acknowledged"));
     } catch {
-      Alert.alert("Error", "Failed to acknowledge.");
+      Alert.alert(t("common.error"), t("documents.ackFailed"));
     }
   };
 
@@ -271,7 +263,7 @@ export default function DocumentsScreen() {
         </TouchableOpacity>
         <View style={{ flex: 1 }}>
           <Text style={{ fontSize: 20, fontWeight: "700", color: Colors.text.primary }}>
-            Documents
+            {t("groups.documents")}
           </Text>
           <Text style={{ fontSize: 13, color: Colors.text.secondary }}>
             {group?.name}
@@ -322,10 +314,10 @@ export default function DocumentsScreen() {
               title={t("groups.noDocumentsTitle")}
               description={
                 isOrganizer
-                  ? "Upload waivers, rules, or other files for your group."
-                  : "No documents have been shared with this group yet."
+                  ? t("documents.emptyOrganizer")
+                  : t("documents.emptyParticipant")
               }
-              actionLabel={isOrganizer ? "Upload Document" : undefined}
+              actionLabel={isOrganizer ? t("documents.upload") : undefined}
               onAction={isOrganizer ? handleUpload : undefined}
             />
           )

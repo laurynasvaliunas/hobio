@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import {
   View,
   Text,
@@ -44,6 +45,7 @@ function createEmptyChild(): ChildForm {
 }
 
 export default function FamilySetupScreen() {
+  const { t } = useTranslation();
   const router = useRouter();
   const profile = useAuthStore((s) => s.profile);
   const toast = useToast();
@@ -96,7 +98,7 @@ export default function FamilySetupScreen() {
     );
 
     if (validChildren.length === 0) {
-      Alert.alert("Missing Info", "Please fill in at least one child's name and date of birth.");
+      Alert.alert(t("onboarding.familyMissing"), t("onboarding.familyMissingBody"));
       return;
     }
 
@@ -104,7 +106,7 @@ export default function FamilySetupScreen() {
     const dateRegex = /^\d{4}-\d{2}-\d{2}$/;
     for (const child of validChildren) {
       if (!dateRegex.test(child.dateOfBirth)) {
-        Alert.alert("Invalid Date", `"${child.fullName}" has an invalid date. Use YYYY-MM-DD format.`);
+        Alert.alert(t("onboarding.invalidDateTitle"), t("onboarding.invalidDateBody", { name: child.fullName }));
         return;
       }
     }
@@ -123,12 +125,12 @@ export default function FamilySetupScreen() {
 
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       toast.show(
-        `${validChildren.length} child${validChildren.length > 1 ? "ren" : ""} added!`
+        t("onboarding.childrenAdded", { count: validChildren.length })
       );
       router.replace("/(tabs)/home");
     } catch (error: unknown) {
-      const msg = error instanceof Error ? error.message : "Failed to save";
-      Alert.alert("Error", msg);
+      const msg = error instanceof Error ? error.message : t("profile.saveFailed");
+      Alert.alert(t("common.error"), msg);
     } finally {
       setSaving(false);
     }
@@ -169,7 +171,7 @@ export default function FamilySetupScreen() {
                 letterSpacing: -0.5,
               }}
             >
-              The Family Vault
+              {t("onboarding.familyTitle")}
             </Text>
             <Text
               style={{
@@ -178,7 +180,7 @@ export default function FamilySetupScreen() {
                 lineHeight: 22,
               }}
             >
-              Add your children so you can manage their schedules, attendance, and payments from one account.
+              {t("onboarding.familySubtitle")}
             </Text>
           </Animated.View>
 
@@ -223,7 +225,7 @@ export default function FamilySetupScreen() {
                           color: Colors.text.primary,
                         }}
                       >
-                        {child.fullName.trim() || `Child ${index + 1}`}
+                        {child.fullName.trim() || t("onboarding.childN", { number: index + 1 })}
                       </Text>
                     </View>
                     {children.length > 1 && (
@@ -244,25 +246,25 @@ export default function FamilySetupScreen() {
                   </View>
 
                   <Input
-                    label="Full Name *"
-                    placeholder="e.g. Emma Johnson"
+                    label={t("onboarding.childFullName")}
+                    placeholder={t("onboarding.childNamePh")}
                     value={child.fullName}
-                    onChangeText={(t) => updateChild(child.id, "fullName", t)}
+                    onChangeText={(text) => updateChild(child.id, "fullName", text)}
                     autoCapitalize="words"
                   />
                   <Input
-                    label="Date of Birth *"
-                    placeholder="YYYY-MM-DD"
+                    label={t("onboarding.dob")}
+                    placeholder={t("onboarding.dobPh")}
                     value={child.dateOfBirth}
-                    onChangeText={(t) => updateChild(child.id, "dateOfBirth", t)}
+                    onChangeText={(text) => updateChild(child.id, "dateOfBirth", text)}
                     keyboardType="numbers-and-punctuation"
                     icon={<Calendar size={18} color={Colors.text.secondary} />}
                   />
                   <Input
-                    label="Medical / Special Notes"
-                    placeholder="Allergies, conditions... (optional)"
+                    label={t("onboarding.medicalNotes")}
+                    placeholder={t("onboarding.medicalNotesPh")}
                     value={child.medicalNotes}
-                    onChangeText={(t) => updateChild(child.id, "medicalNotes", t)}
+                    onChangeText={(text) => updateChild(child.id, "medicalNotes", text)}
                     autoCapitalize="sentences"
                     multiline
                     numberOfLines={2}
@@ -297,20 +299,20 @@ export default function FamilySetupScreen() {
                   color: Colors.primary.DEFAULT,
                 }}
               >
-                Add Another Child
+                {t("onboarding.addAnotherChild")}
               </Text>
             </TouchableOpacity>
 
             {/* Buttons */}
             <View style={{ gap: 10, marginTop: 8 }}>
               <Button
-                title="Save & Continue to Dashboard"
+                title={t("onboarding.saveContinueDashboard")}
                 onPress={handleSave}
                 loading={saving}
                 icon={<ArrowRight size={18} color="#FFF" />}
               />
               <Button
-                title="Skip for now"
+                title={t("common.skipForNow")}
                 onPress={() => router.replace("/(tabs)/home")}
                 variant="ghost"
               />

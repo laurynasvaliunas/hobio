@@ -29,7 +29,7 @@ interface MemberRowProps {
 function MemberRow({ member, isGroupOwner, onApprove, onReject, onRemove }: MemberRowProps) {
   const { t } = useTranslation();
   const name =
-    member.profile?.full_name ?? member.child?.full_name ?? "Unknown";
+    member.profile?.full_name ?? member.child?.full_name ?? t("common.unknown");
   const email = member.profile?.email;
   const isPending = member.status === "pending";
 
@@ -53,7 +53,7 @@ function MemberRow({ member, isGroupOwner, onApprove, onReject, onRemove }: Memb
               {name}
             </Text>
             {member.child && (
-              <Badge label="Child" variant="neutral" />
+              <Badge label={t("common.child")} variant="neutral" />
             )}
           </View>
           {/* Email is sensitive — only shown to the group owner */}
@@ -100,14 +100,14 @@ function MemberRow({ member, isGroupOwner, onApprove, onReject, onRemove }: Memb
             </TouchableOpacity>
           </View>
         ) : isPending ? (
-          <Badge label="Pending" variant="warning" />
+          <Badge label={t("common.pending")} variant="warning" />
         ) : (
           <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
             {member.role === "assistant" && (
               <Shield size={16} color={Colors.primary.DEFAULT} />
             )}
             <Badge
-              label={member.role === "assistant" ? "Assistant" : t("groups.memberBadge")}
+              label={member.role === "assistant" ? t("common.assistant") : t("groups.memberBadge")}
               variant={member.role === "assistant" ? "primary" : "neutral"}
             />
           </View>
@@ -152,24 +152,24 @@ export default function MembersScreen() {
     try {
       await approveMember(memberId);
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-      Alert.alert(t("groups.approveTitle"), `${memberName} has been added to the group.`);
+      Alert.alert(t("groups.approveTitle"), t("groups.approveBody", { name: memberName }));
     } catch {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
-      Alert.alert("Error", "Failed to approve member.");
+      Alert.alert(t("common.error"), t("groups.approveFailed"));
     }
   };
 
   const handleReject = (memberId: string, memberName: string) => {
-    Alert.alert(t("groups.rejectTitle"), `Decline ${memberName}'s join request?`, [
-      { text: "Cancel", style: "cancel" },
+    Alert.alert(t("groups.rejectTitle"), t("groups.rejectBody", { name: memberName }), [
+      { text: t("common.cancel"), style: "cancel" },
       {
-        text: "Reject",
+        text: t("common.reject"),
         style: "destructive",
         onPress: async () => {
           try {
             await rejectMember(memberId);
           } catch {
-            Alert.alert("Error", "Failed to reject member.");
+            Alert.alert(t("common.error"), t("groups.rejectFailed"));
           }
         },
       },
@@ -178,10 +178,10 @@ export default function MembersScreen() {
 
   const sections = [
     ...(pendingMembers.length > 0
-      ? [{ title: `Pending Approval (${pendingMembers.length})`, data: pendingMembers }]
+      ? [{ title: t("groups.pendingApproval", { count: pendingMembers.length }), data: pendingMembers }]
       : []),
     ...(members.length > 0
-      ? [{ title: `Active Members (${totalActive})`, data: members }]
+      ? [{ title: t("groups.activeMembersCount", { count: totalActive }), data: members }]
       : []),
   ];
 
@@ -259,7 +259,7 @@ export default function MembersScreen() {
           )}
           renderItem={({ item }) => {
             const name =
-              item.profile?.full_name ?? item.child?.full_name ?? "Unknown";
+              item.profile?.full_name ?? item.child?.full_name ?? t("common.unknown");
             return (
               <MemberRow
                 member={item}

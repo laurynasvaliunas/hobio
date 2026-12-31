@@ -1,4 +1,5 @@
 import React from "react";
+import { useTranslation } from "react-i18next";
 import { View, Text, TouchableOpacity } from "react-native";
 import { useRouter } from "expo-router";
 import { ArrowLeft, Heart } from "lucide-react-native";
@@ -6,6 +7,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { Colors } from "../../../src/constants/colors";
 
 export default function EmergencyContactScreen() {
+  const { t } = useTranslation();
   const router = useRouter();
 
   return (
@@ -23,7 +25,7 @@ export default function EmergencyContactScreen() {
           <ArrowLeft size={24} color={Colors.text.primary} />
         </TouchableOpacity>
         <Text style={{ fontSize: 20, fontWeight: "700", color: Colors.text.primary }}>
-          Emergency Contact
+          {t("profile.emergencyContact")}
         </Text>
       </View>
 
@@ -41,10 +43,10 @@ export default function EmergencyContactScreen() {
           <Heart size={36} color={Colors.danger.DEFAULT} />
         </View>
         <Text style={{ fontSize: 20, fontWeight: "700", color: Colors.text.primary, textAlign: "center" }}>
-          Coming Soon
+          {t("common.comingSoon")}
         </Text>
         <Text style={{ fontSize: 15, color: Colors.text.secondary, textAlign: "center", lineHeight: 22 }}>
-          Emergency contact information will be available in a future update.
+          {t("profile.emergencySoon")}
         </Text>
       </View>
     </SafeAreaView>
