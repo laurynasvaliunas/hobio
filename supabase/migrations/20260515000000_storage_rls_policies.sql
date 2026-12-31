@@ -15,8 +15,14 @@
 -- migration is safe and it overrides any dashboard-configured drift.
 -- =============================================================================
 
--- RLS is already enabled on storage.objects by Supabase; assert it anyway.
-ALTER TABLE storage.objects ENABLE ROW LEVEL SECURITY;
+-- Supabase enables RLS on storage.objects and owns the table, so an ALTER here
+-- fails with "must be owner of table objects". Check instead of altering.
+DO $$
+BEGIN
+  IF NOT (SELECT relrowsecurity FROM pg_class WHERE oid = 'storage.objects'::regclass) THEN
+    RAISE EXCEPTION 'Row level security is off on storage.objects';
+  END IF;
+END $$;
 
 -- ─────────────────────────────────────────────────────────────────────────────
 -- avatars  (public read; owner-only write under their own {uid}/ folder)

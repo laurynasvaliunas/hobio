@@ -31,81 +31,6 @@ CREATE EXTENSION IF NOT EXISTS "pgcrypto";
 CREATE EXTENSION IF NOT EXISTS "citext";
 
 -- -----------------------------------------------------------------------------
--- Helper functions (created first so they are available in policies)
--- -----------------------------------------------------------------------------
-
--- Is the caller the owner of the given organization?
-CREATE OR REPLACE FUNCTION public.is_org_owner(org_id UUID)
-RETURNS BOOLEAN
-LANGUAGE SQL
-STABLE
-SECURITY DEFINER
-SET search_path = public, pg_temp
-AS $$
-  SELECT EXISTS (
-    SELECT 1 FROM public.organizations
-    WHERE id = org_id AND owner_id = auth.uid() AND deleted_at IS NULL
-  );
-$$;
-
--- Is the caller the owner of the organization that owns the given group?
-CREATE OR REPLACE FUNCTION public.is_group_organizer(g_id UUID)
-RETURNS BOOLEAN
-LANGUAGE SQL
-STABLE
-SECURITY DEFINER
-SET search_path = public, pg_temp
-AS $$
-  SELECT EXISTS (
-    SELECT 1
-    FROM public.groups g
-    JOIN public.organizations o ON o.id = g.organization_id
-    WHERE g.id = g_id AND o.owner_id = auth.uid() AND g.deleted_at IS NULL
-  );
-$$;
-
--- Is the caller a member of this group (as profile or as parent of a child)?
-CREATE OR REPLACE FUNCTION public.is_group_member(g_id UUID)
-RETURNS BOOLEAN
-LANGUAGE SQL
-STABLE
-SECURITY DEFINER
-SET search_path = public, pg_temp
-AS $$
-  SELECT EXISTS (
-    SELECT 1
-    FROM public.group_members gm
-    LEFT JOIN public.children c ON c.id = gm.child_id
-    WHERE gm.group_id = g_id
-      AND gm.status = 'active'
-      AND gm.deleted_at IS NULL
-      AND (
-        gm.profile_id = auth.uid()
-        OR (gm.child_id IS NOT NULL AND c.parent_id = auth.uid())
-      )
-  );
-$$;
-
--- Is the caller the owner/parent of this group_member row?
-CREATE OR REPLACE FUNCTION public.owns_member(m_id UUID)
-RETURNS BOOLEAN
-LANGUAGE SQL
-STABLE
-SECURITY DEFINER
-SET search_path = public, pg_temp
-AS $$
-  SELECT EXISTS (
-    SELECT 1
-    FROM public.group_members gm
-    LEFT JOIN public.children c ON c.id = gm.child_id
-    WHERE gm.id = m_id
-      AND (
-        gm.profile_id = auth.uid()
-        OR (gm.child_id IS NOT NULL AND c.parent_id = auth.uid())
-      )
-  );
-$$;
-
 -- Encryption helpers for children.medical_notes
 -- Uses envelope encryption: a per-row random AES-256-GCM key is encrypted by
 -- the MASTER_KEY (stored as Vault secret `medical_notes_master_key` or in env).
@@ -116,7 +41,8 @@ RETURNS BYTEA
 LANGUAGE plpgsql
 IMMUTABLE
 SECURITY DEFINER
-SET search_path = public, pg_temp
+-- `extensions` is where Supabase installs pgcrypto.
+SET search_path = public, extensions, pg_temp
 AS $$
 DECLARE
   master_key BYTEA;
@@ -146,7 +72,8 @@ RETURNS TEXT
 LANGUAGE plpgsql
 STABLE
 SECURITY DEFINER
-SET search_path = public, pg_temp
+-- `extensions` is where Supabase installs pgcrypto.
+SET search_path = public, extensions, pg_temp
 AS $$
 DECLARE
   master_key BYTEA;
@@ -534,6 +461,83 @@ CREATE TABLE IF NOT EXISTS public.audit_log (
   row_after JSONB,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+-- -----------------------------------------------------------------------------
+-- Helper functions used by the policies below. LANGUAGE SQL bodies are checked
+-- at creation, so these must come after the tables they read.
+-- -----------------------------------------------------------------------------
+
+-- Is the caller the owner of the given organization?
+CREATE OR REPLACE FUNCTION public.is_org_owner(org_id UUID)
+RETURNS BOOLEAN
+LANGUAGE SQL
+STABLE
+SECURITY DEFINER
+SET search_path = public, pg_temp
+AS $$
+  SELECT EXISTS (
+    SELECT 1 FROM public.organizations
+    WHERE id = org_id AND owner_id = auth.uid() AND deleted_at IS NULL
+  );
+$$;
+
+-- Is the caller the owner of the organization that owns the given group?
+CREATE OR REPLACE FUNCTION public.is_group_organizer(g_id UUID)
+RETURNS BOOLEAN
+LANGUAGE SQL
+STABLE
+SECURITY DEFINER
+SET search_path = public, pg_temp
+AS $$
+  SELECT EXISTS (
+    SELECT 1
+    FROM public.groups g
+    JOIN public.organizations o ON o.id = g.organization_id
+    WHERE g.id = g_id AND o.owner_id = auth.uid() AND g.deleted_at IS NULL
+  );
+$$;
+
+-- Is the caller a member of this group (as profile or as parent of a child)?
+CREATE OR REPLACE FUNCTION public.is_group_member(g_id UUID)
+RETURNS BOOLEAN
+LANGUAGE SQL
+STABLE
+SECURITY DEFINER
+SET search_path = public, pg_temp
+AS $$
+  SELECT EXISTS (
+    SELECT 1
+    FROM public.group_members gm
+    LEFT JOIN public.children c ON c.id = gm.child_id
+    WHERE gm.group_id = g_id
+      AND gm.status = 'active'
+      AND gm.deleted_at IS NULL
+      AND (
+        gm.profile_id = auth.uid()
+        OR (gm.child_id IS NOT NULL AND c.parent_id = auth.uid())
+      )
+  );
+$$;
+
+-- Is the caller the owner/parent of this group_member row?
+CREATE OR REPLACE FUNCTION public.owns_member(m_id UUID)
+RETURNS BOOLEAN
+LANGUAGE SQL
+STABLE
+SECURITY DEFINER
+SET search_path = public, pg_temp
+AS $$
+  SELECT EXISTS (
+    SELECT 1
+    FROM public.group_members gm
+    LEFT JOIN public.children c ON c.id = gm.child_id
+    WHERE gm.id = m_id
+      AND (
+        gm.profile_id = auth.uid()
+        OR (gm.child_id IS NOT NULL AND c.parent_id = auth.uid())
+      )
+  );
+$$;
 
 -- -----------------------------------------------------------------------------
 -- Audit trigger function

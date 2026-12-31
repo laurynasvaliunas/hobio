@@ -21,6 +21,7 @@ npx expo prebuild --platform ios
 cd ios && LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8 pod install   # LANG fix needed (Ruby/CocoaPods unicode bug)
 npm run db:push            # supabase db push (linked project)
 npm run db:types           # regenerate src/types/supabase.ts
+supabase db start && supabase test db   # migrations on an empty DB + access-rule tests (needs Docker)
 eas build --profile production --platform ios
 ```
 
@@ -53,6 +54,11 @@ eas build --profile production --platform ios
   `organization_members` table and **no** `groups.created_by`.
 - Helpers: `is_group_organizer(uuid)`, `is_group_member(uuid)`, `is_pro()` / `is_pro(uuid)` (self only).
 - `group_members.status` ∈ active|inactive|pending; `role` ∈ member|assistant.
+- Access rules live in `20261231090000_fix_access_rules.sql` and are tested in
+  `supabase/tests/database/`. Signed-out users read nothing; groups are visible to their owner and
+  members only; clients cannot insert into `group_members` (use `join_group_by_invite`).
+- A policy on `children` or `group_members` must not query the other table directly (infinite
+  recursion). Use a `SECURITY DEFINER` helper. New functions: revoke from `PUBLIC, anon`, then grant.
 - New RPCs/tables aren't in generated types until deployed → call via `(supabase as any).rpc(...)`.
 - Supabase project ref: `jcmmxmwcmnbtsxuwknqe` (not reachable via the Supabase MCP — use CLI).
 
