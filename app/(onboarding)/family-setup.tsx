@@ -11,6 +11,7 @@ import {
   Animated,
 } from "react-native";
 import { useRouter } from "expo-router";
+import { useTranslation } from "react-i18next";
 import {
   Plus,
   Trash2,
@@ -25,7 +26,8 @@ import { Card, Button, Input, Avatar, Badge, ProgressBar } from "../../src/compo
 import { useToast } from "../../src/components/ui/Toast";
 import { Colors, Shadows } from "../../src/constants/colors";
 import { useAuthStore } from "../../src/stores/authStore";
-import { supabase } from "../../src/lib/supabase";
+import { addChildren } from "../../src/lib/children";
+import { usePendingInviteStore } from "../../src/stores/pendingInviteStore";
 
 interface ChildForm {
   id: string;
@@ -45,6 +47,7 @@ function createEmptyChild(): ChildForm {
 
 export default function FamilySetupScreen() {
   const router = useRouter();
+  const { t } = useTranslation();
   const profile = useAuthStore((s) => s.profile);
   const toast = useToast();
 
@@ -87,6 +90,13 @@ export default function FamilySetupScreen() {
     setChildren((prev) => prev.filter((c) => c.id !== id));
   };
 
+  // With an invite code waiting, app/index.tsx sends the parent on to join the
+  // group. Going straight home would lose the code.
+  const goNext = () => {
+    const pendingCode = usePendingInviteStore.getState().peek();
+    router.replace(pendingCode ? "/" : "/(tabs)/home");
+  };
+
   const handleSave = async () => {
     if (!profile) return;
 
@@ -112,22 +122,20 @@ export default function FamilySetupScreen() {
     setSaving(true);
     try {
       const records = validChildren.map((c) => ({
-        parent_id: profile.id,
         full_name: c.fullName.trim(),
         date_of_birth: c.dateOfBirth.trim(),
         medical_notes: c.medicalNotes.trim() || null,
       }));
 
-      const { error } = await supabase.from("children").insert(records);
-      if (error) throw error;
+      await addChildren(records);
 
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       toast.show(
         `${validChildren.length} child${validChildren.length > 1 ? "ren" : ""} added!`
       );
-      router.replace("/(tabs)/home");
+      goNext();
     } catch (error: unknown) {
-      const msg = error instanceof Error ? error.message : "Failed to save";
+      const msg = (error as { message?: string })?.message ?? "Failed to save";
       Alert.alert("Error", msg);
     } finally {
       setSaving(false);
@@ -263,6 +271,7 @@ export default function FamilySetupScreen() {
                     placeholder="Allergies, conditions... (optional)"
                     value={child.medicalNotes}
                     onChangeText={(t) => updateChild(child.id, "medicalNotes", t)}
+                    hint={t("groups.medicalNotesVisibility")}
                     autoCapitalize="sentences"
                     multiline
                     numberOfLines={2}
@@ -311,7 +320,7 @@ export default function FamilySetupScreen() {
               />
               <Button
                 title="Skip for now"
-                onPress={() => router.replace("/(tabs)/home")}
+                onPress={goNext}
                 variant="ghost"
               />
             </View>

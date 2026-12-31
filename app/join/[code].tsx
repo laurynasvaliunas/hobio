@@ -7,6 +7,7 @@ import {
   Alert,
   KeyboardAvoidingView,
   Platform,
+  ScrollView,
 } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { ArrowLeft, LogIn, CheckCircle, Clock, UserPlus } from "lucide-react-native";
@@ -20,11 +21,14 @@ import { usePendingInviteStore } from "../../src/stores/pendingInviteStore";
 import { supabase } from "../../src/lib/supabase";
 import { normalizeInviteCode } from "../../src/lib/authGuards";
 import { createLogger } from "../../src/lib/logger";
-import type { Group } from "../../src/types/database.types";
+import { useChildren } from "../../src/hooks/useChildren";
 
 const log = createLogger("Join");
 
-type JoinResult = { group: Group; status: "active" | "pending" };
+type JoinResult = { groupName: string; status: "active" | "pending" };
+
+/** Who the invite is used for: the signed-in user, or one of their children. */
+type Joiner = "self" | (string & {});
 
 interface InviteMeta {
   group_id: string;
@@ -51,6 +55,23 @@ export default function JoinGroupScreen() {
   const [result, setResult] = useState<JoinResult | null>(null);
   const [showPlane, setShowPlane] = useState(false);
   const [meta, setMeta] = useState<InviteMeta | null>(null);
+  const [pickedJoiner, setPickedJoiner] = useState<Joiner | null>(null);
+
+  const { children } = useChildren(profile?.id ?? "");
+  const needsChild = meta?.invite_type === "parent_with_child";
+  const showJoinerPicker =
+    !!profile &&
+    meta?.invite_type !== "assistant" &&
+    (needsChild || profile.role === "parent" || children.length > 0);
+  const joinerOptions: { id: Joiner; label: string }[] = [
+    ...children.map((c) => ({ id: c.id, label: c.full_name })),
+    ...(needsChild ? [] : [{ id: "self", label: t("groups.joinMyself") }]),
+  ];
+  // Preselect only when there is nothing to choose between.
+  const joiner: Joiner | null = !showJoinerPicker
+    ? "self"
+    : joinerOptions.find((o) => o.id === pickedJoiner)?.id ??
+      (joinerOptions.length === 1 ? joinerOptions[0].id : null);
 
   // Preview the invite (group name + target role) before the user confirms.
   // lookup_invite_metadata is authenticated-only (anon access was removed to
@@ -92,6 +113,11 @@ export default function JoinGroupScreen() {
       return;
     }
 
+    if (!joiner) {
+      Alert.alert(t("common.error"), t("groups.chooseWhoJoins"));
+      return;
+    }
+
     setLoading(true);
     try {
       // All join validation (code exists, not full, idempotent for already-joined,
@@ -99,7 +125,7 @@ export default function JoinGroupScreen() {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const { data, error } = await (supabase as any).rpc("join_group_by_invite", {
         p_code: code,
-        p_child_id: null,
+        p_child_id: joiner === "self" ? null : joiner,
       });
 
       if (error) {
@@ -108,18 +134,13 @@ export default function JoinGroupScreen() {
       }
       if (!data) throw new Error(t("groups.joinUnknown"));
 
-      // Fetch the group via RLS (caller is now a member).
-      const { data: group } = await supabase
-        .from("groups")
-        .select("*")
-        .eq("id", (data as { group_id: string }).group_id)
-        .single();
-      if (!group) throw new Error(t("groups.joinUnknown"));
+      // A cold-start link also stores the code; it is used now.
+      await usePendingInviteStore.getState().clear();
 
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       setShowPlane(true);
       setResult({
-        group: group as Group,
+        groupName: meta?.group_name ?? "",
         status: (data as { status: "active" | "pending" }).status ?? "active",
       });
     } catch (err: unknown) {
@@ -138,6 +159,7 @@ export default function JoinGroupScreen() {
       case "22023":
         return t("groups.invalidCodeLength");
       case "23514":
+        if (fallback.includes("selecting a child")) return t("groups.chooseChild");
         return t("groups.groupFull");
       case "42501":
         return t("groups.notAuthorized");
@@ -211,8 +233,8 @@ export default function JoinGroupScreen() {
             }}
           >
             {isPending
-              ? `Your request to join "${result.group.name}" has been sent. The organizer will review and approve it.`
-              : `You've successfully joined "${result.group.name}"`}
+              ? `Your request to join "${result.groupName}" has been sent. The organizer will review and approve it.`
+              : `You've successfully joined "${result.groupName}"`}
           </Text>
           <Button
             title={t("groups.joinBackHome")}
@@ -263,7 +285,12 @@ export default function JoinGroupScreen() {
             </Text>
           </View>
 
-          <View style={{ flex: 1, justifyContent: "center", paddingBottom: 80 }}>
+          <ScrollView
+            style={{ flex: 1 }}
+            contentContainerStyle={{ flexGrow: 1, justifyContent: "center", paddingBottom: 80 }}
+            keyboardShouldPersistTaps="handled"
+            showsVerticalScrollIndicator={false}
+          >
             <View
               style={{
                 width: 64,
@@ -309,7 +336,7 @@ export default function JoinGroupScreen() {
                 marginBottom: 32,
               }}
             >
-              Your request will be sent for approval.
+              {meta?.invite_type === "assistant" ? t("groups.joinNeedsApproval") : ""}
             </Text>
 
             <Input
@@ -360,11 +387,56 @@ export default function JoinGroupScreen() {
               </Text>
             )}
 
+            {showJoinerPicker && (
+              <View style={{ marginBottom: 16, gap: 8 }}>
+                <Text style={{ fontSize: 14, fontWeight: "600", color: Colors.text.primary }}>
+                  {t("groups.whoIsJoining")}
+                </Text>
+                {joinerOptions.map((option) => {
+                  const selected = option.id === joiner;
+                  return (
+                    <TouchableOpacity
+                      key={option.id}
+                      accessibilityRole="radio"
+                      accessibilityState={{ checked: selected }}
+                      onPress={() => setPickedJoiner(option.id)}
+                      style={{
+                        flexDirection: "row",
+                        alignItems: "center",
+                        justifyContent: "space-between",
+                        minHeight: 48,
+                        paddingHorizontal: 14,
+                        borderRadius: 12,
+                        borderWidth: selected ? 2 : 1,
+                        borderColor: selected ? Colors.primary.DEFAULT : Colors.border,
+                        backgroundColor: Colors.surface,
+                      }}
+                    >
+                      <Text style={{ fontSize: 16, color: Colors.text.primary }}>{option.label}</Text>
+                      {selected && <CheckCircle size={20} color={Colors.primary.DEFAULT} />}
+                    </TouchableOpacity>
+                  );
+                })}
+                <TouchableOpacity
+                  accessibilityRole="button"
+                  onPress={() => router.push("/modals/add-child")}
+                  style={{ minHeight: 44, flexDirection: "row", alignItems: "center", gap: 6 }}
+                >
+                  <UserPlus size={18} color={Colors.primary.DEFAULT} />
+                  <Text style={{ fontSize: 14, fontWeight: "600", color: Colors.primary.DEFAULT }}>
+                    {t("groups.addChild")}
+                  </Text>
+                </TouchableOpacity>
+              </View>
+            )}
+
             <Button
               title={
                 !session
                   ? t("groups.signUpToJoin")
-                  : t("groups.requestJoin")
+                  : meta?.invite_type === "assistant"
+                  ? t("groups.requestJoin")
+                  : t("groups.joinThisGroup")
               }
               onPress={handleJoin}
               loading={loading}
@@ -385,7 +457,7 @@ export default function JoinGroupScreen() {
                 </Text>
               </TouchableOpacity>
             )}
-          </View>
+          </ScrollView>
         </View>
       </KeyboardAvoidingView>
     </SafeAreaView>

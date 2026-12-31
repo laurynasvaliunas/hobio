@@ -30,18 +30,6 @@ export const GROUP_COLORS = [
   "#F5B66A", // light orange
 ] as const;
 
-export const INVITE_CODE_CHARS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
-
-export function generateInviteCode(length = 6): string {
-  let code = "";
-  for (let i = 0; i < length; i++) {
-    code += INVITE_CODE_CHARS.charAt(
-      Math.floor(Math.random() * INVITE_CODE_CHARS.length)
-    );
-  }
-  return code;
-}
-
 export const DAYS_OF_WEEK = [
   "Sunday",
   "Monday",

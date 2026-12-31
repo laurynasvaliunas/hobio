@@ -11,6 +11,7 @@ import { useToast } from "../../../src/components/ui/Toast";
 import { Colors } from "../../../src/constants/colors";
 import { useAuthStore } from "../../../src/stores/authStore";
 import { supabase } from "../../../src/lib/supabase";
+import { fetchChildren, fetchMyChildrenNotes } from "../../../src/lib/children";
 
 export default function DataExportScreen() {
   const router = useRouter();
@@ -25,14 +26,16 @@ export default function DataExportScreen() {
       // Fetch all user data
       const [
         { data: profileData },
-        { data: children },
+        children,
+        childrenNotes,
         { data: memberships },
         { data: invoices },
         { data: contracts },
         { data: notifications },
       ] = await Promise.all([
         supabase.from("profiles").select("*").eq("id", profile.id).single(),
-        supabase.from("children").select("*").eq("parent_id", profile.id),
+        fetchChildren(profile.id),
+        fetchMyChildrenNotes(),
         supabase.from("group_members").select("*, groups(*)").eq("profile_id", profile.id),
         supabase.from("invoices").select("*").eq("profile_id", profile.id),
         supabase.from("contracts").select("*").or(`signed_by.eq.${profile.id}`),
@@ -42,7 +45,7 @@ export default function DataExportScreen() {
       const exportData = {
         exported_at: new Date().toISOString(),
         profile: profileData,
-        children: children ?? [],
+        children: children.map((c) => ({ ...c, medical_notes: childrenNotes[c.id] ?? null })),
         memberships: memberships ?? [],
         invoices: invoices ?? [],
         contracts: contracts ?? [],

@@ -31,8 +31,8 @@ INSERT INTO locations (organization_id, name, address, city) VALUES
 INSERT INTO groups (id, organization_id, name, invite_code) VALUES
   (md5('g1')::uuid, md5('org1')::uuid, 'g1', 'AAAAAA'),
   (md5('gx')::uuid, md5('orgx')::uuid, 'gx', 'BBBBBB');
+-- Creating a group registers its own code (AAAAAA, BBBBBB) here too.
 INSERT INTO invite_codes (code, group_id, invite_type, group_role, created_by) VALUES
-  ('AAAAAA', md5('g1')::uuid, 'participant', 'member', pg_temp.uid('organizer')),
   ('CCCCCC', md5('g1')::uuid, 'assistant', 'assistant', pg_temp.uid('organizer')),
   ('DDDDDD', md5('g1')::uuid, 'parent_with_child', 'member', pg_temp.uid('organizer'));
 INSERT INTO group_members (id, group_id, profile_id, child_id, added_by, role, status) VALUES
@@ -188,13 +188,21 @@ SELECT is((SELECT role FROM group_members WHERE id = md5('m-member')::uuid), 'me
 DELETE FROM group_members WHERE id = md5('m-mate')::uuid;
 SELECT is((SELECT count(*) FROM group_members WHERE id = md5('m-mate')::uuid), 1::bigint, 'member: cannot remove someone else');
 
--- Medical notes: the parent only, even for someone holding the ciphertext.
+-- Medical notes: the parent, and the organizer of the child's active group.
 SELECT pg_temp.act_as('parent');
 SELECT lives_ok($$ SELECT set_child_medical_notes(md5('kid')::uuid, 'asthma') $$, 'parent: saves medical notes');
 SELECT is(get_child_medical_notes(md5('kid')::uuid), 'asthma', 'parent: reads medical notes back');
 SELECT pg_temp.act_as('organizer');
-SELECT throws_ok($$ SELECT get_child_medical_notes(md5('kid')::uuid) $$, '42501', NULL, 'organizer: cannot read medical notes');
+SELECT is(get_child_medical_notes(md5('kid')::uuid), 'asthma', 'organizer: reads medical notes in their group');
+SELECT throws_ok($$ SELECT set_child_medical_notes(md5('kid')::uuid, 'x') $$, '42501', NULL, 'organizer: cannot change medical notes');
+SELECT is((SELECT count(*) FROM get_my_children_notes()), 0::bigint, 'organizer: the family list holds only their own children');
 SELECT throws_ok($$ SELECT decrypt_medical_notes(medical_notes_cipher, id) FROM children $$, '42501', NULL, 'nobody calls decrypt directly');
+SELECT throws_ok(format($$ SELECT get_child_medical_notes(md5('kid')::uuid) /* %s */ $$, pg_temp.act_as(n)), '42501', NULL,
+  n || ': cannot read medical notes') FROM unnest(ARRAY['rival', 'member', 'waiting', 'outsider']) n;
+SELECT pg_temp.act_as('organizer');
+UPDATE group_members SET status = 'inactive' WHERE id = md5('m-kid')::uuid;
+SELECT throws_ok($$ SELECT get_child_medical_notes(md5('kid')::uuid) $$, '42501', NULL, 'organizer: loses the notes when the child is no longer active');
+UPDATE group_members SET status = 'active' WHERE id = md5('m-kid')::uuid;
 
 -- ---------------------------------------------------------------------------
 -- What the app does must keep working

@@ -59,7 +59,7 @@ export default function AddChildModal() {
       toast.show(`${fullName} added successfully`);
       router.dismiss();
     } catch (error: unknown) {
-      const msg = error instanceof Error ? error.message : t("groups.addChildFailed");
+      const msg = (error as { message?: string })?.message ?? t("groups.addChildFailed");
       Alert.alert(t("common.error"), msg);
     } finally {
       setSaving(false);
@@ -134,6 +134,7 @@ export default function AddChildModal() {
             placeholder={t("groups.medicalNotesPh")}
             value={medicalNotes}
             onChangeText={setMedicalNotes}
+            hint={t("groups.medicalNotesVisibility")}
             autoCapitalize="sentences"
             multiline
             numberOfLines={3}
