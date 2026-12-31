@@ -23,7 +23,6 @@ import { useThemeStore } from "../src/stores/themeStore";
 import { usePendingInviteStore } from "../src/stores/pendingInviteStore";
 import { ToastContainer } from "../src/components/ui/Toast";
 import { usePushNotifications } from "../src/hooks/usePushNotifications";
-import { StripeProvider } from "@stripe/stripe-react-native";
 import { ErrorBoundary } from "../src/components/ErrorBoundary";
 import { createLogger } from "../src/lib/logger";
 import * as Linking from "expo-linking";
@@ -206,63 +205,58 @@ function RootLayout() {
 
   return (
     <ErrorBoundary scope="root">
-      <StripeProvider
-        publishableKey={process.env.EXPO_PUBLIC_STRIPE_PUBLISHABLE_KEY ?? ""}
-        urlScheme="hobio"
-      >
-        <QueryClientProvider client={queryClient}>
-          <SafeAreaProvider>
-            <PaperProvider>
-              <GestureHandlerRootView style={{ flex: 1 }}>
-                <StatusBar style={isDark ? "light" : "dark"} />
-                <ToastContainer />
-                <Stack screenOptions={{ headerShown: false }}>
-                  <Stack.Screen name="index" />
-                  <Stack.Screen name="(auth)" />
-                  <Stack.Screen name="(onboarding)" />
-                  <Stack.Screen name="(tabs)" />
-                  <Stack.Screen
-                    name="modals/create-group"
-                    options={{ presentation: "modal" }}
-                  />
-                  <Stack.Screen
-                    name="modals/create-announcement"
-                    options={{ presentation: "modal" }}
-                  />
-                  <Stack.Screen
-                    name="modals/add-child"
-                    options={{ presentation: "modal" }}
-                  />
-                  <Stack.Screen
-                    name="modals/create-session"
-                    options={{ presentation: "modal" }}
-                  />
-                  <Stack.Screen
-                    name="modals/contract-detail"
-                    options={{ presentation: "modal" }}
-                  />
-                  <Stack.Screen
-                    name="modals/member-detail"
-                    options={{ presentation: "modal" }}
-                  />
-                  <Stack.Screen
-                    name="modals/invite-qr"
-                    options={{ presentation: "modal" }}
-                  />
-                  <Stack.Screen
-                    name="join/[code]"
-                    options={{ presentation: "modal" }}
-                  />
-                  <Stack.Screen
-                    name="modals/upgrade"
-                    options={{ presentation: "modal" }}
-                  />
-                </Stack>
-              </GestureHandlerRootView>
-            </PaperProvider>
-          </SafeAreaProvider>
-        </QueryClientProvider>
-      </StripeProvider>
+      <QueryClientProvider client={queryClient}>
+        <SafeAreaProvider>
+          <PaperProvider>
+            <GestureHandlerRootView style={{ flex: 1 }}>
+              <StatusBar style={isDark ? "light" : "dark"} />
+              <ToastContainer />
+              <Stack screenOptions={{ headerShown: false }}>
+                <Stack.Screen name="index" />
+                <Stack.Screen name="(auth)" />
+                <Stack.Screen name="(onboarding)" />
+                <Stack.Screen name="(tabs)" />
+                <Stack.Screen
+                  name="modals/create-group"
+                  options={{ presentation: "modal" }}
+                />
+                <Stack.Screen
+                  name="modals/create-announcement"
+                  options={{ presentation: "modal" }}
+                />
+                <Stack.Screen
+                  name="modals/add-child"
+                  options={{ presentation: "modal" }}
+                />
+                <Stack.Screen
+                  name="modals/create-session"
+                  options={{ presentation: "modal" }}
+                />
+                <Stack.Screen
+                  name="modals/contract-detail"
+                  options={{ presentation: "modal" }}
+                />
+                <Stack.Screen
+                  name="modals/member-detail"
+                  options={{ presentation: "modal" }}
+                />
+                <Stack.Screen
+                  name="modals/invite-qr"
+                  options={{ presentation: "modal" }}
+                />
+                <Stack.Screen
+                  name="join/[code]"
+                  options={{ presentation: "modal" }}
+                />
+                <Stack.Screen
+                  name="modals/upgrade"
+                  options={{ presentation: "modal" }}
+                />
+              </Stack>
+            </GestureHandlerRootView>
+          </PaperProvider>
+        </SafeAreaProvider>
+      </QueryClientProvider>
     </ErrorBoundary>
   );
 }

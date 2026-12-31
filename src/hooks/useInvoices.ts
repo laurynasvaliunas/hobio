@@ -1,8 +1,8 @@
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useMemo, useState, useCallback } from "react";
 import { supabase } from "../lib/supabase";
 import type { Invoice, InvoiceStatus, BillingPeriod } from "../types/database.types";
 import type { MemberWithDetails } from "./useMembers";
-import { generateInvoiceRecords, getBillingRange, computeRevenueStats } from "../lib/billing";
+import { generateInvoiceRecords, getEffectiveStatus, computeRevenueStats } from "../lib/billing";
 import { createLogger } from "../lib/logger";
 
 const log = createLogger("useInvoices");
@@ -16,14 +16,19 @@ interface UseInvoicesReturn {
   isLoading: boolean;
   error: string | null;
   fetchInvoices: () => Promise<void>;
-  generateInvoices: (amount: number, currency: string, billingPeriod: BillingPeriod) => Promise<number>;
+  generateInvoices: (amount: number, currency: string, billingPeriod: BillingPeriod, paymentNote?: string | null) => Promise<number>;
   markPaid: (invoiceId: string, markedBy: string) => Promise<void>;
   markUnpaid: (invoiceId: string) => Promise<void>;
   stats: ReturnType<typeof computeRevenueStats>;
 }
 
 export function useInvoices(groupId: string, members: MemberWithDetails[] = []): UseInvoicesReturn {
-  const [invoices, setInvoices] = useState<InvoiceWithMember[]>([]);
+  const [storedInvoices, setInvoices] = useState<InvoiceWithMember[]>([]);
+  // Overdue is derived for display; state keeps the status stored in the database.
+  const invoices = useMemo(
+    () => storedInvoices.map((inv) => ({ ...inv, status: getEffectiveStatus(inv) })),
+    [storedInvoices]
+  );
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -71,7 +76,8 @@ export function useInvoices(groupId: string, members: MemberWithDetails[] = []):
   const generateInvoices = async (
     amount: number,
     currency: string,
-    billingPeriod: BillingPeriod
+    billingPeriod: BillingPeriod,
+    paymentNote: string | null = null
   ) => {
     const records = generateInvoiceRecords(
       groupId,
@@ -79,7 +85,8 @@ export function useInvoices(groupId: string, members: MemberWithDetails[] = []):
       amount,
       currency,
       billingPeriod,
-      invoices
+      storedInvoices,
+      paymentNote
     );
 
     if (records.length === 0) return 0;
@@ -170,8 +177,6 @@ export function useInvoices(groupId: string, members: MemberWithDetails[] = []):
     }
   };
 
-  // Current period invoices
-  const currentPeriodInvoices = invoices; // Already filtered by fetch if needed
   const stats = computeRevenueStats(invoices);
 
   return {

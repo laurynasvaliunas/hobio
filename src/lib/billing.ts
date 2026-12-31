@@ -10,7 +10,7 @@ import {
   addYears,
   format,
 } from "date-fns";
-import type { BillingPeriod, Invoice } from "../types/database.types";
+import type { BillingPeriod, Invoice, InvoiceStatus } from "../types/database.types";
 import type { MemberWithDetails } from "../hooks/useMembers";
 
 interface BillingRange {
@@ -69,6 +69,23 @@ export function getNextBillingRange(
 }
 
 /**
+ * Status to show for an invoice. Nothing in the database flips "unpaid" to
+ * "overdue", so an unpaid invoice counts as overdue once its period has ended.
+ */
+export function getEffectiveStatus(
+  invoice: Pick<Invoice, "status" | "period_end">,
+  referenceDate: Date = new Date()
+): InvoiceStatus {
+  if (
+    invoice.status === "unpaid" &&
+    invoice.period_end < format(referenceDate, "yyyy-MM-dd")
+  ) {
+    return "overdue";
+  }
+  return invoice.status;
+}
+
+/**
  * Generate invoice records for all active members of a group.
  * Returns Omit<Invoice, 'id' | 'created_at'>[] ready for DB insert.
  */
@@ -79,6 +96,7 @@ export function generateInvoiceRecords(
   currency: string,
   billingPeriod: BillingPeriod,
   existingInvoices: Invoice[],
+  paymentNote: string | null = null,
   referenceDate: Date = new Date()
 ): Omit<Invoice, "id" | "created_at">[] {
   const { periodStart, periodEnd } = getBillingRange(billingPeriod, referenceDate);
@@ -109,7 +127,7 @@ export function generateInvoiceRecords(
       status: "unpaid",
       paid_at: null,
       paid_marked_by: null,
-      notes: null,
+      notes: paymentNote,
       stripe_invoice_id: null,
     });
   }

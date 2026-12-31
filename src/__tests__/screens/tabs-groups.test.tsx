@@ -27,7 +27,6 @@ const getGroupMembers = () => require("../../../app/(tabs)/groups/[groupId]/memb
 const getGroupSessions = () => require("../../../app/(tabs)/groups/[groupId]/sessions").default;
 const getGroupDocuments = () => require("../../../app/(tabs)/groups/[groupId]/documents").default;
 const getGroupInvoices = () => require("../../../app/(tabs)/groups/[groupId]/invoices").default;
-const getGroupPayments = () => require("../../../app/(tabs)/groups/[groupId]/payments").default;
 const getGroupScheduleSetup = () => require("../../../app/(tabs)/groups/[groupId]/schedule-setup").default;
 
 describe("Groups Screens — Smoke Tests", () => {
@@ -63,12 +62,6 @@ describe("Groups Screens — Smoke Tests", () => {
 
   it("renders GroupInvoicesScreen without crashing", () => {
     const Screen = getGroupInvoices();
-    const { toJSON } = render(<Screen />);
-    expect(toJSON()).toBeTruthy();
-  });
-
-  it("renders GroupPaymentsScreen without crashing", () => {
-    const Screen = getGroupPayments();
     const { toJSON } = render(<Screen />);
     expect(toJSON()).toBeTruthy();
   });

@@ -381,20 +381,6 @@ jest.mock("@react-native-community/datetimepicker", () => {
   };
 });
 
-jest.mock("@stripe/stripe-react-native", () => ({
-  StripeProvider: ({ children }) => children,
-  useStripe: () => ({
-    initPaymentSheet: jest.fn().mockResolvedValue({}),
-    presentPaymentSheet: jest.fn().mockResolvedValue({}),
-    confirmPaymentSheetPayment: jest.fn().mockResolvedValue({}),
-  }),
-  usePaymentSheet: () => ({
-    initPaymentSheet: jest.fn().mockResolvedValue({}),
-    presentPaymentSheet: jest.fn().mockResolvedValue({}),
-    loading: false,
-  }),
-}));
-
 jest.mock("@expo-google-fonts/nunito", () => ({
   useFonts: () => [true, null],
   Nunito_400Regular: "Nunito_400Regular",

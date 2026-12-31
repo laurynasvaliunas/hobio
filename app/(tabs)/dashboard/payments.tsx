@@ -27,6 +27,7 @@ import { useAuthStore } from "../../../src/stores/authStore";
 import { useGroupStore } from "../../../src/stores/groupStore";
 import { formatCurrency } from "../../../src/lib/helpers";
 import { supabase } from "../../../src/lib/supabase";
+import { getEffectiveStatus } from "../../../src/lib/billing";
 import type { InvoiceStatus } from "../../../src/types/database.types";
 
 interface PaymentOverviewItem {
@@ -60,7 +61,7 @@ export default function PaymentsOverview() {
     try {
       const { data, error } = await supabase
         .from("invoices")
-        .select("*, profiles:profile_id(full_name), groups:group_id(name)")
+        .select("*, profiles:profile_id(full_name), children:child_id(full_name), groups:group_id(name)")
         .in("group_id", groupIds)
         .order("created_at", { ascending: false });
 
@@ -69,12 +70,17 @@ export default function PaymentsOverview() {
       const items: PaymentOverviewItem[] = (data ?? []).map((inv: Record<string, unknown>) => ({
         id: inv.id as string,
         memberName:
-          (inv.profiles as Record<string, unknown>)?.full_name as string ?? "Unknown",
+          ((inv.profiles as Record<string, unknown>)?.full_name as string) ??
+          ((inv.children as Record<string, unknown>)?.full_name as string) ??
+          "Unknown",
         groupName:
           (inv.groups as Record<string, unknown>)?.name as string ?? "Unknown",
         amount: inv.amount as number,
         currency: inv.currency as string,
-        status: inv.status as InvoiceStatus,
+        status: getEffectiveStatus({
+          status: inv.status as InvoiceStatus,
+          period_end: inv.period_end as string,
+        }),
         periodStart: inv.period_start as string,
         periodEnd: inv.period_end as string,
         paidAt: inv.paid_at as string | null,

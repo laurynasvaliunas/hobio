@@ -28,8 +28,6 @@ eas secret:create --scope project --name EXPO_PUBLIC_GOOGLE_MAPS_API_KEY \
   --value <key> --type string
 eas secret:create --scope project --name EXPO_PUBLIC_SENTRY_DSN \
   --value <dsn> --type string
-eas secret:create --scope project --name EXPO_PUBLIC_STRIPE_PUBLISHABLE_KEY \
-  --value <pk_live_…> --type string
 
 # 4. Verify:
 eas secret:list
@@ -112,7 +110,7 @@ Quick test path:
 2. Sign out, sign in as the participant account → Home shows the same group → tap "Join" if needed.
 3. Apple Sign-In is supported and is offered alongside email/password (no other social providers).
 
-Payments: Stripe is used solely for in-person physical-service bookings (coaching sessions, group activities). No digital goods, subscriptions, or in-app feature unlocks are sold. Per App Store Review Guideline 3.1.3(e), real-world services are exempt from in-app purchase requirements.
+Payments: The app does not process payments for coaching sessions or group activities. Organizers record invoices as paid after members pay them directly, outside the app. The only purchase in the app is the optional Hobio Pro subscription for organizers, sold through Apple in-app purchase.
 
 Account deletion: available in Profile → Settings → Delete Account (in-app, irreversible).
 
