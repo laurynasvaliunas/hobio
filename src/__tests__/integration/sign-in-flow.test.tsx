@@ -74,8 +74,8 @@ describe("Sign In Flow", () => {
     });
   });
 
-  it("shows alert on sign-in failure", async () => {
-    mockSignIn.mockRejectedValueOnce(new Error("Invalid credentials"));
+  it("shows a generic alert on sign-in failure, without echoing the server's reason", async () => {
+    mockSignIn.mockRejectedValueOnce(new Error("User not registered"));
     const alertSpy = jest.spyOn(Alert, "alert");
     const SignInScreen = getSignInScreen();
 
@@ -86,7 +86,7 @@ describe("Sign In Flow", () => {
     fireEvent.press(getByText("Sign In"));
 
     await waitFor(() => {
-      expect(alertSpy).toHaveBeenCalledWith("Sign In Failed", "Invalid credentials");
+      expect(alertSpy).toHaveBeenCalledWith("Sign In Failed", "Invalid email or password");
     });
 
     alertSpy.mockRestore();

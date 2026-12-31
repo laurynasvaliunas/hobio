@@ -17,6 +17,8 @@ module.exports = {
     "^@types/(.*)$": "<rootDir>/src/types/$1",
     // Block Expo's WinterCG runtime from loading (breaks in Jest)
     "expo/src/winter/runtime\\.native": "<rootDir>/src/__tests__/__mocks__/empty.js",
+    // Native Mapbox isn't available in Jest; use the same stub Metro uses for Expo Go and web
+    "^@rnmapbox/maps$": "<rootDir>/src/mocks/rnmapbox-maps.stub.tsx",
     "\\.css$": "<rootDir>/src/__tests__/__mocks__/empty.js",
   },
   testMatch: [

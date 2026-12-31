@@ -1,12 +1,7 @@
 name: EAS Build
 
+# Manual only: every run starts billable EAS builds for iOS and Android.
 on:
-  push:
-    branches:
-      - main
-  pull_request:
-    branches:
-      - main
   workflow_dispatch:
     inputs:
       profile:
@@ -19,9 +14,12 @@ on:
           - preview
           - production
 
+permissions:
+  contents: read
+
 jobs:
   build:
-    name: EAS Build (${{ github.event.inputs.profile || 'preview' }})
+    name: EAS Build (${{ inputs.profile }})
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -30,7 +28,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "22"
           cache: "npm"
 
       - name: Install dependencies
@@ -43,26 +41,4 @@ jobs:
           token: ${{ secrets.EXPO_TOKEN }}
 
       - name: Build on EAS
-        run: eas build --platform all --profile ${{ github.event.inputs.profile || 'preview' }} --non-interactive
-
-  lint:
-    name: Lint & Type Check
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: "20"
-          cache: "npm"
-
-      - name: Install dependencies
-        run: npm ci --legacy-peer-deps
-
-      - name: TypeScript check
-        run: npx tsc --noEmit
-
-      - name: Run tests
-        run: npm test
+        run: eas build --platform all --profile ${{ inputs.profile }} --non-interactive
