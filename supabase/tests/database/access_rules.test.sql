@@ -31,8 +31,8 @@ INSERT INTO locations (organization_id, name, address, city) VALUES
 INSERT INTO groups (id, organization_id, name, invite_code) VALUES
   (md5('g1')::uuid, md5('org1')::uuid, 'g1', 'AAAAAA'),
   (md5('gx')::uuid, md5('orgx')::uuid, 'gx', 'BBBBBB');
+-- Creating a group registers its own code (AAAAAA, BBBBBB) here too.
 INSERT INTO invite_codes (code, group_id, invite_type, group_role, created_by) VALUES
-  ('AAAAAA', md5('g1')::uuid, 'participant', 'member', pg_temp.uid('organizer')),
   ('CCCCCC', md5('g1')::uuid, 'assistant', 'assistant', pg_temp.uid('organizer')),
   ('DDDDDD', md5('g1')::uuid, 'parent_with_child', 'member', pg_temp.uid('organizer'));
 INSERT INTO group_members (id, group_id, profile_id, child_id, added_by, role, status) VALUES
